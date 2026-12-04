@@ -6,6 +6,8 @@
 
 ## Created by WCTD 2026 Hackathon Team 01
 
+**[Try the live prototype](https://kreationale-wctd-team01.netlify.app/)** · The Netlify demo uses on-device hints. Cloud AI is not enabled.
+
 [Prototype](#prototype) · [Run locally](#run-locally) · [Kreflux policies](#kreflux-technology-and-policies) · [Copyright and permissions](#copyright-and-permissions)
 
 ---
