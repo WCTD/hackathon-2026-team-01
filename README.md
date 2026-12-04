@@ -1,4 +1,4 @@
-[![Kreationale by WCTD 2026 Hackathon Team 01. This is not a finished project. The AI has not been implemented yet. Try the live prototype.](assets/kreationale-cover.svg)](https://kreflux.com/kreationale-hackathon/)
+[![Kreationale by WCTD 2026 Hackathon Team 01. Try the live prototype.](assets/kreationale-cover.svg)](https://kreflux.com/kreationale-hackathon/)
 
 Practice math with adjustable hints that help you think through each step. The live prototype uses on-device hints and screens draft responses with KreGuard.
 
@@ -30,7 +30,7 @@ Possible fine-tuning infrastructure: [Runpod B300 or A100 GPUs](https://www.runp
 
 </details>
 
-<p align="center"><a href="https://kreflux.com/kreationale-hackathon/"><img src="assets/kreationale-keynote.png" width="670" alt="Kreationale, WCTD 2026 Hackathon Team 01, with the Kreflux mark in luminous glass."></a></p>
+<p align="center"><a href="https://kreflux.com/"><img src="assets/kreflux-keynote.png" width="670" alt="Kreflux"></a></p>
 
 ---
 
