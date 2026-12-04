@@ -1,3 +1,5 @@
+🔴 **THIS IS NOT A FINISHED PROJECT — THE AI HAS NOT BEEN IMPLEMENTED YET.**
+
 # Kreationale
 
 Kreationale is a free AI tutoring project that guides students through math problems with adjustable hints and step-by-step reasoning instead of simply giving answers. It supports equitable access to quality education (UN SDG 4).
