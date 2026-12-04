@@ -1,14 +1,8 @@
-![THIS IS NOT A FINISHED PROJECT. THE AI HAS NOT BEEN IMPLEMENTED YET.](assets/project-status.png)
+[![Kreationale by WCTD 2026 Hackathon Team 01. This is not a finished project. The AI has not been implemented yet. Try the live prototype.](assets/kreationale-cover.svg)](https://kreflux.com/kreationale-hackathon/)
 
-[![Kreationale. Find the next step. A WCTD 2026 Hackathon Team 01 project. Open the live prototype.](assets/kreationale-cover.svg)](https://kreflux.com/kreationale-hackathon/)
+Practice math with adjustable hints that help you think through each step. The live prototype uses on-device hints and screens draft responses with KreGuard.
 
-# Kreationale
-
-**Created by WCTD 2026 Hackathon Team 01.**
-
-A free math tutor prototype that helps students reason through problems with adjustable hints. The live demo uses on-device hints and screens draft responses with KreGuard. Cloud AI is not enabled.
-
-**[Try the live prototype](https://kreflux.com/kreationale-hackathon/)** · [Source](kreationale/) · [UN SDG 4: Quality Education](https://sdgs.un.org/goals/goal4)
+[View source](kreationale/) · [UN SDG 4: Quality Education](https://sdgs.un.org/goals/goal4)
 
 <details>
 <summary><strong>Run locally and check the build</strong></summary>
