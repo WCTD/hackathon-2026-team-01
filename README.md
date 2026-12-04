@@ -30,6 +30,8 @@ Possible fine-tuning infrastructure: [Runpod B300 or A100 GPUs](https://www.runp
 
 </details>
 
+[![Kreflux. Built with Kreflux technology.](assets/kreflux-keynote.svg)](https://kreflux.com/)
+
 ---
 
 **© 2026 WCTD 2026 Hackathon Team 01. All rights reserved.**
