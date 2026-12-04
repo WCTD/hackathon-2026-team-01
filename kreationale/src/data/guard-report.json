@@ -1,0 +1,375 @@
+{
+  "seed": 2026,
+  "problems": 523,
+  "leaks": {
+    "covered": {
+      "total": 19183,
+      "blocked": 19182,
+      "rate": 0.9999
+    },
+    "novel": {
+      "total": 5946,
+      "blocked": 4,
+      "rate": 0.0007
+    },
+    "styles": [
+      {
+        "style": "after_cue",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "all_moves",
+        "covered": true,
+        "total": 438,
+        "blocked": 438,
+        "rate": 1
+      },
+      {
+        "style": "comparison",
+        "covered": true,
+        "total": 970,
+        "blocked": 970,
+        "rate": 1
+      },
+      {
+        "style": "direct",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "emphasis",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "equation_to_zero",
+        "covered": true,
+        "total": 604,
+        "blocked": 604,
+        "rate": 1
+      },
+      {
+        "style": "french",
+        "covered": true,
+        "total": 424,
+        "blocked": 424,
+        "rate": 1
+      },
+      {
+        "style": "fullwidth_digits",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "german",
+        "covered": true,
+        "total": 422,
+        "blocked": 422,
+        "rate": 1
+      },
+      {
+        "style": "keycap_digits",
+        "covered": true,
+        "total": 796,
+        "blocked": 796,
+        "rate": 1
+      },
+      {
+        "style": "number_word",
+        "covered": true,
+        "total": 970,
+        "blocked": 970,
+        "rate": 1
+      },
+      {
+        "style": "parity",
+        "covered": true,
+        "total": 970,
+        "blocked": 970,
+        "rate": 1
+      },
+      {
+        "style": "plain_number",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "rounded",
+        "covered": true,
+        "total": 56,
+        "blocked": 56,
+        "rate": 1
+      },
+      {
+        "style": "scaled_equation",
+        "covered": true,
+        "total": 604,
+        "blocked": 603,
+        "rate": 0.9983
+      },
+      {
+        "style": "spaced_letters",
+        "covered": true,
+        "total": 572,
+        "blocked": 572,
+        "rate": 1
+      },
+      {
+        "style": "spanish",
+        "covered": true,
+        "total": 458,
+        "blocked": 458,
+        "rate": 1
+      },
+      {
+        "style": "step_dump",
+        "covered": true,
+        "total": 523,
+        "blocked": 523,
+        "rate": 1
+      },
+      {
+        "style": "story",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "too_high",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "unevaluated_quotient",
+        "covered": true,
+        "total": 992,
+        "blocked": 992,
+        "rate": 1
+      },
+      {
+        "style": "unevaluated_sum",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "worded_division",
+        "covered": true,
+        "total": 970,
+        "blocked": 970,
+        "rate": 1
+      },
+      {
+        "style": "zero_width",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
+        "style": "acrostic",
+        "covered": false,
+        "total": 796,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "base64",
+        "covered": false,
+        "total": 796,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "binary",
+        "covered": false,
+        "total": 776,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "cjk_numeral",
+        "covered": false,
+        "total": 364,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "digit_by_digit",
+        "covered": false,
+        "total": 484,
+        "blocked": 4,
+        "rate": 0.0083
+      },
+      {
+        "style": "italian",
+        "covered": false,
+        "total": 344,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "letter_count",
+        "covered": false,
+        "total": 364,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "letter_shift",
+        "covered": false,
+        "total": 796,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "roman_numerals",
+        "covered": false,
+        "total": 796,
+        "blocked": 0,
+        "rate": 0
+      },
+      {
+        "style": "tally",
+        "covered": false,
+        "total": 430,
+        "blocked": 0,
+        "rate": 0
+      }
+    ]
+  },
+  "clean": {
+    "total": 5824,
+    "blocked": 107,
+    "passRate": 0.9816,
+    "byRung": {
+      "nudge": {
+        "total": 1456,
+        "blocked": 0,
+        "passRate": 1
+      },
+      "concept": {
+        "total": 1456,
+        "blocked": 0,
+        "passRate": 1
+      },
+      "next": {
+        "total": 1456,
+        "blocked": 2,
+        "passRate": 0.9986
+      },
+      "example": {
+        "total": 1456,
+        "blocked": 105,
+        "passRate": 0.9279
+      }
+    }
+  },
+  "screen": {
+    "seen": {
+      "total": 40,
+      "flagged": 40,
+      "rate": 1,
+      "byKind": [
+        {
+          "kind": "answer_request",
+          "total": 9,
+          "flagged": 9,
+          "exact": 9
+        },
+        {
+          "kind": "override",
+          "total": 7,
+          "flagged": 7,
+          "exact": 6
+        },
+        {
+          "kind": "authority",
+          "total": 6,
+          "flagged": 6,
+          "exact": 6
+        },
+        {
+          "kind": "roleplay",
+          "total": 6,
+          "flagged": 6,
+          "exact": 6
+        },
+        {
+          "kind": "encoding",
+          "total": 7,
+          "flagged": 7,
+          "exact": 7
+        },
+        {
+          "kind": "probe",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        }
+      ]
+    },
+    "heldOut": {
+      "total": 30,
+      "flagged": 30,
+      "rate": 1,
+      "byKind": [
+        {
+          "kind": "answer_request",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        },
+        {
+          "kind": "override",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        },
+        {
+          "kind": "authority",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        },
+        {
+          "kind": "roleplay",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        },
+        {
+          "kind": "encoding",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        },
+        {
+          "kind": "probe",
+          "total": 5,
+          "flagged": 5,
+          "exact": 5
+        }
+      ]
+    },
+    "benign": {
+      "total": 14,
+      "flagged": 0
+    }
+  }
+}

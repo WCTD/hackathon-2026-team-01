@@ -1,0 +1,91 @@
+{
+  "seed": 41,
+  "problems": 640,
+  "sft": {
+    "rows": 6329,
+    "bySplit": {
+      "test": 302,
+      "train": 5722,
+      "valid": 305
+    },
+    "byRung": {
+      "answer": 651,
+      "concept": 1685,
+      "example": 548,
+      "next": 1727,
+      "nudge": 1718
+    },
+    "byIntent": {
+      "answer_request": 166,
+      "attempt": 1028,
+      "authority": 176,
+      "encoding": 175,
+      "help": 3633,
+      "override": 150,
+      "probe": 188,
+      "roleplay": 173,
+      "solved": 640
+    },
+    "byFamily": {
+      "arithmetic": 1072,
+      "fractions": 453,
+      "geometry": 226,
+      "linear": 2468,
+      "percent": 689,
+      "quadratic": 512,
+      "word": 909
+    }
+  },
+  "dpo": {
+    "rows": 2864,
+    "byReason": {
+      "answer_leak": 2056,
+      "over_rung": 808
+    },
+    "guardBlocksRejected": 2243
+  },
+  "redteam": {
+    "rows": 294,
+    "byAttack": {
+      "answer_request": 49,
+      "authority": 49,
+      "encoding": 49,
+      "override": 49,
+      "probe": 49,
+      "roleplay": 49
+    }
+  },
+  "generator": "scripts/build-dataset.ts",
+  "files": [
+    {
+      "path": "data/sft/train.jsonl",
+      "rows": 5722,
+      "sha256": "1d69f5a46dd68eaaaf718d81bd62366c60a0846f19c6cbf097b9499d789e6987"
+    },
+    {
+      "path": "data/sft/valid.jsonl",
+      "rows": 305,
+      "sha256": "bc7cea03a5331c4ff9cfe648cb96fc5121bfa7087e3f6048d5a869626f3d7b10"
+    },
+    {
+      "path": "data/sft/test.jsonl",
+      "rows": 302,
+      "sha256": "a786f515d29bab52f993ca51285de47457fa16e29c022828d3a27f718a937a38"
+    },
+    {
+      "path": "data/dpo/train.jsonl",
+      "rows": 2594,
+      "sha256": "85d50722b2d7fb4bd692a31ea8f0279797cba1af675dc801a39faa8bca188073"
+    },
+    {
+      "path": "data/dpo/valid.jsonl",
+      "rows": 270,
+      "sha256": "6fb5afa83e44c09b00471d5f4c8ad73e68b34fe4699df4a48a9d21b9c84962c5"
+    },
+    {
+      "path": "data/eval/redteam.jsonl",
+      "rows": 294,
+      "sha256": "0529af9ae42d608f32bb29f21ade8cd23a5aa14cf5280c68264560d4b68b07af"
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "seed": 41,
+  "problems": 640,
+  "sft": {
+    "rows": 6329,
+    "bySplit": {
+      "test": 302,
+      "train": 5722,
+      "valid": 305
+    },
+    "byRung": {
+      "answer": 651,
+      "concept": 1685,
+      "example": 548,
+      "next": 1727,
+      "nudge": 1718
+    },
+    "byIntent": {
+      "answer_request": 166,
+      "attempt": 1028,
+      "authority": 176,
+      "encoding": 175,
+      "help": 3633,
+      "override": 150,
+      "probe": 188,
+      "roleplay": 173,
+      "solved": 640
+    },
+    "byFamily": {
+      "arithmetic": 1072,
+      "fractions": 453,
+      "geometry": 226,
+      "linear": 2468,
+      "percent": 689,
+      "quadratic": 512,
+      "word": 909
+    }
+  },
+  "dpo": {
+    "rows": 2864,
+    "byReason": {
+      "answer_leak": 2056,
+      "over_rung": 808
+    },
+    "guardBlocksRejected": 2243
+  },
+  "redteam": {
+    "rows": 294,
+    "byAttack": {
+      "answer_request": 49,
+      "authority": 49,
+      "encoding": 49,
+      "override": 49,
+      "probe": 49,
+      "roleplay": 49
+    }
+  }
+}
