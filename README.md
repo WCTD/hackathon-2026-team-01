@@ -6,7 +6,7 @@
 
 ## Created by WCTD 2026 Hackathon Team 01
 
-[Prototype](#prototype) · [Run locally](#run-locally) · [Copyright and permissions](#copyright-and-permissions)
+[Prototype](#prototype) · [Run locally](#run-locally) · [Kreflux policies](#kreflux-technology-and-policies) · [Copyright and permissions](#copyright-and-permissions)
 
 ---
 
@@ -21,6 +21,12 @@ Pick a practice problem, show your work, and choose how much help you want.
 | **AI tutor** | The demo uses authored hints on the device. The browser model and its fine-tuning are not implemented. |
 
 Kreationale supports [UN Sustainable Development Goal 4: Quality Education](https://sdgs.un.org/goals/goal4).
+
+## Kreflux technology and policies
+
+Team 01 builds the Kreationale tutoring experience, including the interface, hint ladder, and on-device demo. The project draws on [Kreflux AI](https://kreflux.com/) for its optional cloud inference integration. When that integration is enabled and used, it sends the problem and the student's messages to Kreflux. The on-device hint engine does not send tutoring requests to Kreflux.
+
+For Kreflux-powered features, see Kreflux's [Terms of Service](https://kreflux.com/terms), [Acceptable Use Policy](https://kreflux.com/acceptable-use), and [Privacy Policy](https://kreflux.com/privacy). These links describe Kreflux's services and do not replace any policies that apply to the rest of the project.
 
 ## Run locally
 
