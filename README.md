@@ -1,48 +1,19 @@
 ![THIS IS NOT A FINISHED PROJECT. THE AI HAS NOT BEEN IMPLEMENTED YET.](assets/project-status.png)
 
+[![Kreationale. Find the next step. A WCTD 2026 Hackathon Team 01 project. Open the live prototype.](assets/kreationale-cover.svg)](https://kreflux.com/kreationale-hackathon/)
+
 # Kreationale
 
-> **Find the next step.** A free math tutor that helps students reason through a problem instead of handing them the answer.
+**Created by WCTD 2026 Hackathon Team 01.**
 
-## Created by WCTD 2026 Hackathon Team 01
+A free math tutor prototype that helps students reason through problems with adjustable hints. The live demo uses on-device hints and screens draft responses with KreGuard. Cloud AI is not enabled.
 
-**[Try the live prototype](https://kreflux.com/kreationale-hackathon/)** · The Netlify demo uses on-device hints. Cloud AI is not enabled.
+**[Try the live prototype](https://kreflux.com/kreationale-hackathon/)** · [Source](kreationale/) · [UN SDG 4: Quality Education](https://sdgs.un.org/goals/goal4)
 
-[Prototype](#prototype) · [Run locally](#run-locally) · [Kreflux policies](#kreflux-technology-and-policies) · [Copyright and permissions](#copyright-and-permissions)
+<details>
+<summary><strong>Run locally and check the build</strong></summary>
 
----
-
-## Prototype
-
-Pick a practice problem, show your work, and choose how much help you want.
-
-| Feature | Current status |
-| :--- | :--- |
-| **Hint ladder** | Try a nudge, a concept, the next step, or a worked example. |
-| **KreGuard** | Screens drafts for answer leakage. It can miss some forms of leakage. |
-| **AI tutor** | The demo uses authored hints on the device. The browser model and its fine-tuning are not implemented. |
-
-Kreationale supports [UN Sustainable Development Goal 4: Quality Education](https://sdgs.un.org/goals/goal4).
-
-## Kreflux technology and policies
-
-Team 01 builds the Kreationale tutoring experience, including the interface, hint ladder, and on-device demo. The project draws on [Kreflux AI](https://kreflux.com/) for its optional cloud inference integration. When that integration is enabled and used, it sends the problem and the student's messages to Kreflux. The on-device hint engine does not send tutoring requests to Kreflux.
-
-For Kreflux-powered features, see Kreflux's [Terms of Service](https://kreflux.com/terms), [Acceptable Use Policy](https://kreflux.com/acceptable-use), and [Privacy Policy](https://kreflux.com/privacy). These links describe Kreflux's services and do not replace any policies that apply to the rest of the project.
-
-## Possible training infrastructure
-
-For future fine-tuning, Team 01 is considering:
-
-- [Runpod](https://www.runpod.io/gpu-models): NVIDIA B300 or A100 GPUs.
-- [Google Colab](https://colab.research.google.com/notebooks/relnotes.ipynb): A100 or G4 runtimes (NVIDIA RTX PRO 6000 Blackwell on G4).
-- [Kreflux AI](https://kreflux.com/): Kreflux infrastructure, subject to access and availability.
-
-No training platform has been selected, and model fine-tuning has not started.
-
-## Run locally
-
-The application lives in [`kreationale/`](kreationale/). With Node.js and pnpm installed:
+Install Node.js and pnpm, then run:
 
 ```sh
 cd kreationale
@@ -50,14 +21,23 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-To check the project, run `pnpm typecheck`, `pnpm test`, and `pnpm build`.
+Checks: `pnpm typecheck`, `pnpm test`, and `pnpm build`.
 
-[Hackathon](https://www.we-connect-the-dots.org/hack-a-thon-ages-13-18) · [Kreflux docs](https://kreflux.com/docs) · [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B)
+</details>
+
+<details>
+<summary><strong>Kreflux technology, policies, and training plans</strong></summary>
+
+Team 01 builds the interface, hint ladder, and on-device demo. The optional cloud integration uses [Kreflux AI](https://kreflux.com/). If enabled and used, it sends the problem and the student's messages to Kreflux. On-device hints do not send tutoring requests to Kreflux.
+
+For Kreflux-powered features, see the [Terms of Service](https://kreflux.com/terms), [Acceptable Use Policy](https://kreflux.com/acceptable-use), and [Privacy Policy](https://kreflux.com/privacy). These apply to the Kreflux services they cover, not to all parts of the project.
+
+Possible fine-tuning infrastructure: [Runpod B300 or A100 GPUs](https://www.runpod.io/gpu-models), [Google Colab A100 or G4 runtimes](https://colab.research.google.com/notebooks/relnotes.ipynb), or Kreflux infrastructure, subject to access and availability. No platform has been selected and fine-tuning has not started.
+
+</details>
 
 ---
 
-## Copyright and permissions
-
 **© 2026 WCTD 2026 Hackathon Team 01. All rights reserved.**
 
-You may not copy or reuse the original Kreationale code, designs, or written materials without prior permission from Team 01, except where otherwise permitted by applicable law. Third-party materials remain subject to their own licenses.
+No copying or reuse of the team's original Kreationale code, designs, or materials without prior permission, except as permitted by law. Third-party materials remain subject to their own licenses.
