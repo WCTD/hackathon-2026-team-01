@@ -1,24 +1,24 @@
-import { RUNG_INFO, RUNGS } from "../core/types";
+import ladder from "../assets/hero-ladder.webp";
 
-export function Hero({ dark, onStress }: { dark: boolean; onStress: () => void }) {
+export function Hero({ onStress }: { onStress: () => void }) {
   return (
-    <section className="hero band" aria-labelledby="hero-title">
-      <div className="wrap split">
-        <div>
-          <p className="kicker">Free math tutor · UN SDG 4</p>
-          <h1 id="hero-title">Find the next step.</h1>
-          <p className="lede">Start with a nudge. Ask for more help when you need it. Work out the answer yourself.</p>
-          <div className="actions">
-            <a className="button primary" href="#tutor">Try the tutor</a>
-            <button type="button" onClick={() => {
-              onStress();
-              document.getElementById("tutor")?.focus();
-            }}>Stress-test KreGuard</button>
-          </div>
+    <section className="hero stage" aria-labelledby="hero-title">
+      <div className="wrap hero-copy">
+        <p className="eyebrow">Free math tutor, built for UN SDG 4</p>
+        <h1 id="hero-title">
+          <span className="chrome">Find the</span> <span className="lit">next step.</span>
+        </h1>
+        <p className="lede">Start with a nudge. Ask for more help when you need it. Work out the answer yourself.</p>
+        <div className="actions">
+          <a className="button primary" href="#tutor">Try the tutor</a>
+          <button type="button" className="button" onClick={() => {
+            onStress();
+            document.getElementById("tutor")?.focus();
+          }}>Stress-test KreGuard</button>
         </div>
-        <ol className="ladder" data-tone={dark ? "dark" : "light"} aria-label="Hint ladder">
-          {RUNGS.map((rung) => <li key={rung}><strong>{RUNG_INFO[rung].name}</strong> <span>{RUNG_INFO[rung].blurb}</span></li>)}
-        </ol>
+      </div>
+      <div className="hero-art">
+        <img src={ladder} alt="" width={1536} height={1536} fetchPriority="high" decoding="async" />
       </div>
     </section>
   );

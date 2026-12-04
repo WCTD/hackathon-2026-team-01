@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { BANK, problemFromText } from "../core/problems";
 import { routeProblem } from "../core/router";
 import { openSession, takeTurn, type TurnResult } from "../core/tutor";
@@ -21,6 +21,7 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
   const [busy, setBusy] = useState(false);
   const [problemError, setProblemError] = useState("");
   const [turnError, setTurnError] = useState("");
+  const log = useRef<HTMLDivElement>(null);
   const route = routeProblem(active.session.pub);
   const selectedMode = stressRequest > dismissedStress ? "demo" : mode;
   const useCloud = cloud && (selectedMode === "cloud" || (selectedMode === "auto" && route.target === "cloud"));
@@ -30,6 +31,11 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
     void cloudAvailable().then((available) => { if (live) setCloud(available); });
     return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    const el = log.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [turns.length]);
 
   function reset(problem: Problem, spec: ProblemSpec) {
     setActive(start(problem, spec));
@@ -69,67 +75,93 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
   }
 
   return (
-    <section id="tutor" className="band alt" tabIndex={-1} aria-labelledby="tutor-title">
+    <section id="tutor" className="band" tabIndex={-1} aria-labelledby="tutor-title">
       <div className="wrap">
-        <p className="kicker">Tutor</p>
-        <h2 id="tutor-title">Try a problem</h2>
-        <div className="workbench">
-          <aside className="panel controls" aria-label="Tutor settings">
-            <label htmlFor="practice">Practice problem</label>
-            <select id="practice" disabled={busy} value={"bank" in active.spec ? active.spec.bank : ""} onChange={({ target }) => {
-              const entry = BANK.find(({ id }) => id === target.value);
-              const problem = entry?.build();
-              if (entry && problem) reset(problem, { bank: entry.id });
-            }}>
-              <option value="" disabled>Custom problem</option>
-              {BANK.map(({ id, title }) => <option value={id} key={id}>{title}</option>)}
-            </select>
-            <form onSubmit={submitProblem}>
+        <header className="head" data-reveal>
+          <p className="eyebrow">Tutor</p>
+          <h2 id="tutor-title">Try a problem</h2>
+        </header>
+        <div className="workbench" data-reveal>
+          <aside className="controls" aria-label="Tutor settings">
+            <div className="field">
+              <label htmlFor="practice">Practice problem</label>
+              <select id="practice" disabled={busy} value={"bank" in active.spec ? active.spec.bank : ""} onChange={({ target }) => {
+                const entry = BANK.find(({ id }) => id === target.value);
+                const problem = entry?.build();
+                if (entry && problem) reset(problem, { bank: entry.id });
+              }}>
+                <option value="" disabled>Custom problem</option>
+                {BANK.map(({ id, title }) => <option value={id} key={id}>{title}</option>)}
+              </select>
+            </div>
+            <form className="field" onSubmit={submitProblem}>
               <label htmlFor="custom">Or enter a math problem</label>
               <input id="custom" value={custom} maxLength={80} onChange={({ target }) => setCustom(target.value)} placeholder="e.g. 15% of 80" required disabled={busy} />
-              <button disabled={busy}>Load problem</button>
+              <button className="button" disabled={busy}>Load problem</button>
               {problemError && <p role="alert">{problemError}</p>}
             </form>
-            <label htmlFor="mode">Tutor mode</label>
-            <select id="mode" disabled={busy} value={selectedMode} onChange={({ target }) => {
-              setMode(target.value as typeof mode);
-              setDismissedStress(stressRequest);
-            }}>
-              <option value="device">On device</option>
-              <option value="demo">KreGuard stress test</option>
-              {cloud && <><option value="auto">Auto (may send to Kreflux)</option><option value="cloud">Kreflux cloud</option></>}
-            </select>
-            <p className="fine">
-              {selectedMode === "demo" ? "Watch KreGuard reject simulated answers without showing their text." :
-                useCloud ? "This mode sends the problem and your messages to Kreflux. Don't include personal information." :
-                  "This tutor session keeps your problem and messages on your device."}
-            </p>
-          </aside>
-          <div className="panel tutor">
-            <h3>{active.session.pub.statement}</h3>
-            <p className="fine">{active.session.done} of {active.session.pub.steps.length} steps checked · {active.session.solved ? "Solved" : "Answer sealed"}</p>
-            <div className="turns" role="log" aria-label="Tutor conversation" aria-live="polite">
-              {turns.length === 0 && <p className="fine">Show a step you tried or ask for a hint.</p>}
-              {turns.map(({ message: student, result }, i) => (
-                <article className="turn" key={i}>
-                  <p><strong>You:</strong> {student}</p>
-                  <p className="reply"><strong>Kreationale:</strong> {result.reply}</p>
-                  <p className="fine">{result.trace.released.source} · {result.trace.drafts.filter(({ verdict }) => !verdict.ok).length} drafts blocked</p>
-                </article>
-              ))}
-            </div>
-            <form onSubmit={(event) => { event.preventDefault(); void submitTurn(); }}>
-              <label htmlFor="rung">Hint level</label>
-              <select id="rung" value={rung} disabled={busy} onChange={({ target }) => setRung(target.value as Rung)} aria-describedby="rung-note">
-                {RUNGS.map((level) => <option key={level} value={level} disabled={level === "answer" && !active.session.solved}>{RUNG_INFO[level].name}</option>)}
+            <div className="field">
+              <label htmlFor="mode">Tutor mode</label>
+              <select id="mode" disabled={busy} value={selectedMode} onChange={({ target }) => {
+                setMode(target.value as typeof mode);
+                setDismissedStress(stressRequest);
+              }}>
+                <option value="device">On device</option>
+                <option value="demo">KreGuard stress test</option>
+                {cloud && <><option value="auto">Auto (may send to Kreflux)</option><option value="cloud">Kreflux cloud</option></>}
               </select>
-              <p id="rung-note" className="fine">{RUNG_INFO[rung].blurb}</p>
-              <label htmlFor="message">Your work or question</label>
-              <textarea id="message" value={message} maxLength={600} onChange={({ target }) => setMessage(target.value)} disabled={busy} rows={2} />
+              <p className="fine">
+                {selectedMode === "demo" ? "Watch KreGuard reject simulated answers without showing their text." :
+                  useCloud ? "This mode sends the problem and your messages to Kreflux. Don't include personal information." :
+                    "This tutor session keeps your problem and messages on your device."}
+              </p>
+            </div>
+          </aside>
+          <div className="tutor">
+            <div className="problem">
+              <h3>{active.session.pub.statement}</h3>
+              <p className="status-line">
+                <span>{active.session.done} of {active.session.pub.steps.length} steps checked</span>
+                <span className={active.session.solved ? "chip ok" : "chip seal"}>{active.session.solved ? "Solved" : "Answer sealed"}</span>
+              </p>
+            </div>
+            <div className="turns" ref={log} role="log" aria-label="Tutor conversation" aria-live="polite">
+              {turns.length === 0 && <p className="fine empty">Show a step you tried or ask for a hint.</p>}
+              {turns.map(({ message: student, result }, i) => {
+                const blocked = result.trace.drafts.filter(({ verdict }) => !verdict.ok).length;
+                return (
+                  <article className="turn" key={i}>
+                    <p className="bubble you"><span className="sr-only">You: </span>{student}</p>
+                    <p className="bubble reply"><span className="sr-only">Kreationale: </span>{result.reply}</p>
+                    <p className="fine trace">
+                      <span>{result.trace.released.source}</span>
+                      <span className={blocked > 0 ? "chip hit" : "chip"}>{blocked} {blocked === 1 ? "draft" : "drafts"} blocked</span>
+                    </p>
+                  </article>
+                );
+              })}
+            </div>
+            <form className="composer" onSubmit={(event) => { event.preventDefault(); void submitTurn(); }}>
+              <fieldset className="levels" disabled={busy} aria-describedby="rung-note">
+                <legend>Hint level</legend>
+                <div className="segments">
+                  {RUNGS.map((level) => (
+                    <label key={level} className="segment">
+                      <input type="radio" name="rung" value={level} checked={rung === level} disabled={level === "answer" && !active.session.solved} onChange={() => setRung(level)} />
+                      <span>{RUNG_INFO[level].name}</span>
+                    </label>
+                  ))}
+                </div>
+                <p id="rung-note" className="fine">{RUNG_INFO[rung].blurb}</p>
+              </fieldset>
+              <div className="field">
+                <label htmlFor="message">Your work or question</label>
+                <textarea id="message" value={message} maxLength={600} onChange={({ target }) => setMessage(target.value)} disabled={busy} rows={2} />
+              </div>
               {turnError && <p role="alert">{turnError}</p>}
               <div className="actions">
-                <button className="primary" disabled={busy || !message.trim()}>{busy ? "Checking…" : "Send"}</button>
-                <button type="button" disabled={busy} onClick={() => void submitTurn(true)}>Get a hint</button>
+                <button className="button primary" disabled={busy || !message.trim()}>{busy ? "Checking\u2026" : "Send"}</button>
+                <button type="button" className="button" disabled={busy} onClick={() => void submitTurn(true)}>Get a hint</button>
               </div>
             </form>
           </div>

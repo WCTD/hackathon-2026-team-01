@@ -155,6 +155,7 @@ pnpm dev
 kreationale/             The app
   src/core/              Hint engine, sealing, KreGuard, router, tutor loop
   src/ui/                React interface
+  src/assets/            Rendered artwork
   netlify/functions/     Cloud route
   scripts/               Dataset builder, guard evaluation, scoring CLI
   data/                  Generated training and evaluation sets

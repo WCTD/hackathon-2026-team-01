@@ -27,6 +27,7 @@ pnpm dev
 | :-- | :-- |
 | `src/core/` | Problems, hints, sealing, KreGuard, the router and the tutor loop |
 | `src/ui/` | React interface |
+| `src/assets/` | Rendered artwork |
 | `netlify/functions/tutor.ts` | Cloud route. Drafts with `kreflux-preview` and screens with KreGuard before anything is returned. |
 | `scripts/` | Dataset builder, guard evaluation and scoring CLI |
 | `data/` | Generated training and evaluation sets, with a manifest of row counts and hashes |

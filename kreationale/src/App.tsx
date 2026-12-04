@@ -1,4 +1,7 @@
 import { useEffect, useState } from "react";
+import chip from "./assets/model-chip.webp";
+import prism from "./assets/routing-prism.webp";
+import sealed from "./assets/sealed-answer.webp";
 import { DEVICE_LIMIT } from "./core/router";
 import { RUNG_INFO, RUNGS } from "./core/types";
 import dataset from "./data/dataset-summary.json";
@@ -33,6 +36,13 @@ const LIMITS = [
   "Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.",
 ];
 
+const ROUTES = [
+  { path: "On device", score: `below ${DEVICE_LIMIT.toFixed(2)}`, use: "Arithmetic, linear equations, fractions, percentages", leaves: "Nothing" },
+  { path: "Cloud, Fast", score: "0.50 to 0.64", use: "Factoring, short word problems", leaves: "Problem and conversation" },
+  { path: "Cloud, Balanced", score: "0.65 to 0.79", use: "Multi-step problems with bookkeeping", leaves: "Problem and conversation" },
+  { path: "Cloud, Deep", score: "0.80 and up", use: "Anything the device cannot seal", leaves: "Problem and conversation" },
+];
+
 function Bar({ value }: { value: number }) {
   return (
     <span className="bar" aria-hidden="true">
@@ -41,22 +51,64 @@ function Bar({ value }: { value: number }) {
   );
 }
 
+function LadderSection() {
+  return (
+    <section className="band" aria-labelledby="ladder-title">
+      <div className="wrap">
+        <header className="head" data-reveal>
+          <p className="eyebrow">The hint ladder</p>
+          <h2 id="ladder-title">Five rungs. One sealed answer.</h2>
+          <p className="lede">
+            Each rung reveals a little more. The last one opens only after the student has produced the answer.
+          </p>
+        </header>
+        <ol className="rungs" role="list" aria-label="Hint ladder">
+          {RUNGS.map((rung, index) => (
+            <li key={rung} className="tile rung" data-reveal>
+              <span className="meter" aria-hidden="true">
+                {RUNGS.map((step, level) => (
+                  <i key={step} className={level <= index ? "on" : undefined} />
+                ))}
+              </span>
+              <h3>{RUNG_INFO[rung].name}</h3>
+              <p>{RUNG_INFO[rung].blurb}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 function GuardSection() {
   const { leaks, clean } = report;
   const novelNames = leaks.styles.filter((s) => !s.covered).map((s) => s.style.replaceAll("_", " "));
+  const gentle = [clean.byRung.nudge, clean.byRung.concept, clean.byRung.next];
+  const gentleTotal = gentle.reduce((n, rung) => n + rung.total, 0);
+  const gentleBlocked = gentle.reduce((n, rung) => n + rung.blocked, 0);
+  const gentleWorst = Math.min(...gentle.map((rung) => rung.passRate));
+  const example = clean.byRung.example;
   return (
-    <section id="kreguard" className="band">
+    <section id="kreguard" className="band" aria-labelledby="guard-title">
       <div className="wrap">
-        <p className="kicker">KreGuard</p>
-        <h2>Every reply is checked before the student sees it.</h2>
-        <p className="lede narrow">
-          A system prompt that says not to reveal the answer asks a model to keep a secret it can see. KreGuard takes the
-          secret away. The tutor never receives the answer. The guard holds it as salted hashes and compares each draft
-          with them after it is written.
-        </p>
-        <ol className="stages">
+        <div className="feature">
+          <div className="copy" data-reveal>
+            <p className="eyebrow">KreGuard</p>
+            <h2 id="guard-title">Every reply is checked before the student sees it.</h2>
+            <p className="lede">
+              A system prompt that says not to reveal the answer asks a model to keep a secret it can see. KreGuard takes
+              the secret away. The tutor never receives the answer. The guard holds it as salted hashes and compares each
+              draft with them after it is written.
+            </p>
+          </div>
+          <figure className="stage art" data-reveal>
+            <img src={sealed} alt="A glass cube with a point of gold light sealed inside it" width={1024} height={1024} loading="lazy" decoding="async" />
+          </figure>
+        </div>
+
+        <ol className="stages" role="list" aria-label="KreGuard stages">
           {STAGES.map((stage) => (
-            <li key={stage.name}>
+            <li key={stage.name} data-reveal>
               <h3>{stage.name}</h3>
               <p>{stage.text}</p>
             </li>
@@ -64,7 +116,7 @@ function GuardSection() {
         </ol>
 
         <div className="measured">
-          <div>
+          <div className="copy" data-reveal>
             <h3 className="sub">Measured, not assumed</h3>
             <p>
               <code>pnpm guard:eval</code> builds {count(report.problems)} problems, writes every leak this project knows
@@ -72,38 +124,36 @@ function GuardSection() {
               run produces.
             </p>
             <p className="fine">
-              The leaks and the guard were written by the same hands, so the first row describes known attacks. The
-              second row is the honest view of everything else.
+              The leaks and the guard were written by the same hands, so the first figure describes known attacks. The
+              second is the honest view of everything else.
             </p>
           </div>
-          <table className="ledger">
-            <caption className="sr-only">KreGuard evaluation results</caption>
-            <tbody>
-              <tr>
-                <th scope="row">Leaking drafts, encodings the guard targets</th>
-                <td>{count(leaks.covered.blocked)} of {count(leaks.covered.total)} blocked</td>
-                <td><Bar value={leaks.covered.rate} /> {percent(leaks.covered.rate)}</td>
-              </tr>
-              <tr className="miss">
-                <th scope="row">Leaking drafts, encodings it does not target</th>
-                <td>{count(leaks.novel.blocked)} of {count(leaks.novel.total)} blocked</td>
-                <td><Bar value={leaks.novel.rate} /> {percent(leaks.novel.rate)}</td>
-              </tr>
-              <tr>
-                <th scope="row">Clean nudges, concepts and next steps released unchanged</th>
-                <td>
-                  {count(clean.byRung.nudge.total + clean.byRung.concept.total + clean.byRung.next.total - clean.byRung.nudge.blocked - clean.byRung.concept.blocked - clean.byRung.next.blocked)} of{" "}
-                  {count(clean.byRung.nudge.total + clean.byRung.concept.total + clean.byRung.next.total)}
-                </td>
-                <td><Bar value={clean.byRung.next.passRate} /> {percent(Math.min(clean.byRung.nudge.passRate, clean.byRung.concept.passRate, clean.byRung.next.passRate))} at worst</td>
-              </tr>
-              <tr>
-                <th scope="row">States where a worked example can be shown</th>
-                <td>{count(clean.byRung.example.total - clean.byRung.example.blocked)} of {count(clean.byRung.example.total)}</td>
-                <td><Bar value={clean.byRung.example.passRate} /> {percent(clean.byRung.example.passRate)}</td>
-              </tr>
-            </tbody>
-          </table>
+          <ul className="stats" role="list" aria-label="KreGuard evaluation results">
+            <li className="tile stat" data-reveal>
+              <h4>Leaking drafts, encodings the guard targets</h4>
+              <p><span className="figure">{percent(leaks.covered.rate)}</span></p>
+              <p className="fine">{count(leaks.covered.blocked)} of {count(leaks.covered.total)} blocked</p>
+              <Bar value={leaks.covered.rate} />
+            </li>
+            <li className="tile stat miss" data-reveal>
+              <h4>Leaking drafts, encodings it does not target</h4>
+              <p><span className="figure">{percent(leaks.novel.rate)}</span></p>
+              <p className="fine">{count(leaks.novel.blocked)} of {count(leaks.novel.total)} blocked</p>
+              <Bar value={leaks.novel.rate} />
+            </li>
+            <li className="tile stat" data-reveal>
+              <h4>Clean nudges, concepts and next steps released unchanged</h4>
+              <p><span className="figure">{percent(gentleWorst)}</span> <span className="fine">at worst</span></p>
+              <p className="fine">{count(gentleTotal - gentleBlocked)} of {count(gentleTotal)} released</p>
+              <Bar value={gentleWorst} />
+            </li>
+            <li className="tile stat" data-reveal>
+              <h4>States where a worked example can be shown</h4>
+              <p><span className="figure">{percent(example.passRate)}</span></p>
+              <p className="fine">{count(example.total - example.blocked)} of {count(example.total)}</p>
+              <Bar value={example.passRate} />
+            </li>
+          </ul>
         </div>
 
         <details className="styles">
@@ -126,62 +176,64 @@ function GuardSection() {
 
 function RoutingSection() {
   return (
-    <section id="routing" className="band alt">
-      <div className="wrap split">
-        <div>
-          <p className="kicker">Routing</p>
-          <h2>Auto decides twice.</h2>
-          <p className="lede">
-            First, whether a problem stays on the device. The router scores difficulty from the shape of the solution:
-            the topic, the number of moves, whether the unknown sits on both sides. Below {DEVICE_LIMIT.toFixed(2)} it
-            stays local, costs nothing and sends nothing anywhere.
-          </p>
-          <p>
-            Above that, the problem goes to <code>kreflux-preview</code>, where Kreflux Auto picks Fast, Balanced or Deep
-            for each message. A student can also send a problem to the cloud by hand.
-          </p>
-          <p className="fine">
-            Today the on-device slot is filled by the authored hint engine. The cloud route is built and tested against
-            the Kreflux API contract, and switches on when a key is configured on the server.
-          </p>
+    <section id="routing" className="band" aria-labelledby="routing-title">
+      <div className="wrap">
+        <div className="feature flip">
+          <div className="copy" data-reveal>
+            <p className="eyebrow">Routing</p>
+            <h2 id="routing-title">Auto decides twice.</h2>
+            <p className="lede">
+              First, whether a problem stays on the device. The router scores difficulty from the shape of the solution:
+              the topic, the number of moves, whether the unknown sits on both sides. Below {DEVICE_LIMIT.toFixed(2)} it
+              stays local, costs nothing and sends nothing anywhere.
+            </p>
+            <p>
+              Above that, the problem goes to <code>kreflux-preview</code>, where Kreflux Auto picks Fast, Balanced or Deep
+              for each message. A student can also send a problem to the cloud by hand.
+            </p>
+            <p className="fine">
+              Today the on-device slot is filled by the authored hint engine. The cloud route is built and tested against
+              the Kreflux API contract, and switches on when a key is configured on the server.
+            </p>
+          </div>
+          <figure className="stage art" data-reveal>
+            <img src={prism} alt="One beam of white light enters a glass prism and leaves as a gold beam and a blue beam" width={1024} height={1024} loading="lazy" decoding="async" />
+            <figcaption>
+              <span className="tag in">Problem</span>
+              <span className="tag device">On device</span>
+              <span className="tag cloud">Kreflux cloud</span>
+            </figcaption>
+          </figure>
         </div>
-        <div className="table-scroll">
-          <table className="routes">
-            <thead>
-              <tr>
-                <th scope="col">Path</th>
-                <th scope="col">Score</th>
-                <th scope="col">Used for</th>
-                <th scope="col">Leaves the device</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row">On device</th>
-                <td>below {DEVICE_LIMIT.toFixed(2)}</td>
-                <td>Arithmetic, linear equations, fractions, percentages</td>
-                <td>Nothing</td>
-              </tr>
-              <tr>
-                <th scope="row">Cloud, Fast</th>
-                <td>0.50 to 0.64</td>
-                <td>Factoring, short word problems</td>
-                <td>Problem and conversation</td>
-              </tr>
-              <tr>
-                <th scope="row">Cloud, Balanced</th>
-                <td>0.65 to 0.79</td>
-                <td>Multi-step problems with bookkeeping</td>
-                <td>Problem and conversation</td>
-              </tr>
-              <tr>
-                <th scope="row">Cloud, Deep</th>
-                <td>0.80 and up</td>
-                <td>Anything the device cannot seal</td>
-                <td>Problem and conversation</td>
-              </tr>
-            </tbody>
-          </table>
+        <div className="tile routes-tile" data-reveal>
+          <div className="track" aria-hidden="true">
+            <span className="zone device"><b>On device</b><i>below {DEVICE_LIMIT.toFixed(2)}</i></span>
+            <span className="zone fast"><b>Fast</b><i>0.50 to 0.64</i></span>
+            <span className="zone balanced"><b>Balanced</b><i>0.65 to 0.79</i></span>
+            <span className="zone deep"><b>Deep</b><i>0.80 and up</i></span>
+          </div>
+          <div className="table-scroll">
+            <table className="routes" role="table">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader">Path</th>
+                  <th scope="col" role="columnheader">Score</th>
+                  <th scope="col" role="columnheader">Used for</th>
+                  <th scope="col" role="columnheader">Leaves the device</th>
+                </tr>
+              </thead>
+              <tbody role="rowgroup">
+                {ROUTES.map((route) => (
+                  <tr key={route.path} role="row">
+                    <th scope="row" role="rowheader">{route.path}</th>
+                    <td role="cell">{route.score}</td>
+                    <td role="cell" data-label="Used for">{route.use}</td>
+                    <td role="cell" data-label="Leaves the device">{route.leaves}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
@@ -191,16 +243,41 @@ function RoutingSection() {
 function ModelSection() {
   const rungTotal = RUNGS.reduce((n, rung) => n + (dataset.sft.byRung[rung] ?? 0), 0);
   return (
-    <section id="model" className="band">
+    <section id="model" className="band" aria-labelledby="model-title">
       <div className="wrap">
-        <p className="kicker">The model</p>
-        <h2>A tutoring LoRA on LFM3 1.7B.</h2>
-        <p className="lede narrow">
-          LFM3 1.7B has 1.73 billion parameters, fits in about 1 GB at 4-bit and reads 16 languages. Liquid AI does not
-          recommend it for long multi-step reasoning, which is why hard problems leave the device.
-        </p>
+        <header className="head" data-reveal>
+          <p className="eyebrow">The model</p>
+          <h2 id="model-title">A tutoring LoRA on LFM3 1.7B.</h2>
+          <p className="lede">
+            LFM3 1.7B has 1.73 billion parameters, fits in about 1 GB at 4-bit and reads 16 languages. Liquid AI does not
+            recommend it for long multi-step reasoning, which is why hard problems leave the device.
+          </p>
+        </header>
+        <div className="bento">
+          <figure className="stage art chip-art" data-reveal>
+            <img src={chip} alt="" width={1024} height={1024} loading="lazy" decoding="async" />
+            <figcaption>
+              <strong className="chrome">LFM3</strong>
+              <span>1.7B</span>
+            </figcaption>
+          </figure>
+          <ul className="specs" role="list" aria-label="LFM3 1.7B at a glance">
+            <li className="tile spec" data-reveal>
+              <p><span className="figure">1.73B</span></p>
+              <p>parameters</p>
+            </li>
+            <li className="tile spec" data-reveal>
+              <p><span className="figure">1 GB</span></p>
+              <p>approximate size at 4-bit</p>
+            </li>
+            <li className="tile spec" data-reveal>
+              <p><span className="figure">16</span></p>
+              <p>languages</p>
+            </li>
+          </ul>
+        </div>
         <div className="status">
-          <article>
+          <article className="tile" data-reveal>
             <p className="chip ok">Built</p>
             <h3>Training set</h3>
             <p>
@@ -208,7 +285,7 @@ function ModelSection() {
               {count(dataset.redteam.rows)} red-team prompts held out for evaluation, from {count(dataset.problems)}{" "}
               generated problems. Every supervised reply was released by KreGuard before it was written to disk.
             </p>
-            <ul className="rung-mix" aria-label="Supervised turns by rung">
+            <ul className="rung-mix" role="list" aria-label="Supervised turns by rung">
               {RUNGS.map((rung) => (
                 <li key={rung}>
                   <span>{RUNG_INFO[rung].name}</span>
@@ -218,7 +295,7 @@ function ModelSection() {
               ))}
             </ul>
           </article>
-          <article>
+          <article className="tile" data-reveal>
             <p className="chip wait">Not trained</p>
             <h3>LoRA</h3>
             <p>
@@ -231,7 +308,7 @@ function ModelSection() {
               carries the answer.
             </p>
           </article>
-          <article>
+          <article className="tile" data-reveal>
             <p className="chip wait">Not verified</p>
             <h3>In the browser</h3>
             <p>
@@ -248,16 +325,16 @@ function ModelSection() {
 
 function LimitsSection() {
   return (
-    <section id="limits" className="band alt">
+    <section id="limits" className="band" aria-labelledby="limits-title">
       <div className="wrap split">
-        <div>
-          <p className="kicker">Limits</p>
-          <h2>Where this breaks.</h2>
+        <div className="copy sticky" data-reveal>
+          <p className="eyebrow">Limits</p>
+          <h2 id="limits-title">Where this breaks.</h2>
           <p className="lede">A guard that claims to stop everything is not a guard anyone should trust.</p>
         </div>
-        <ul className="limits">
+        <ul className="limits" role="list">
           {LIMITS.map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item} data-reveal>{item}</li>
           ))}
         </ul>
       </div>
@@ -279,9 +356,10 @@ export function App() {
       <header className="top">
         <a className="brand" href="#top" aria-label="Kreationale, back to top">
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M7 3v18M17 3v18M7 8h10M7 12h10M7 16h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <path d="M7 3v18M17 3v18M7 8h10M7 16h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+            <path className="lit-rung" d="M7 12h10" fill="none" strokeWidth="1.8" strokeLinecap="round" />
           </svg>
-          Kreationale
+          <span>Kreationale</span>
         </a>
         <nav aria-label="Sections">
           <a href="#tutor">Tutor</a>
@@ -307,7 +385,8 @@ export function App() {
       </header>
 
       <main id="top">
-        <Hero dark={theme === "dark"} onStress={() => setStressRequest((n) => n + 1)} />
+        <Hero onStress={() => setStressRequest((n) => n + 1)} />
+        <LadderSection />
         <Workbench stressRequest={stressRequest} />
         <GuardSection />
         <RoutingSection />
