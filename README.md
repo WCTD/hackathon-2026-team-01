@@ -2,7 +2,11 @@
 
 # Kreationale
 
-**Created by WCTD 2026 Hackathon Team 01.** If you reference or build on Kreationale, credit Team 01 and link to this repository. Please do not present this work as your own.
+## Created by WCTD 2026 Hackathon Team 01
+
+**© 2026 WCTD 2026 Hackathon Team 01. All rights reserved.**
+
+You may not copy or reuse the original Kreationale code, designs, or written materials without prior permission from Team 01, except where otherwise permitted by applicable law. Third-party materials remain subject to their own licenses.
 
 Kreationale is a free AI tutoring project that guides students through math problems with adjustable hints and step-by-step reasoning instead of simply giving answers. It supports equitable access to quality education (UN SDG 4).
 
