@@ -28,6 +28,16 @@ Team 01 builds the Kreationale tutoring experience, including the interface, hin
 
 For Kreflux-powered features, see Kreflux's [Terms of Service](https://kreflux.com/terms), [Acceptable Use Policy](https://kreflux.com/acceptable-use), and [Privacy Policy](https://kreflux.com/privacy). These links describe Kreflux's services and do not replace any policies that apply to the rest of the project.
 
+## Possible training infrastructure
+
+For future fine-tuning, Team 01 is considering:
+
+- [Runpod](https://www.runpod.io/gpu-models): NVIDIA B300 or A100 GPUs.
+- [Google Colab](https://colab.research.google.com/notebooks/relnotes.ipynb): A100 or G4 runtimes (NVIDIA RTX PRO 6000 Blackwell on G4).
+- [Kreflux AI](https://kreflux.com/): Kreflux infrastructure, subject to access and availability.
+
+No training platform has been selected, and model fine-tuning has not started.
+
 ## Run locally
 
 The application lives in [`kreationale/`](kreationale/). With Node.js and pnpm installed:
