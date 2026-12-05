@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://kreflux.com/kreationale-hackathon/">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/">
     <img src="assets/kreationale-hero.png" width="100%" alt="Kreationale. Find the next step. Try the prototype.">
   </a>
 </p>
@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://kreflux.com/kreationale-hackathon/"><strong>Try&nbsp;the&nbsp;prototype</strong></a>
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/"><strong>Try&nbsp;the&nbsp;prototype</strong></a>
   &emsp;
   <a href="kreationale/">Read&nbsp;the&nbsp;source</a>
   &emsp;
@@ -106,7 +106,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 ## See it work.
 
 <p align="center">
-  <a href="https://kreflux.com/kreationale-hackathon/">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/prototype-dark.png">
       <img src="assets/prototype-light.png" width="100%" alt="The Kreationale tutor in KreGuard stress test mode. Three turns on the problem 7x + 4 = 3x + 24. Each reply is an authored hint released after two drafts were blocked.">

@@ -42,6 +42,6 @@ The hint ladder, sealed keys, KreGuard and the difficulty router are built and t
 ## References
 
 - [Hackathon](https://www.we-connect-the-dots.org/hack-a-thon-ages-13-18)
-- [Kreationale](https://kreflux.com/kreationale) and [proof of concept](https://kreflux.com/poc)
+- [Kreationale](https://kreflux.com/kreationale) and [live site](https://yellow-water-02ee2300f.4.azurestaticapps.net/)
 - [Kreflux documentation](https://kreflux.com/docs)
 - [LFM3-1.7B](https://huggingface.co/LiquidAI/LFM3-1.7B)
