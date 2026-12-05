@@ -116,7 +116,7 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
                 setTurnError("");
                 setDismissedStress(stressRequest);
               }}>
-                <option value="device">Trained tutor on this device</option>
+                <option value="device">On-device tutor</option>
                 {hosted && <option value="hosted">Hosted trained tutor</option>}
                 <option value="cards">Hint cards (no model)</option>
                 <option value="demo">KreGuard stress test</option>
