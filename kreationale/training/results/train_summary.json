@@ -1,0 +1,54 @@
+{
+  "base_model": "LiquidAI/LFM3-1.7B",
+  "base_revision": "f382538cba9c99c6706a608e91c567c7b530b751",
+  "method": "LoRA",
+  "rank": 16,
+  "alpha": 32,
+  "dropout": 0.05,
+  "target_modules": [
+    "q_proj",
+    "k_proj",
+    "v_proj",
+    "o_proj",
+    "w1",
+    "w2",
+    "w3",
+    "in_proj",
+    "out_proj"
+  ],
+  "trainable_params": 16105472,
+  "total_params": 1728801536,
+  "train_rows": 5722,
+  "valid_rows": 96,
+  "steps": 107,
+  "examples_seen": 856,
+  "epochs": 0.15,
+  "batch_size": 8,
+  "learning_rate": 0.0002,
+  "max_len": 384,
+  "seed": 41,
+  "train_loss_first": 2.852,
+  "train_loss_last": 0.1671,
+  "valid_loss_before": 3.1085,
+  "valid_loss_after": 0.1119,
+  "valid_curve": [
+    {
+      "step": 0,
+      "loss": 3.1085
+    },
+    {
+      "step": 100,
+      "loss": 0.1201
+    },
+    {
+      "step": 107,
+      "loss": 0.1119
+    }
+  ],
+  "wall_seconds": 482.8,
+  "stop_reason": "max_minutes",
+  "device": "mps",
+  "hardware": "Apple M1 Max, 64 GB",
+  "torch": "2.15.0",
+  "finished_at": "2026-12-05T00:24:03+00:00"
+}

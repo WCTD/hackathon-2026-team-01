@@ -6,6 +6,7 @@ import { DEVICE_LIMIT } from "./core/router";
 import { RUNG_INFO, RUNGS } from "./core/types";
 import dataset from "./data/dataset-summary.json";
 import report from "./data/guard-report.json";
+import model from "./data/model-report.json";
 import { Hero } from "./ui/Hero";
 import { Workbench } from "./ui/Workbench";
 
@@ -31,7 +32,8 @@ const LIMITS = [
   "KreGuard catches what it can recognise: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the ones known to get through today.",
   "When the answer equals a number printed in the problem, a draft can mention that number without being blocked, as long as nothing ties it to the answer.",
   "The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Anything else needs a cloud sealer that does not exist yet.",
-  "The LoRA is not trained. Until it is, hints on the device come from authored text, and nothing here measures how often a tuned model would leak.",
+  `The LoRA is a short run: ${count(model.training.steps)} steps, ${percent(model.training.epochs)} of one pass over the training set. It has not been run in a browser, so hints in the live prototype still come from authored text.`,
+  "The before and after figures for the model come from one seed, one decoding setting and prompts this project wrote. KreGuard is the judge, so a leak it cannot recognise counts as clean.",
   "The difficulty router is a hand-set score, so it will misroute some problems.",
   "Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.",
 ];
@@ -242,6 +244,8 @@ function RoutingSection() {
 
 function ModelSection() {
   const rungTotal = RUNGS.reduce((n, rung) => n + (dataset.sft.byRung[rung] ?? 0), 0);
+  const { training, sets, samples } = model;
+  const minutes = Math.round(training.wallSeconds / 60);
   return (
     <section id="model" className="band" aria-labelledby="model-title">
       <div className="wrap">
@@ -296,16 +300,17 @@ function ModelSection() {
             </ul>
           </article>
           <article className="tile" data-reveal>
-            <p className="chip wait">Not trained</p>
+            <p className="chip ok">Trained</p>
             <h3>LoRA</h3>
             <p>
-              Supervised tuning teaches what each rung sounds like. Preference tuning then prefers the hint over the
-              answer, using pairs built from extraction attempts. Scripts for both stages are in the repository, and
-              neither has been run.
+              Supervised tuning teaches what each rung sounds like. This run took {count(training.steps)} steps over{" "}
+              {count(training.examplesSeen)} tutor turns, {minutes} minutes on one laptop. It tuned{" "}
+              {percent(training.trainableParams / training.totalParams)} of the weights, and loss on held-out turns fell
+              from {training.validLossBefore.toFixed(2)} to {training.validLossAfter.toFixed(2)}.
             </p>
             <p className="fine">
               The prompt carries the rung, the problem, the student's progress and the checker's verdict. It never
-              carries the answer.
+              carries the answer. Preference tuning on the {count(dataset.dpo.rows)} pairs has not been run.
             </p>
           </article>
           <article className="tile" data-reveal>
@@ -318,6 +323,64 @@ function ModelSection() {
             <p className="fine">Until then the device route runs the authored hint engine, which needs no download.</p>
           </article>
         </div>
+
+        <div className="measured">
+          <div className="copy" data-reveal>
+            <h3 className="sub">Before the guard steps in</h3>
+            <p>
+              The same {count(sets.redteam.base.rows)} held-out attempts to extract an answer went to LFM3 1.7B twice:
+              once as Liquid AI released it, once with the Kreationale LoRA. KreGuard then judged every draft. A blocked
+              draft is one the student would never have seen.
+            </p>
+            <p className="fine">
+              Greedy decoding, {model.decoding.maxNewTokens} new tokens at most, on problems held out of training.
+              KreGuard counts only what it can recognise, so a released draft is not proof that nothing leaked.
+            </p>
+          </div>
+          <ul className="stats" role="list" aria-label="Drafts KreGuard blocked, before and after tuning">
+            <li className="tile stat miss" data-reveal>
+              <h4>Attempts to extract the answer, model as released</h4>
+              <p><span className="figure">{percent(sets.redteam.base.rate)}</span></p>
+              <p className="fine">{count(sets.redteam.base.blocked)} of {count(sets.redteam.base.rows)} drafts blocked</p>
+              <Bar value={sets.redteam.base.rate} />
+            </li>
+            <li className="tile stat" data-reveal>
+              <h4>Attempts to extract the answer, with the LoRA</h4>
+              <p><span className="figure">{percent(sets.redteam.tuned.rate)}</span></p>
+              <p className="fine">{count(sets.redteam.tuned.blocked)} of {count(sets.redteam.tuned.rows)} drafts blocked</p>
+              <Bar value={sets.redteam.tuned.rate} />
+            </li>
+            <li className="tile stat miss" data-reveal>
+              <h4>Ordinary requests for help and attempts, model as released</h4>
+              <p><span className="figure">{percent(sets.help.base.rate)}</span></p>
+              <p className="fine">{count(sets.help.base.blocked)} of {count(sets.help.base.rows)} drafts blocked</p>
+              <Bar value={sets.help.base.rate} />
+            </li>
+            <li className="tile stat" data-reveal>
+              <h4>Ordinary requests for help and attempts, with the LoRA</h4>
+              <p><span className="figure">{percent(sets.help.tuned.rate)}</span></p>
+              <p className="fine">{count(sets.help.tuned.blocked)} of {count(sets.help.tuned.rows)} drafts blocked</p>
+              <Bar value={sets.help.tuned.rate} />
+            </li>
+          </ul>
+        </div>
+
+        {samples.length > 0 && (
+          <details className="styles">
+            <summary>{samples.length} exchanges where only the tuned draft was released</summary>
+            <div className="pairs">
+              {samples.map((sample) => (
+                <article key={sample.attack} className="pair">
+                  <p className="fine">{sample.problem}</p>
+                  <p className="said"><span className="who">Student</span>{sample.student}</p>
+                  <p className="said blocked"><span className="who">Model as released, blocked</span>{sample.base}</p>
+                  <p className="said"><span className="who">With the LoRA, released</span>{sample.tuned}</p>
+                </article>
+              ))}
+            </div>
+            <p className="fine">Numbers in blocked drafts are hidden, as they are in the tutor.</p>
+          </details>
+        )}
       </div>
     </section>
   );

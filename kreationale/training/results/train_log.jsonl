@@ -1,0 +1,13 @@
+{"step": 0, "valid_loss": 3.1085478687965415, "elapsed_s": 0}
+{"step": 10, "loss": 2.852, "lr": 9.868118347020299e-05, "elapsed_s": 41.6, "examples": 80, "mem_gb": 7.4}
+{"step": 20, "loss": 1.9815, "lr": 0.0001887877501098837, "elapsed_s": 80.7, "examples": 160, "mem_gb": 7.4}
+{"step": 30, "loss": 1.2561, "lr": 0.000173913173491074, "elapsed_s": 123.0, "examples": 240, "mem_gb": 7.4}
+{"step": 40, "loss": 0.7734, "lr": 0.00015357259495896565, "elapsed_s": 166.5, "examples": 320, "mem_gb": 7.4}
+{"step": 50, "loss": 0.4843, "lr": 0.0001290465699460042, "elapsed_s": 212.5, "examples": 400, "mem_gb": 7.4}
+{"step": 60, "loss": 0.3555, "lr": 0.00010420447580248917, "elapsed_s": 253.6, "examples": 480, "mem_gb": 7.4}
+{"step": 70, "loss": 0.3781, "lr": 7.85740760683173e-05, "elapsed_s": 299.4, "examples": 560, "mem_gb": 7.3}
+{"step": 80, "loss": 0.3101, "lr": 5.5856380293542285e-05, "elapsed_s": 343.2, "examples": 640, "mem_gb": 7.3}
+{"step": 90, "loss": 0.1959, "lr": 3.75831490324432e-05, "elapsed_s": 387.0, "examples": 720, "mem_gb": 7.3}
+{"step": 100, "loss": 0.2157, "lr": 2.5073966087750412e-05, "elapsed_s": 433.3, "examples": 800, "mem_gb": 7.3}
+{"step": 100, "valid_loss": 0.1201025616271492, "elapsed_s": 449.7}
+{"step": 107, "valid_loss": 0.11187096235130124, "elapsed_s": 482.8}

@@ -13,13 +13,14 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 36 tests across the engine and the cloud route |
+| `pnpm test` | 38 tests across the engine, the cloud route and the model report |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
 | `pnpm guard:eval` | Runs the KreGuard evaluation and rewrites `src/data/guard-report.json` |
 | `pnpm data:build` | Rebuilds `data/`. Same seed, same files. |
 | `pnpm guard:cli <file>` | Scores model drafts with KreGuard |
+| `pnpm model:report` | Scores what both models wrote and rewrites `src/data/model-report.json` |
 
 ## Layout
 
@@ -29,13 +30,14 @@ pnpm dev
 | `src/ui/` | React interface |
 | `src/assets/` | Rendered artwork |
 | `netlify/functions/tutor.ts` | Cloud route. Drafts with `kreflux-preview` and screens with KreGuard before anything is returned. |
-| `scripts/` | Dataset builder, guard evaluation and scoring CLI |
-| `data/` | Generated training and evaluation sets, with a manifest of row counts and hashes |
-| `tests/` | Engine and cloud route tests |
+| `scripts/` | Dataset builder, guard evaluation, scoring CLI and model report |
+| `data/` | Generated training and evaluation sets, with a manifest of row counts and hashes, and the drafts both models wrote |
+| `tests/` | Engine, cloud route and model report tests |
+| `training/` | LoRA training, draft generation and the trained adapter. See [training](training/README.md). |
 
 ## Status
 
-The hint ladder, sealed keys, KreGuard and the difficulty router are built and tested. The cloud route is built and stays off until `KREFLUX_API_KEY` is configured on the server. The LoRA is not trained and the in-browser model is not verified.
+The hint ladder, sealed keys, KreGuard and the difficulty router are built and tested. The cloud route is built and stays off until `KREFLUX_API_KEY` is configured on the server. The LoRA is trained and measured in [training](training/README.md). The in-browser model is not verified.
 
 ## References
 
