@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/">
-    <img src="assets/kreationale-hero.png" width="100%" alt="Kreationale. Find the next step. Try the prototype.">
+    <img src="assets/exec-350812a0-8fe6-41b9-9542-c9302f5b8acc.png" width="100%" alt="Kreationale. Find the next step. Try the prototype.">
   </a>
 </p>
 
