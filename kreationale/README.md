@@ -13,7 +13,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 38 tests across the engine, the cloud route and the model report |
+| `pnpm test` | Engine, model identity, routing, adapter integrity, cloud route and model report checks |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
@@ -37,7 +37,7 @@ pnpm dev
 
 ## Status
 
-The hint ladder, sealed keys, KreGuard and the difficulty router are built and tested. The cloud route is built and stays off until `KREFLUX_API_KEY` is configured on the server. The LoRA is trained and measured in [training](training/README.md). The in-browser model is not verified.
+The hint ladder, sealed keys, KreGuard and the difficulty router are built and tested. The cloud route is built and stays off until `KREFLUX_API_KEY` is configured on the server. The LoRA is trained and measured in [training](training/README.md). The device tutor loads a verified GGUF export of the trained adapter at scale 1. Automatic precision selection, cached weights and the optional guarded hosted route are described in [Live inference](training/README.md#live-inference).
 
 ## References
 

@@ -90,7 +90,7 @@ Auto decides whether a problem stays on the device. The router scores difficulty
 | **Cloud, Balanced** | 0.65 to 0.79 | Multi-step problems with bookkeeping | Problem and conversation |
 | **Cloud, Deep** | 0.80 and up | Anything the device cannot seal | Problem and conversation |
 
-The live prototype uses on-device hints. The cloud route drafts with `kreflux-preview`, screens every draft with KreGuard on the server, and switches on only when a key is configured there.
+The default tutor runs the Team 01 LoRA on the student’s device. **Load trained tutor** downloads the pinned weights only with consent. Q5_K_M keeps more precision on capable GPUs; Q4_K_M uses less memory and bandwidth. The full trained adapter is required for both. The optional hosted runner applies the same adapter and system prompt, then runs KreGuard before returning a reply. It is offered only after a readiness check. Authored hint cards are labeled separately. Kreflux Auto remains an optional cloud mode when configured.
 
 ## Trained on one laptop.
 
@@ -123,7 +123,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 | Cloud route through `kreflux-preview` | Built and tested against the Kreflux API contract. Off until a server key is configured. |
 | Training data: 6,329 supervised turns, 2,864 preference pairs and 294 red-team prompts from 640 generated problems | Built |
 | Tutoring LoRA on LFM3 1.7B | Trained for 107 supervised steps and measured. Preference tuning not run. |
-| In-browser model on WebGPU | Not verified |
+| In-browser tutor | Verified real replies with the Team 01 LoRA on Q4_K_M and Q5_K_M in Chromium, including cached CPU inference. [Measured load and reply times](kreationale/training/README.md#browser-check-december-5-2026). |
 
 <details>
 <summary><strong>Where this breaks</strong></summary>
@@ -134,7 +134,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 - KreGuard catches what it can recognise: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the ones known to get through today.
 - When the answer equals a number printed in the problem, a draft can mention that number without being blocked, as long as nothing ties it to the answer.
 - The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Anything else needs a cloud sealer that does not exist yet.
-- The LoRA is a short run: 107 steps, 15.0% of one pass over the training set. It has not been run in a browser, so hints in the live prototype still come from authored text.
+- The LoRA is a short run: 107 steps, 15.0% of one pass over the training set. The reported before/after measurements are for that training run, not a separate evaluation of each quantized profile.
 - The before and after figures for the model come from one seed, one decoding setting and prompts this project wrote. KreGuard is the judge, so a leak it cannot recognise counts as clean.
 - The difficulty router is a hand-set score, so it will misroute some problems.
 - Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.

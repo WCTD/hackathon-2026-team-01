@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import useSWR from "swr";
+import { DeviceTutor, useDeviceTutor } from "./DeviceTutor";
+import { hostedAvailable, hostedTurn } from "../model/hosted";
 import { BANK, problemFromText } from "../core/problems";
 import { routeProblem } from "../core/router";
 import { openSession, takeTurn, type TurnResult } from "../core/tutor";
@@ -14,10 +17,12 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
   const [custom, setCustom] = useState("");
   const [message, setMessage] = useState("");
   const [rung, setRung] = useState<Rung>("nudge");
-  const [turns, setTurns] = useState<Array<{ message: string; result: TurnResult }>>([]);
-  const [mode, setMode] = useState<"device" | "demo" | "auto" | "cloud">("device");
+  const [turns, setTurns] = useState<Array<{ message: string; result: TurnResult; serverBlocked: number }>>([]);
+  const [mode, setMode] = useState<"device" | "hosted" | "cards" | "demo" | "auto" | "cloud">("device");
   const [dismissedStress, setDismissedStress] = useState(0);
-  const [cloud, setCloud] = useState(false);
+  const device = useDeviceTutor();
+  const { data: cloud = false } = useSWR("kreflux-ready", cloudAvailable, { revalidateOnFocus: false });
+  const { data: hosted = false } = useSWR("trained-tutor-ready", hostedAvailable, { revalidateOnFocus: false });
   const [busy, setBusy] = useState(false);
   const [problemError, setProblemError] = useState("");
   const [turnError, setTurnError] = useState("");
@@ -26,11 +31,8 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
   const selectedMode = stressRequest > dismissedStress ? "demo" : mode;
   const useCloud = cloud && (selectedMode === "cloud" || (selectedMode === "auto" && route.target === "cloud"));
 
-  useEffect(() => {
-    let live = true;
-    void cloudAvailable().then((available) => { if (live) setCloud(available); });
-    return () => { live = false; };
-  }, []);
+  const onDevice = selectedMode === "device" || (selectedMode === "auto" && !useCloud);
+  const canSend = !busy && (!onDevice || !!device.loaded);
 
   useEffect(() => {
     const el = log.current;
@@ -56,19 +58,26 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
 
   async function submitTurn(hint = false) {
     const input = hint ? "Can I have a hint?" : message.trim();
-    if (!input || busy) return;
+    if (!input || !canSend) return;
     setBusy(true);
     setTurnError("");
     try {
       const transcript = [...turns.map((turn) => turn.message), input];
-      const drafter = selectedMode === "demo" ? active.demo : useCloud && transcript.length <= 60
-        ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", () => {})
-        : undefined;
-      const result = await takeTurn(active.session, input, rung, drafter);
-      setTurns((previous) => [...previous, { message: input, result }]);
+      if ((selectedMode === "hosted" || useCloud) && transcript.length > 60) throw new Error("Start a new problem to continue with a hosted tutor.");
+      const remote = selectedMode === "hosted" ? await hostedTurn(active.spec, transcript, rung) : null;
+      const local = onDevice ? device.loaded?.drafter : undefined;
+      let failed = false;
+      const drafter = remote ? { name: remote.source, draft: async () => remote.reply }
+        : local ? { name: local.name, draft: async (...args: Parameters<typeof local.draft>) => { try { return await local.draft(...args); } catch { failed = true; return null; } } }
+        : selectedMode === "demo" ? active.demo : useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", () => {}) : undefined;
+      const session = structuredClone(active.session);
+      const result = await takeTurn(session, input, rung, drafter);
+      if (failed) throw new Error("Local generation failed. No substitute model was used. Unload the model to retry.");
+      setActive((previous) => ({ ...previous, session }));
+      setTurns((previous) => [...previous, { message: input, result, serverBlocked: remote?.blocked ?? 0 }]);
       if (!hint) setMessage("");
-    } catch {
-      setTurnError("The tutor couldn't complete this turn. Try again or select another problem.");
+    } catch (cause) {
+      setTurnError(cause instanceof Error && /^(Local generation|Start a new|The hosted)/.test(cause.message) ? cause.message : "The tutor could not complete this turn. Your progress was not changed.");
     } finally {
       setBusy(false);
     }
@@ -102,19 +111,24 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
             </form>
             <div className="field">
               <label htmlFor="mode">Tutor mode</label>
-              <select id="mode" disabled={busy} value={selectedMode} onChange={({ target }) => {
+              <select id="mode" disabled={busy || !!device.progress} value={selectedMode} onChange={({ target }) => {
                 setMode(target.value as typeof mode);
+                setTurnError("");
                 setDismissedStress(stressRequest);
               }}>
-                <option value="device">On device</option>
+                <option value="device">Trained tutor on this device</option>
+                {hosted && <option value="hosted">Hosted trained tutor</option>}
+                <option value="cards">Hint cards (no model)</option>
                 <option value="demo">KreGuard stress test</option>
                 {cloud && <><option value="auto">Auto (may send to Kreflux)</option><option value="cloud">Kreflux cloud</option></>}
               </select>
               <p className="fine">
                 {selectedMode === "demo" ? "Watch KreGuard reject simulated answers without showing their text." :
+                  selectedMode === "hosted" ? "Sending a turn shares this problem and its conversation with the hosted Kreationale adapter. No model download." :
                   useCloud ? "This mode sends the problem and your messages to Kreflux. Don't include personal information." :
-                    "This tutor session keeps your problem and messages on your device."}
+                  selectedMode === "cards" ? "Authored hints run without a model or a download." : "Your work stays on this device. KreGuard checks each draft before it appears."}
               </p>
+              {onDevice && <DeviceTutor model={device} busy={busy} hosted={hosted} />}
             </div>
           </aside>
           <div className="tutor">
@@ -126,9 +140,9 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
               </p>
             </div>
             <div className="turns" ref={log} role="log" aria-label="Tutor conversation" aria-live="polite">
-              {turns.length === 0 && <p className="fine empty">Show a step you tried or ask for a hint.</p>}
-              {turns.map(({ message: student, result }, i) => {
-                const blocked = result.trace.drafts.filter(({ verdict }) => !verdict.ok).length;
+              {turns.length === 0 && <p className="fine empty">{onDevice && !device.loaded ? "Load the trained tutor in settings, or choose hint cards for practice without a download." : "Show a step you tried or ask for a hint."}</p>}
+              {turns.map(({ message: student, result, serverBlocked }, i) => {
+                const blocked = serverBlocked + result.trace.drafts.filter(({ verdict }) => !verdict.ok).length;
                 return (
                   <article className="turn" key={i}>
                     <p className="bubble you"><span className="sr-only">You: </span>{student}</p>
@@ -160,8 +174,8 @@ export function Workbench({ stressRequest }: { stressRequest: number }) {
               </div>
               {turnError && <p role="alert">{turnError}</p>}
               <div className="actions">
-                <button className="button primary" disabled={busy || !message.trim()}>{busy ? "Checking\u2026" : "Send"}</button>
-                <button type="button" className="button" disabled={busy} onClick={() => void submitTurn(true)}>Get a hint</button>
+                <button className="button primary" disabled={!canSend || !message.trim()}>{busy ? "Checking\u2026" : "Send"}</button>
+                <button type="button" className="button" disabled={!canSend} onClick={() => void submitTurn(true)}>Get a hint</button>
               </div>
             </form>
           </div>

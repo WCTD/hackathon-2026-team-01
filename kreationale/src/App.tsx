@@ -32,7 +32,7 @@ const LIMITS = [
   "KreGuard catches what it can recognise: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the ones known to get through today.",
   "When the answer equals a number printed in the problem, a draft can mention that number without being blocked, as long as nothing ties it to the answer.",
   "The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Anything else needs a cloud sealer that does not exist yet.",
-  `The LoRA is a short run: ${count(model.training.steps)} steps, ${percent(model.training.epochs)} of one pass over the training set. It has not been run in a browser, so hints in the live prototype still come from authored text.`,
+  `The LoRA is a short run: ${count(model.training.steps)} steps, ${percent(model.training.epochs)} of one pass over the training set. The held-out results below describe the original evaluation, not every quantization or student device.`,
   "The before and after figures for the model come from one seed, one decoding setting and prompts this project wrote. KreGuard is the judge, so a leak it cannot recognise counts as clean.",
   "The difficulty router is a hand-set score, so it will misroute some problems.",
   "Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.",
@@ -194,8 +194,8 @@ function RoutingSection() {
               for each message. A student can also send a problem to the cloud by hand.
             </p>
             <p className="fine">
-              Today the on-device slot is filled by the authored hint engine. The cloud route is built and tested against
-              the Kreflux API contract, and switches on when a key is configured on the server.
+              The default tutor uses the trained Kreationale adapter on the device. The difficulty router above applies
+              only in the optional Kreflux Auto mode. A hosted adapter is offered separately when its runner is available.
             </p>
           </div>
           <figure className="stage art" data-reveal>
@@ -314,13 +314,13 @@ function ModelSection() {
             </p>
           </article>
           <article className="tile" data-reveal>
-            <p className="chip wait">Not verified</p>
-            <h3>In the browser</h3>
+            <p className="chip ok">On device</p>
+            <h3>One tutor, two weight profiles</h3>
             <p>
-              The plan is ONNX at 4-bit, served with ONNX Runtime Web on WebGPU. Whether that runs acceptably on the
-              phones and laptops students already own has not been measured yet.
+              Q5_K_M keeps more precision. Q4_K_M reduces the first download. Both load the same 32 MB trained adapter
+              and the same hint-level prompt. No student messages leave the device in this mode.
             </p>
-            <p className="fine">Until then the device route runs the authored hint engine, which needs no download.</p>
+            <p className="fine">The first load is 1.13 to 1.29 GB of model weights. Hint cards are a separate, download-free option.</p>
           </article>
         </div>
 

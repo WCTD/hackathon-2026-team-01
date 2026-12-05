@@ -120,6 +120,11 @@ code { padding: .12em .42em; border-radius: .45em; background: var(--raised); }
 .workbench { display: grid; grid-template-columns: minmax(15rem, 20rem) minmax(0, 1fr); overflow: hidden; border: 1px solid var(--line); border-radius: calc(var(--radius) + .25rem); background: var(--surface); }
 .controls { display: grid; align-content: start; gap: 1.5rem; padding: var(--pad); border-right: 1px solid var(--line); background: color-mix(in srgb, var(--text) 3%, transparent); }
 .field { display: grid; gap: .5rem; min-width: 0; }
+.device-model { display: grid; gap: .65rem; min-width: 0; margin-top: .4rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.device-model .model-label { display: flex; align-items: baseline; justify-content: space-between; color: var(--text); font-weight: 650; }
+.model-label span { color: var(--muted); font: .875rem var(--mono, monospace); }
+.device-model progress { width: 100%; height: .5rem; accent-color: var(--gold); }
+.device-model a { width: fit-content; text-decoration: underline; text-underline-offset: .18em; }
 label, legend { font-size: .9375rem; font-weight: 600; }
 :where(input:not([type="radio"]), select, textarea) { width: 100%; min-width: 0; padding: .7rem .95rem; border: 1px solid var(--line); border-radius: .9rem; background-color: var(--raised); color: var(--text); font-size: 1rem; transition: border-color .2s, box-shadow .2s; }
 :is(input:not([type="radio"]), select, textarea):focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 30%, transparent); }
