@@ -7,6 +7,7 @@ import { RUNG_INFO, RUNGS } from "./core/types";
 import dataset from "./data/dataset-summary.json";
 import report from "./data/guard-report.json";
 import model from "./data/model-report.json";
+import { Film } from "./ui/Film";
 import { Hero } from "./ui/Hero";
 import { Workbench } from "./ui/Workbench";
 
@@ -413,6 +414,12 @@ export function App() {
     document.documentElement.dataset.theme = theme;
   }, [theme]);
 
+  useEffect(() => {
+    const jump = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+    jump();
+    document.fonts.ready.then(jump, () => undefined);
+  }, []);
+
   return (
     <>
       <a className="skip" href="#tutor">Skip to the tutor</a>
@@ -426,6 +433,7 @@ export function App() {
         </a>
         <nav aria-label="Sections">
           <a href={`${import.meta.env.BASE_URL}playground/`}>Playground</a>
+          <a href="#film">Film</a>
           <a href="#tutor">Tutor</a>
           <a href="#kreguard">KreGuard</a>
           <a href="#routing">Routing</a>
@@ -450,6 +458,7 @@ export function App() {
 
       <main id="top">
         <Hero onStress={() => setStressRequest((n) => n + 1)} />
+        <Film />
         <LadderSection />
         <Workbench stressRequest={stressRequest} />
         <GuardSection />

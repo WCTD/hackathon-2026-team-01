@@ -15,6 +15,8 @@
   &emsp;
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/"><strong>Open&nbsp;Math&nbsp;Playground</strong></a>
   &emsp;
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film"><strong>Watch&nbsp;the&nbsp;film</strong></a>
+  &emsp;
   <a href="kreationale/">Read&nbsp;the&nbsp;source</a>
   &emsp;
   <a href="https://sdgs.un.org/goals/goal4">UN&nbsp;SDG&nbsp;4:&nbsp;Quality&nbsp;Education</a>
@@ -159,6 +161,16 @@ LFM3 1.7B was tuned on the supervised turns with a LoRA: 107 steps, 8 minutes, o
 The prompts come from problems held out of training. Replies were decoded greedily and capped at 96 new tokens. The weights, the scripts and every draft are in [`kreationale/training`](kreationale/training/).
 
 ## See it work.
+
+<p align="center">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film">
+    <img src="assets/film-poster.jpg" width="100%" alt="The Kreationale film, 3 minutes 16 seconds. A frame from the KreGuard scene: a glass cube with a point of gold light inside, the heading The answer stays sealed, and the caption Kreationale takes the secret away. The AI never receives the answer. A play button sits over the frame.">
+  </a>
+</p>
+
+<p align="center">
+  <sub>The film. 3 min 16 s, narrated, captions on screen. It plays on the site.</sub>
+</p>
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/">
