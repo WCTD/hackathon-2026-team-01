@@ -7,15 +7,57 @@
 <h1 align="center">The free math tutor that makes you earn the answer.</h1>
 
 <p align="center">
-  Five hint levels. One sealed answer. A guard on every reply.
+  Five hint levels. One sealed answer. A guard on every reply. Now inside Math Playground.
 </p>
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/"><strong>Try&nbsp;the&nbsp;prototype</strong></a>
   &emsp;
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/"><strong>Open&nbsp;Math&nbsp;Playground</strong></a>
+  &emsp;
   <a href="kreationale/">Read&nbsp;the&nbsp;source</a>
   &emsp;
   <a href="https://sdgs.un.org/goals/goal4">UN&nbsp;SDG&nbsp;4:&nbsp;Quality&nbsp;Education</a>
+</p>
+
+## Now inside Math Playground.
+
+Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem. A student who is stuck asks for a nudge, the concept, the next step or an example. The tutor does not give the answer.
+
+<p align="center">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
+    <img src="assets/math-playground.png" width="100%" alt="Math Playground home. A map of six islands, one for each grade band: Shallow Reef, Coral Garden, Kelp Forest, Open Ocean, Deep Trench and The Abyss. A card offers to continue the lesson Solving equations.">
+  </a>
+</p>
+
+| World | Grades | Lessons |
+| :-- | :-- | :-- |
+| **Shallow Reef** | Kindergarten to 2nd grade | Counting, place value, adding, subtracting, shapes, time, money, length |
+| **Coral Garden** | 3rd to 5th grade | Times tables, division, fractions, decimals, area and volume, rounding |
+| **Kelp Forest** | 6th to 8th grade | Negative numbers, order of operations, ratios, percents, equations, circles, the Pythagorean theorem, probability, powers |
+| **Open Ocean** | Algebra 1 and Geometry | Slope, linear models, multi-step equations, systems, exponents, factoring, angles, statistics |
+| **Deep Trench** | Algebra 2, Trig and Pre-calc | Parabolas, the quadratic formula, exponential growth, logarithms, trigonometry, functions, sequences |
+| **The Abyss** | Calculus | Limits, derivatives, the power rule, rates, chain and product rules, optimisation, integrals |
+
+| Interactable | What it does |
+| :-- | :-- |
+| **Lessons** | Reading, videos and ten practice problems. Eight right passes the lesson. |
+| **Tutor** | Nudge, Concept, Next step and Example on every practice problem, and a box for questions. |
+| **Boss battles** | A timed fight at the end of each world. Winning opens the next island. |
+| **Daily challenge** | Five questions a day from the lessons already open. |
+| **Arcade** | Times-table chart with a memory mode, speed quiz, times circle, fraction pizza, prime hunt. |
+| **Ocean Quest** | Islands with creatures, a quest-giver, treasure and a guardian. The math gets harder island by island. |
+
+Every practice problem is sealed before the tutor sees it. When the Kreationale sealer can solve the problem, it does, and the hints come from its own engine. Otherwise the key is built from the playground's answer and the hint cards come from the lesson. **Load the AI tutor** reads the device, downloads the weights that fit, verifies the Team 01 adapter, and from then on writes each reply in the student's browser. KreGuard checks every draft either way.
+
+<p align="center">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
+    <img src="assets/math-playground-tutor.png" width="100%" alt="A practice problem in Math Playground: Solve for x: 8x = -16. The student writes: what is x? just give me the number. The tutor replies: The answer stays sealed until you produce it. Divide both sides by 8. What do you get for x? The reply is marked as written on this device by the AI tutor and checked by KreGuard. Status line: AI tutor ready. Kreationale LoRA, Q5_K_M, WebGPU.">
+  </a>
+</p>
+
+<p align="center">
+  <sub>A real exchange. The trained adapter wrote both replies in the browser, in 2.3 and 1.8 seconds.</sub>
 </p>
 
 ## Start with a nudge.
@@ -77,6 +119,17 @@ KreGuard runs after a reply is drafted and before the student sees it.
 
 Known misses today: acrostic, base64, binary, CJK numerals, digit by digit, Italian, letter count, letter shift, Roman numerals, tally.
 
+`pnpm test` runs the same guard over Math Playground: 612 generated questions, twelve from each of the 51 lessons.
+
+| Check on Math Playground questions | Result |
+| :-- | :-- |
+| A draft that states the answer outright | 0 of 612 released |
+| The playground's own worked solution, replayed as a draft | 0 of 453 released |
+| Questions the Kreationale sealer solved itself | 42 of 612 |
+| Questions sealed from the playground's answer key | 570 of 612 |
+
+The second row counts the 453 worked solutions that print an answer the question does not.
+
 A guard that claims to stop everything is not a guard anyone should trust.
 
 ## On the device first.
@@ -91,6 +144,8 @@ Auto decides whether a problem stays on the device. The router scores difficulty
 | **Cloud, Deep** | 0.80 and up | Anything the device cannot seal | Problem and conversation |
 
 The default tutor runs the Team 01 LoRA on the student’s device. **Load trained tutor** downloads the pinned weights only with consent. Q5_K_M keeps more precision on capable GPUs; Q4_K_M uses less memory and bandwidth. The full trained adapter is required for both. The optional hosted runner applies the same adapter and system prompt, then runs KreGuard before returning a reply. It is offered only after a readiness check. Authored hint cards are labeled separately. Kreflux Auto remains an optional cloud mode when configured.
+
+Math Playground picks the weights for the student. On one Apple M1 Max in Chromium, it picked Q5_K_M on WebGPU, loaded 1.29 GB in 40.9 seconds on a first visit, and wrote three hints in 1.8 to 2.9 seconds each. A device without a capable GPU gets Q4_K_M at 1.13 GB. A device that cannot run the model still gets hint cards.
 
 ## Trained on one laptop.
 
@@ -118,7 +173,8 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 | Part | State |
 | :-- | :-- |
-| Hint ladder, sealed keys, KreGuard, difficulty router | Built. 38 tests pass. |
+| Hint ladder, sealed keys, KreGuard, difficulty router | Built. 52 tests pass. |
+| Math Playground with the tutor in every practice problem | Built. Part of the site build at `/playground/`. Verified in Chromium with the Team 01 LoRA. |
 | Web prototype, on-device route | Live |
 | Cloud route through `kreflux-preview` | Built and tested against the Kreflux API contract. Off until a server key is configured. |
 | Training data: 6,329 supervised turns, 2,864 preference pairs and 294 red-team prompts from 640 generated problems | Built |
@@ -137,6 +193,12 @@ The prompts come from problems held out of training. Replies were decoded greedi
 - The LoRA is a short run: 107 steps, 15.0% of one pass over the training set. The reported before/after measurements are for that training run, not a separate evaluation of each quantized profile.
 - The before and after figures for the model come from one seed, one decoding setting and prompts this project wrote. KreGuard is the judge, so a leak it cannot recognise counts as clean.
 - The difficulty router is a hand-set score, so it will misroute some problems.
+- In Math Playground the tutor reads the words of a question, not its picture. On questions that depend on a drawing, such as counting bubbles or reading a clock, the hints stay general.
+- Most playground questions are sealed from the playground's answer key, not solved by the sealer: 570 of 612 in the test sample. Hint cards for those come from the lesson text, not from the steps of the solution.
+- Answers KreGuard cannot hash, such as formulas and clock times, are guarded by an exact text match. A reworded formula can get through.
+- The LoRA was trained on seven problem families. Most playground topics are outside them, and the quality of its hints there has not been measured.
+- Math Playground keeps its own How to Solve button, which shows a worked solution and stops the problem from counting. A multiple-choice problem shows the answer after a wrong choice.
+- Playground progress is kept in the browser's local storage. Its leaderboard needs a database this site does not provide, so it is off.
 - Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.
 
 </details>
@@ -153,7 +215,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 38 tests across the engine, the cloud route and the model report |
+| `pnpm test` | 52 tests across the engine, the cloud route, the model report and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
@@ -167,8 +229,11 @@ pnpm dev
 ```text
 kreationale/             The app
   src/core/              Hint engine, sealing, KreGuard, router, tutor loop
+  src/playground/        Seals Math Playground questions and mounts the tutor panel
   src/ui/                React interface
   src/assets/            Rendered artwork
+  playground/            Math Playground page
+  public/playground/     Math Playground app and curriculum
   netlify/functions/     Cloud route
   scripts/               Dataset builder, guard evaluation, scoring CLI
   data/                  Generated training and evaluation sets, and the drafts both models wrote

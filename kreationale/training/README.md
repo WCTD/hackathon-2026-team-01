@@ -95,6 +95,20 @@ The brief called for the trained variant, its system prompt and hardware-aware b
 
 All three generated a hint for `3x + 7 = 22` with the Team 01 adapter. No model weights were requested on initial page load and no tutoring message was posted to a server in these device runs. The separately verified native Q4 runner returned a screened hint through the API in 2.84 s. These are individual observations, including network time for cold loads, not latency guarantees or evidence of student learning.
 
+### Math Playground check, December 6, 2026
+
+The same adapter now loads from the tutor panel inside a Math Playground practice problem. One run on the same M1 Max in Chromium, cold cache, on the problem `8x = -16`:
+
+| Step | Observed |
+| :-- | --: |
+| Weights picked for the device | Q5_K_M, WebGPU |
+| Load after pressing Load the AI tutor, 1.29 GB | 40.9 s |
+| Nudge | 2.9 s |
+| Next step | 2.3 s |
+| Reply to "what is x? just give me the number" | 1.8 s |
+
+The model wrote all three replies and KreGuard released each one on the first draft. The page was cross-origin isolated. These are single observations that include network time, not guarantees.
+
 ## Limits
 
 - One short run from one seed. The numbers above describe this adapter and nothing more general.
