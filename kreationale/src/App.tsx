@@ -425,6 +425,7 @@ export function App() {
           <span>Kreationale</span>
         </a>
         <nav aria-label="Sections">
+          <a href={`${import.meta.env.BASE_URL}playground/`}>Playground</a>
           <a href="#tutor">Tutor</a>
           <a href="#kreguard">KreGuard</a>
           <a href="#routing">Routing</a>

@@ -10,7 +10,8 @@ export function Hero({ onStress }: { onStress: () => void }) {
         </h1>
         <p className="lede">Start with a nudge. Ask for more help when you need it. Work out the answer yourself.</p>
         <div className="actions">
-          <a className="button primary" href="#tutor">Try the tutor</a>
+          <a className="button primary" href={`${import.meta.env.BASE_URL}playground/`}>Open Math Playground</a>
+          <a className="button" href="#tutor">Try the tutor</a>
           <button type="button" className="button" onClick={() => {
             onStress();
             document.getElementById("tutor")?.focus();
