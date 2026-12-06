@@ -5,7 +5,7 @@
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin"
   },
-  "mimeTypes": { ".wasm": "application/wasm", ".bin": "application/octet-stream" },
+  "mimeTypes": { ".wasm": "application/wasm", ".bin": "application/octet-stream", ".mp4": "video/mp4" },
   "routes": [
     { "route": "/models/kreationale-5d912090/*", "headers": { "Cache-Control": "public, max-age=31536000, immutable" } },
     { "route": "/ai-demo.html", "redirect": "/#tutor", "statusCode": 302 }
