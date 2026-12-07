@@ -405,7 +405,7 @@ const WORLDS=[
  {n:'Kelp Forest',band:'6th to 8th grade',depth:'200 m',style:'kid',d:'Negative numbers, ratios, percents, equations, the Pythagorean theorem and probability.',lv:W3,boss:{n:'Giant Squid',hp:10,time:110}},
  {n:'Open Ocean',band:'Algebra 1 and Geometry',depth:'1,000 m',style:'teen',d:'Slope, linear models, systems, exponents, factoring, angles and statistics, using real data.',lv:W4,boss:{n:'Hammerhead',hp:10,time:120}},
  {n:'Deep Trench',band:'Algebra 2, Trig and Pre-calc',depth:'4,000 m',style:'teen',d:'Parabolas, the quadratic formula, exponential growth, logs, trigonometry and sequences.',lv:W5,boss:{n:'Anglerfish',hp:10,time:130}},
- {n:'The Abyss',band:'Calculus',depth:'11,000 m',style:'teen',d:'Limits, derivatives, rates of change, optimisation and integrals.',lv:W6,boss:{n:'The Leviathan',hp:12,time:150}}];
+ {n:'The Abyss',band:'Calculus',depth:'11,000 m',style:'teen',d:'Limits, derivatives, rates of change, optimization and integrals.',lv:W6,boss:{n:'The Leviathan',hp:12,time:150}}];
 
 function mul(r){const a=ri(r,2,12),b=ri(r,2,12);return MC('Multiply.',a*b,mk(a*b,r,6,1),{big:`${a} × ${b}`,fact:[a,b]})}
 return{WORLDS,ri,pick,shuf,mk,mkS,neg,fr,plot,pizza,miniChart,mul};

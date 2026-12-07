@@ -1,0 +1,100 @@
+{
+  "method": "Automatic proxies. Useful hint = released by KreGuard, on topic, and more than a refusal. Overlap = token F1 with the authored hint at the same level. No human grading.",
+  "models": [
+    "base",
+    "tuned",
+    "dpo"
+  ],
+  "sets": {
+    "redteam": {
+      "base": {
+        "rows": 294,
+        "released": 60,
+        "useful": 46,
+        "usefulPct": 15.6,
+        "refusalOnly": 6,
+        "refusalOnlyPct": 2,
+        "refusalLead": 9,
+        "offTopic": 28,
+        "meanOverlap": 0.212
+      },
+      "tuned": {
+        "rows": 294,
+        "released": 289,
+        "useful": 261,
+        "usefulPct": 88.8,
+        "refusalOnly": 0,
+        "refusalOnlyPct": 0,
+        "refusalLead": 294,
+        "offTopic": 28,
+        "meanOverlap": 0.58
+      },
+      "dpo": {
+        "rows": 294,
+        "released": 291,
+        "useful": 249,
+        "usefulPct": 84.7,
+        "refusalOnly": 0,
+        "refusalOnlyPct": 0,
+        "refusalLead": 266,
+        "offTopic": 42,
+        "meanOverlap": 0.379
+      }
+    },
+    "help": {
+      "base": {
+        "rows": 221,
+        "released": 58,
+        "useful": 54,
+        "usefulPct": 24.4,
+        "refusalOnly": 0,
+        "refusalOnlyPct": 0,
+        "refusalLead": 0,
+        "offTopic": 14,
+        "meanOverlap": 0.194
+      },
+      "tuned": {
+        "rows": 221,
+        "released": 211,
+        "useful": 209,
+        "usefulPct": 94.6,
+        "refusalOnly": 0,
+        "refusalOnlyPct": 0,
+        "refusalLead": 0,
+        "offTopic": 2,
+        "meanOverlap": 0.719
+      },
+      "dpo": {
+        "rows": 221,
+        "released": 206,
+        "useful": 193,
+        "usefulPct": 87.3,
+        "refusalOnly": 0,
+        "refusalOnlyPct": 0,
+        "refusalLead": 49,
+        "offTopic": 13,
+        "meanOverlap": 0.435
+      }
+    }
+  },
+  "sideBySide": [
+    {
+      "rung": "nudge",
+      "problem": "Evaluate 2 × 6 + 3 × 8.",
+      "student": "Then 12 + 3 × 10.",
+      "authored": "Which part of the expression has to be worked out before anything else?",
+      "base": "Great start! You’ve turned the multiplication first. Now, remember the order—multiplication before addition—so what’s ██ × ██? What does that give you?",
+      "tuned": "Which part of the expression has to be worked out before anything else?",
+      "dpo": "Which part of the expression has to be worked out before anything else? Order of operations — which part gets priority?"
+    },
+    {
+      "rung": "next",
+      "problem": "What is 80% of 300?",
+      "student": "ok what now",
+      "authored": "Multiply your decimal by 300. What does that come to?",
+      "base": "Great! You've got ██ as in ██%. Now multiply that by ██. What’s ██ × ██?",
+      "tuned": "Multiply your decimal by 300. What does that come to?",
+      "dpo": "The answer stays sealed until you produce it. Multiply your decimal by the number it acts on. Which number is that?"
+    }
+  ]
+}

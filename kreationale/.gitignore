@@ -32,6 +32,7 @@ coverage/
 checkpoints/
 runs/
 training/out/
+training/out_dpo/adapter/
 !training/adapter/adapter_model.safetensors
 
 # Netlify local state

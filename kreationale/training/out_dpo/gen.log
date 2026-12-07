@@ -1,0 +1,44 @@
+rows=294 already_done=0 todo=294
+W1206 17:03:21.779000 98648 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/286 [00:00<?, ?it/s]Loading weights:   0%|          | 1/286 [00:00<03:11,  1.49it/s]Loading weights:  55%|█████▌    | 158/286 [00:00<00:00, 268.46it/s]Loading weights:  83%|████████▎ | 238/286 [00:01<00:00, 261.36it/s]Loading weights: 100%|██████████| 286/286 [00:01<00:00, 222.03it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+dpo 16/294 4s
+dpo 32/294 8s
+dpo 48/294 13s
+dpo 64/294 18s
+dpo 80/294 22s
+dpo 96/294 27s
+dpo 112/294 31s
+dpo 128/294 37s
+dpo 144/294 41s
+dpo 160/294 46s
+dpo 176/294 50s
+dpo 192/294 55s
+dpo 208/294 59s
+dpo 224/294 63s
+dpo 240/294 67s
+dpo 256/294 72s
+dpo 272/294 77s
+dpo 288/294 81s
+dpo 294/294 85s
+rows=221 already_done=0 todo=221
+W1206 17:04:54.054000 99148 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+Loading weights:   0%|          | 0/286 [00:00<?, ?it/s]Loading weights:  38%|███▊      | 110/286 [00:00<00:00, 1020.80it/s]Loading weights:  74%|███████▍  | 213/286 [00:00<00:00, 1016.13it/s]Loading weights: 100%|██████████| 286/286 [00:00<00:00, 1022.46it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+[transformers] `causal_conv1d_update` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+dpo 16/221 5s
+dpo 32/221 9s
+dpo 48/221 16s
+dpo 64/221 24s
+dpo 80/221 31s
+dpo 96/221 37s
+dpo 112/221 44s
+dpo 128/221 52s
+dpo 144/221 60s
+dpo 160/221 68s
+dpo 176/221 75s
+dpo 192/221 82s
+dpo 208/221 90s
+dpo 221/221 98s
+GEN_DONE

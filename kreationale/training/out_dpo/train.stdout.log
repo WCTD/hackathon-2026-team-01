@@ -1,0 +1,53 @@
+W1206 16:46:02.148000 92874 torch/distributed/elastic/multiprocessing/redirects.py:35] NOTE: Redirects are currently not supported in MacOs.
+pairs train=2594 (skipped 0) valid=128 (skipped 0) device=mps
+Loading weights:   0%|          | 0/286 [00:00<?, ?it/s]Loading weights:   0%|          | 1/286 [00:00<03:00,  1.57it/s]Loading weights:  55%|█████▌    | 158/286 [00:00<00:00, 278.07it/s]Loading weights:  82%|████████▏ | 234/286 [00:01<00:00, 254.64it/s]Loading weights: 100%|██████████| 286/286 [00:01<00:00, 214.90it/s]Loading weights: 100%|██████████| 286/286 [00:01<00:00, 200.07it/s]
+[transformers] `causal_conv1d_fn` is falling back to its reference PyTorch implementation because `causal_conv1d` is not installed. This is correct but much slower; install `causal_conv1d` for the optimized kernel.
+valid before: {"loss": 0.6931, "preference_accuracy": 0.0}
+/Users/jaydenaccount/Projects/hackathon-2026-team-01/kreationale/training/train_dpo.py:186: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:821.)
+  losses.append(float(loss))
+{"step": 10, "loss": 0.522, "lr": 4.952625689800513e-05, "elapsed_s": 61.6, "pairs": 40, "mem_gb": 7.3}
+{"step": 20, "loss": 0.1042, "lr": 4.790018139036603e-05, "elapsed_s": 121.8, "pairs": 80, "mem_gb": 7.3}
+{"step": 30, "loss": 0.0073, "lr": 4.496018105223054e-05, "elapsed_s": 189.4, "pairs": 120, "mem_gb": 7.3}
+{"step": 40, "loss": 0.0112, "lr": 4.1203624231960906e-05, "elapsed_s": 251.4, "pairs": 160, "mem_gb": 7.3}
+{"step": 50, "loss": 0.0053, "lr": 3.6785029686250346e-05, "elapsed_s": 312.8, "pairs": 200, "mem_gb": 7.3}
+{"step": 60, "loss": 0.0013, "lr": 3.1915581000420865e-05, "elapsed_s": 373.2, "pairs": 240, "mem_gb": 7.3}
+{"step": 70, "loss": 0.0019, "lr": 2.683355261465979e-05, "elapsed_s": 433.1, "pairs": 280, "mem_gb": 7.4}
+{"step": 80, "loss": 0.0006, "lr": 2.1909962825424074e-05, "elapsed_s": 493.1, "pairs": 320, "mem_gb": 7.4}
+{"step": 90, "loss": 0.0, "lr": 1.6931968651092762e-05, "elapsed_s": 556.3, "pairs": 360, "mem_gb": 7.3}
+{"step": 100, "loss": 0.0012, "lr": 1.25561395707877e-05, "elapsed_s": 621.6, "pairs": 400, "mem_gb": 7.4}
+{"step": 110, "loss": 0.0011, "lr": 9.100372711794612e-06, "elapsed_s": 682.0, "pairs": 440, "mem_gb": 7.3}
+{"step": 120, "loss": 0.0006, "lr": 6.579527914979232e-06, "elapsed_s": 745.4, "pairs": 480, "mem_gb": 7.3}
+{"step": 130, "loss": 0.0001, "lr": 5.212599969315078e-06, "elapsed_s": 808.6, "pairs": 520, "mem_gb": 7.4}
+valid after: {"loss": 0.0002, "preference_accuracy": 1.0}
+{
+  "base_model": "LiquidAI/LFM3-1.7B",
+  "base_revision": "f382538cba9c99c6706a608e91c567c7b530b751",
+  "starts_from": "training/adapter (supervised LoRA, merged)",
+  "method": "DPO with a LoRA on the merged supervised model",
+  "beta": 0.1,
+  "rank": 16,
+  "alpha": 32,
+  "train_pairs": 2594,
+  "valid_pairs": 128,
+  "steps": 135,
+  "pairs_seen": 540,
+  "epochs": 0.208,
+  "batch_size": 4,
+  "learning_rate": 5e-05,
+  "seed": 41,
+  "valid_before": {
+    "loss": 0.6931,
+    "preference_accuracy": 0.0
+  },
+  "valid_after": {
+    "loss": 0.0002,
+    "preference_accuracy": 1.0
+  },
+  "wall_seconds": 840.0,
+  "stop_reason": "max_minutes",
+  "device": "mps",
+  "hardware": "Apple M1 Max, 64 GB",
+  "torch": "2.15.0",
+  "finished_at": "2026-12-07T01:03:17+00:00"
+}

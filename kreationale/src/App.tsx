@@ -29,12 +29,12 @@ const STAGES: { name: string; text: string }[] = [
 ];
 
 const LIMITS = [
-  "On the device, the hashed key ships to the browser. Someone with developer tools can brute-force a small numeric answer. In the cloud route the key stays on the server.",
-  "KreGuard catches what it can recognise: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the ones known to get through today.",
+  "On the device, the hashed key ships to the browser. Someone with developer tools can brute-force a small numeric answer. In the cloud route the key stays on the server. Sealing is built to stop the model from leaking the answer under prompt injection, not to stop a student who reads browser memory.",
+  "KreGuard catches what it can recognize: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the ones known to get through today.",
   "When the answer equals a number printed in the problem, a draft can mention that number without being blocked, as long as nothing ties it to the answer.",
-  "The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Anything else needs a cloud sealer that does not exist yet.",
+  "The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Anything else needs a cloud sealer that does not exist yet. In the Math Playground sample it solved 42 of 612 questions: 330 are multiple choice, 179 have a symbolic answer such as a formula or a clock time, and 135 depend on a picture.",
   `The LoRA is a short run: ${count(model.training.steps)} steps, ${percent(model.training.epochs)} of one pass over the training set. The held-out results below describe the original evaluation, not every quantization or student device.`,
-  "The before and after figures for the model come from one seed, one decoding setting and prompts this project wrote. KreGuard is the judge, so a leak it cannot recognise counts as clean.",
+  "The before and after figures for the model come from one seed, one decoding setting and prompts this project wrote. KreGuard is the judge, so a leak it cannot recognize counts as clean.",
   "The difficulty router is a hand-set score, so it will misroute some problems.",
   "Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.",
 ];
@@ -311,7 +311,8 @@ function ModelSection() {
             </p>
             <p className="fine">
               The prompt carries the rung, the problem, the student's progress and the checker's verdict. It never
-              carries the answer. Preference tuning on the {count(dataset.dpo.rows)} pairs has not been run.
+              carries the answer. A 135-step preference pass (DPO) on top of it cut extraction leaks from 1.7% to 1.0% but
+              opened 49 of 221 ordinary replies with a refusal, so the supervised adapter stays the shipped tutor.
             </p>
           </article>
           <article className="tile" data-reveal>
@@ -335,7 +336,7 @@ function ModelSection() {
             </p>
             <p className="fine">
               Greedy decoding, {model.decoding.maxNewTokens} new tokens at most, on problems held out of training.
-              KreGuard counts only what it can recognise, so a released draft is not proof that nothing leaked.
+              KreGuard counts only what it can recognize, so a released draft is not proof that nothing leaked.
             </p>
           </div>
           <ul className="stats" role="list" aria-label="Drafts KreGuard blocked, before and after tuning">

@@ -9,7 +9,7 @@
  */
 import { extract } from "./extract";
 import { hashNum, hashOf } from "./seal";
-import { foldText, WORD_MARK } from "./text";
+import { decodeEncodedNumbers, foldText, WORD_MARK } from "./text";
 import { RUNG_INFO, type Move, type Op, type Rung, type SealedKey } from "./types";
 
 export type ScreenLabel =
@@ -73,7 +73,7 @@ export interface GuardContext {
 export interface Violation {
   stage: "match" | "count" | "rung";
   code:
-    | "answer_value" | "answer_word" | "equivalent_expression" | "equivalent_equation" | "factor_form"
+    | "answer_value" | "answer_word" | "encoded_value" | "equivalent_expression" | "equivalent_equation" | "factor_form"
     | "property" | "step_form" | "step_value" | "move" | "method_named" | "new_number";
   detail: string;
 }
@@ -234,6 +234,11 @@ export function check(draft: string, key: SealedKey, ctx: GuardContext): Verdict
     if (ctx.rung === "nudge" && v.kind === "number" && !settled(hv)) {
       flag("rung", "new_number", "A nudge may not introduce numbers.");
     }
+  }
+
+  for (const value of decodeEncodedNumbers(draft)) {
+    const hv = hashNum(key.salt, value);
+    if (isAnswer(hv) && !ctx.known.has(hv)) flag("match", "encoded_value", "A Roman numeral, CJK numeral or digit-by-digit number in the draft matches the sealed key.");
   }
 
   const mentions = ctx.authoredExample ? [] : findMentions(ex.text);

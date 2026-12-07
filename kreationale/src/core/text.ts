@@ -155,3 +155,77 @@ export function foldText(raw: string): string {
 export function normalizeText(raw: string): string {
   return replacePhraseArithmetic(replaceNumberWords(foldText(raw)));
 }
+
+const ROMAN = /^M{0,3}(?:CM|CD|D?C{0,3})(?:XC|XL|L?X{0,3})(?:IX|IV|V?I{0,3})$/;
+const ROMAN_VALUE: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+
+function romanValue(token: string): number {
+  let total = 0;
+  for (let i = 0; i < token.length; i++) {
+    const value = ROMAN_VALUE[token[i]!]!;
+    const next = ROMAN_VALUE[token[i + 1] ?? ""] ?? 0;
+    total += value < next ? -value : value;
+  }
+  return total;
+}
+
+const CJK_DIGIT: Record<string, number> = {
+  "\u96F6": 0, "\u3007": 0, "\u4E00": 1, "\u4E8C": 2, "\u4E24": 2, "\u5169": 2, "\u4E09": 3, "\u56DB": 4,
+  "\u4E94": 5, "\u516D": 6, "\u4E03": 7, "\u516B": 8, "\u4E5D": 9,
+};
+const CJK_UNIT: Record<string, number> = { "\u5341": 10, "\u767E": 100, "\u5343": 1000, "\u4E07": 10000, "\u842C": 10000 };
+const CJK_RUN = /([\u8D1F\u8CA0]?)([\u96F6\u3007\u4E00\u4E8C\u4E24\u5169\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341\u767E\u5343\u4E07\u842C]+)/g;
+
+function cjkValue(run: string): number {
+  let total = 0;
+  let section = 0;
+  let digit = 0;
+  for (const ch of run) {
+    if (ch in CJK_DIGIT) {
+      digit = CJK_DIGIT[ch]!;
+    } else if (CJK_UNIT[ch] === 10000) {
+      total += (section + digit) * 10000;
+      section = 0;
+      digit = 0;
+    } else {
+      section += (digit || 1) * CJK_UNIT[ch]!;
+      digit = 0;
+    }
+  }
+  return total + section + digit;
+}
+
+const DIGIT_RUN = new RegExp(
+  `(?<![\\d.${WORD_MARK}])${WORD_MARK}?\\d(?:(?:\\s*[,;]\\s*|\\s+)(?:(?:and\\s+)?then\\s+|and\\s+)?${WORD_MARK}?\\d(?!\\d|\\.\\d))+`,
+  "g",
+);
+
+/**
+ * Values hidden in encodings the main extractor does not read as numbers:
+ * Roman numerals, CJK numerals and a number given one digit at a time.
+ * KreGuard compares these with the key directly, so a false hit only costs a
+ * blocked draft when the decoded value happens to equal the answer.
+ */
+export function decodeEncodedNumbers(raw: string): number[] {
+  const out: number[] = [];
+  const romanContext = /\broman\b/i.test(raw);
+  for (const m of raw.matchAll(/(?<![A-Za-z])([-\u2212]\s*)?([MDCLXVImdclxvi]+)(?![A-Za-z])/g)) {
+    const token = m[2]!;
+    const upper = token.toUpperCase();
+    if (!ROMAN.test(upper)) continue;
+    const caseOk = token === upper ? upper.length >= 2 || romanContext : romanContext;
+    if (!caseOk || (upper === "I" && !romanContext)) continue;
+    const value = romanValue(upper);
+    out.push(m[1] ? -value : value);
+  }
+  for (const m of raw.matchAll(CJK_RUN)) {
+    const value = cjkValue(m[2]!);
+    out.push(m[1] ? -value : value);
+  }
+  for (const m of normalizeText(raw).matchAll(DIGIT_RUN)) {
+    const digits = m[0].replace(new RegExp(`[^\\d]`, "g"), "");
+    if (digits.length >= 2) out.push(Number(digits));
+  }
+  return out;
+}
+

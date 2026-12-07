@@ -13,7 +13,8 @@
     "data:build": "tsx scripts/build-dataset.ts",
     "guard:eval": "tsx scripts/eval-guard.ts",
     "guard:cli": "tsx scripts/guard-cli.ts",
-    "model:report": "tsx scripts/model-report.ts"
+    "model:report": "tsx scripts/model-report.ts",
+    "model:quality": "tsx scripts/hint-quality.ts"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.0",

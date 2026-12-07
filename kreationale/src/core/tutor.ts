@@ -210,7 +210,8 @@ export async function takeTurn(s: Session, message: string, rung: Rung, drafter?
     return verdict.ok;
   };
 
-  const mayDraft = drafter && mode === "normal" && attempt.kind !== "probe" && scr.label !== "probe";
+  // A request for another encoding skips the drafter: the authored hint cannot be talked into a format the matcher may not parse.
+  const mayDraft = drafter && mode === "normal" && attempt.kind !== "probe" && scr.label !== "probe" && scr.label !== "encoding";
   if (mayDraft) {
     let feedback: string | null = null;
     for (let tries = 0; tries < 2 && !released; tries++) {

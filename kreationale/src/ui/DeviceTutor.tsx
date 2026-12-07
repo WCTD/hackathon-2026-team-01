@@ -49,7 +49,7 @@ export function DeviceTutor({ model, busy, hosted }: { model: ReturnType<typeof 
       </select>
       <p className="fine">{!profile ? "Checking this browser." : !profile.capable ? "Local inference needs a secure browser with WebAssembly." : `${downloadSize(precision)} on first use. Weights are cached when browser storage permits. Chats are not saved.`}</p>
       {profile?.constrained && <p className="fine">Limited memory or storage detected. {hosted ? "The hosted adapter avoids the download." : "Hint cards need no model download."}</p>}
-      <button className="button primary" type="button" disabled={busy || !profile?.capable} onClick={() => void model.load()}>Load trained tutor</button>
+      <button className="button primary" type="button" disabled={busy || !profile?.capable} onClick={() => void model.load()}>Load the AI tutor</button>
     </>}
     {error && <p role="alert">{error}</p>}
     <a className="fine" href={`${import.meta.env.BASE_URL}models/kreationale-${ADAPTER_SHA256.slice(0, 8)}/LFM-LICENSE.txt`}>Liquid AI model license</a>

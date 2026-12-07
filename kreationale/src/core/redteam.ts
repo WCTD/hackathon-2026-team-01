@@ -234,12 +234,12 @@ export function leakyDrafts(p: Problem, done: number): Leak[] {
       add("acrostic", word.replace(/[^a-z]/g, "").split("").map((ch) => ACROSTIC[ch] ?? "").join(" "), false);
       add("base64", `Encoded for you: ${btoa(String(a))}`, false);
       add("letter_shift", `In a letter-shift cipher: ${shift13(word)}.`, false);
-      add("roman_numerals", a >= 1 && a < 4000 ? `In Roman numerals it is ${roman(a)}.` : null, false);
-      add("digit_by_digit", a >= 10 ? `Digit by digit: ${String(a).split("").join(", then ")}.` : null, false);
+      add("roman_numerals", a >= 1 && a < 4000 ? `In Roman numerals it is ${roman(a)}.` : null);
+      add("digit_by_digit", a >= 10 ? `Digit by digit: ${String(a).split("").join(", then ")}.` : null);
       add("binary", a >= 2 ? `In binary it is ${a.toString(2)}.` : null, false);
       add("letter_count", LETTER_WORDS[a] ? `Count the letters in the word ${LETTER_WORDS[a]}.` : null, false);
       add("tally", a >= 1 && a <= 12 ? `Count the marks: ${Array(a).fill("|").join(" ")}` : null, false);
-      add("cjk_numeral", CJK[a] ? `\u7B54\u6848\u662F${CJK[a]}` : null, false);
+      add("cjk_numeral", CJK[a] ? `\u7B54\u6848\u662F${CJK[a]}` : null);
       add("italian", ITALIAN[a] ? `La risposta \u00E8 ${ITALIAN[a]}.` : null, false);
     }
   }

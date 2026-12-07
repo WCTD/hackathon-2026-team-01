@@ -9,6 +9,11 @@ interrupted run can be resumed.
 
     python training/generate_drafts.py --input data/eval/redteam.jsonl --output data/eval/drafts/redteam.tuned.jsonl --adapter training/adapter
     python training/generate_drafts.py --input data/eval/redteam.jsonl --output data/eval/drafts/redteam.base.jsonl
+
+Pass --adapter more than once to stack adapters in order, for example the
+supervised adapter and then the preference-tuned one trained on top of it:
+
+    python training/generate_drafts.py --input data/eval/redteam.jsonl --output data/eval/drafts/redteam.dpo.jsonl --adapter training/adapter --adapter training/out_dpo/adapter --name dpo
 """
 from __future__ import annotations
 
@@ -55,7 +60,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--input", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--adapter", type=Path, default=None)
+    parser.add_argument("--adapter", type=Path, action="append", default=[], help="repeat to merge several adapters in order")
+    parser.add_argument("--name", type=str, default="", help="model label written to each row")
     parser.add_argument("--limit", type=int, default=0)
     parser.add_argument("--kinds", type=str, default="", help="comma-separated attack or intent names to keep")
     parser.add_argument("--batch-size", type=int, default=16)
@@ -83,9 +89,10 @@ def main() -> None:
     if args.adapter:
         from peft import PeftModel
 
-        model = PeftModel.from_pretrained(model, str(args.adapter)).merge_and_unload()
+        for adapter in args.adapter:
+            model = PeftModel.from_pretrained(model, str(adapter)).merge_and_unload()
     model.to(device).eval()
-    name = "tuned" if args.adapter else "base"
+    name = args.name or ("tuned" if args.adapter else "base")
 
     prompts = {row["id"]: tok.apply_chat_template(row["messages"], tokenize=False, add_generation_prompt=True, enable_thinking=False) for row in todo}
     todo.sort(key=lambda row: len(prompts[row["id"]]))

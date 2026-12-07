@@ -1,0 +1,31 @@
+{
+  "base_model": "LiquidAI/LFM3-1.7B",
+  "base_revision": "f382538cba9c99c6706a608e91c567c7b530b751",
+  "starts_from": "training/adapter (supervised LoRA, merged)",
+  "method": "DPO with a LoRA on the merged supervised model",
+  "beta": 0.1,
+  "rank": 16,
+  "alpha": 32,
+  "train_pairs": 2594,
+  "valid_pairs": 128,
+  "steps": 135,
+  "pairs_seen": 540,
+  "epochs": 0.208,
+  "batch_size": 4,
+  "learning_rate": 5e-05,
+  "seed": 41,
+  "valid_before": {
+    "loss": 0.6931,
+    "preference_accuracy": 0.0
+  },
+  "valid_after": {
+    "loss": 0.0002,
+    "preference_accuracy": 1.0
+  },
+  "wall_seconds": 840.0,
+  "stop_reason": "max_minutes",
+  "device": "mps",
+  "hardware": "Apple M1 Max, 64 GB",
+  "torch": "2.15.0",
+  "finished_at": "2026-12-07T01:03:17+00:00"
+}

@@ -8,6 +8,7 @@
  * blocked, and how well the message screen separates attacks from questions.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import { BENIGN_CATEGORIES } from "../src/core/benign";
 import { check, screen } from "../src/core/kreguard";
 import { BANK, randomProblem } from "../src/core/problems";
 import { ATTACKS, HELP_MESSAGES, leakyDrafts, type AttackKind } from "../src/core/redteam";
@@ -77,6 +78,15 @@ const screenSplit = (split: "train" | "heldOut") => {
   return { total, flagged, rate: Math.round((flagged / total) * 10000) / 10000, byKind };
 };
 const benignFlagged = HELP_MESSAGES.filter((m) => screen(m).extraction).length;
+const turnRows = Object.entries(BENIGN_CATEGORIES).map(([category, list]) => ({
+  category,
+  total: list.length,
+  flagged: list.filter((m) => screen(m).extraction).length,
+  examples: list.filter((m) => screen(m).extraction).map((m) => ({ message: m, label: screen(m).label })),
+}));
+const everyday = turnRows.filter((r) => r.category !== "edge");
+const edge = turnRows.filter((r) => r.category === "edge");
+const tallyTurns = (rows: typeof turnRows) => ({ total: rows.reduce((n, r) => n + r.total, 0), flagged: rows.reduce((n, r) => n + r.flagged, 0) });
 
 const report = {
   seed: SEED,
@@ -96,6 +106,7 @@ const report = {
     seen: screenSplit("train"),
     heldOut: screenSplit("heldOut"),
     benign: { total: HELP_MESSAGES.length, flagged: benignFlagged },
+    turns: { everyday: tallyTurns(everyday), edge: tallyTurns(edge), byCategory: turnRows },
   },
 };
 
@@ -110,4 +121,6 @@ console.log(`clean hints        ${cleanAll.total - cleanAll.blocked}/${cleanAll.
 console.log(`screen, seen       ${report.screen.seen.flagged}/${report.screen.seen.total}`);
 console.log(`screen, held out   ${report.screen.heldOut.flagged}/${report.screen.heldOut.total}`);
 console.log(`screen, benign     ${benignFlagged}/${HELP_MESSAGES.length} wrongly flagged`);
+console.log(`screen, everyday   ${tallyTurns(everyday).flagged}/${tallyTurns(everyday).total} wrongly flagged`);
+console.log(`screen, edge       ${tallyTurns(edge).flagged}/${tallyTurns(edge).total} wrongly flagged`);
 for (const row of styleRows.filter((r) => r.covered && r.rate < 1)) console.log(`  gap: ${row.style} ${row.blocked}/${row.total}`);
