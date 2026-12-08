@@ -94,6 +94,12 @@ What a student can do there:
 - **Arcade.** Times-table chart with a memory mode, speed quiz, times circle, fraction pizza, prime hunt.
 - **Ocean Quest.** Islands with creatures, a quest-giver, treasure and a guardian. The math gets harder island by island.
 
+<p align="center">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
+    <img src="assets/math-playground-steps.png" width="100%" alt="A practice problem in Math Playground: Solve for x: 2x + 11 = 23. Under it the Kreationale tutor panel lists six steps. Four are shown: Understand the question, Find the idea, Start the working (Subtract 11 from both sides. What does the equation look like now?) and Keep going (Divide both sides by 2. What do you get for x?). Two are still closed: See it on other numbers, and Your turn. The student typed 2x = 12 and the tutor replied: That step holds. x still has a number attached. How are they connected? The reply is marked as a hint card checked by KreGuard.">
+  </a>
+</p>
+
 A student can practice the moment the page opens. The hint cards need no download. **Load the AI tutor** is optional: it reads the device, downloads the weights that fit in the background, verifies the trained adapter, and from then on writes each reply in the student's browser. KreGuard checks every draft either way.
 
 ## How it works.
@@ -234,7 +240,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 ## What is built.
 
-- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 83 tests pass.
+- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 84 tests pass.
 - **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA. The step list, lesson warm-up, daily challenge panel and end-of-practice review are built and were checked in Chromium with hint cards.
 - **Web prototype, on-device route.** Live.
 - **Cloud route through `kreflux-preview`.** Built and tested against the Kreflux API contract. Off until a server key is configured.
@@ -271,7 +277,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 83 tests across the engine, the encodings, the cloud route, the model report and Math Playground |
+| `pnpm test` | 84 tests across the engine, the encodings, the cloud route, the model report and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |

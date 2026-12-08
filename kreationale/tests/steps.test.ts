@@ -123,6 +123,14 @@ describe("Guided steps in Math Playground", () => {
     expect(work.map((step) => step.text).join(" ")).not.toMatch(/1 of 2/);
   });
 
+  it("is announced from practice, the lesson warm-up and the daily challenge, with a review at the end", () => {
+    const app = readFileSync(new URL("../public/playground/app.js", import.meta.url), "utf8");
+    expect(app.match(/tutor:\{title:/g)).toHaveLength(3);
+    expect(app).toContain("new CustomEvent('kre:question'");
+    expect(app).toContain("new CustomEvent('kre:result',{detail:{box,q,ok,ans}})");
+    expect(app).toContain("new CustomEvent('kre:review'");
+  });
+
   it("gives the full working only for a finished question", () => {
     expect(workedSolution({ p: "Add.", big: "28 + 62", a: 90, ex: "Ones: 8 + 2 = 10. Tens: 2 + 6 + 1 carried. Total 90." }, "90")).toEqual([
       "Ones: 8 + 2 = 10.", "Tens: 2 + 6 + 1 carried.", "Total 90.",

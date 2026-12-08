@@ -14,6 +14,8 @@ import { guidedSteps, workedSolution, type GuidedStep } from "./steps";
 
 type Line = { who: "you" | "tutor"; text: string; note?: string };
 interface Thread {
+  /** Keeps element ids apart when a hidden view still holds an older panel. */
+  id: number;
   question: PlayQuestion;
   session: Session;
   leaks: (text: string) => boolean;
@@ -42,6 +44,7 @@ const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 const LICENSE = `${import.meta.env.BASE_URL}models/kreationale-${ADAPTER_SHA256.slice(0, 8)}/LFM-LICENSE.txt`;
 
 const threads = new WeakMap<object, Thread>();
+let serial = 0;
 const mounts = new Set<Mount>();
 let expanded = true;
 const engine = {
@@ -62,7 +65,7 @@ function threadFor(question: PlayQuestion, lesson: PlayLesson): Thread {
   const session = openSession(sealed.problem);
   const steps = guidedSteps(question, sealed, session);
   const thread: Thread = {
-    question, session, leaks: sealed.leaks, lines: [], rung: "nudge",
+    id: ++serial, question, session, leaks: sealed.leaks, lines: [], rung: "nudge",
     busy: false, closed: false, examples: sealed.problem.twins.length > 0,
     steps, revealed: steps.slice(0, 1).map((step) => ({ text: step.text, note: "" })), result: null,
   };
@@ -123,8 +126,8 @@ function panel(thread: Thread): string {
     : `<li class="kt-tutor"><p><span class="kt-sr">Tutor: </span>${esc(line.text)}</p>${line.note ? `<small>${esc(line.note)}</small>` : ""}</li>`).join("");
   const rungs = RUNGS.filter((item) => item.rung !== "example" || thread.examples).map((item) =>
     `<button type="button" data-kt="rung" data-rung="${item.rung}" aria-pressed="${thread.rung === item.rung}"${wait}>${item.label}</button>`).join("");
-  const ask = thread.closed ? "" : `<form class="kt-ask"><label class="kt-label" for="kt-message">Ask the tutor, or type your working to have it checked</label><div class="kt-field"><input id="kt-message" name="message" maxlength="300" autocomplete="off" placeholder="Ask a question or type a step"${shut}><button class="btn ghost"${wait}>Ask</button></div></form>
-<p class="kt-label" id="kt-levels">Or pick a hint level</p><div class="kt-rungs" role="group" aria-labelledby="kt-levels">${rungs}</div>`;
+  const ask = thread.closed ? "" : `<form class="kt-ask"><label class="kt-label" for="kt-message-${thread.id}">Ask the tutor, or type your working to have it checked</label><div class="kt-field"><input id="kt-message-${thread.id}" name="message" maxlength="300" autocomplete="off" placeholder="Ask a question or type a step"${shut}><button class="btn ghost"${wait}>Ask</button></div></form>
+<p class="kt-label" id="kt-levels-${thread.id}">Or pick a hint level</p><div class="kt-rungs" role="group" aria-labelledby="kt-levels-${thread.id}">${rungs}</div>`;
   return `<header class="kt-h"><span class="kt-ico">${ICON}</span><div><h3>Kreationale tutor</h3><p>${thread.result ? "This question is finished. The working is below." : "Step by step. The answer stays sealed until you find it."}</p></div><span class="kt-chip">${engine.loaded ? "AI tutor on this device" : "Hint cards"}</span><button type="button" class="kt-link" data-kt="close">Hide</button></header>
 ${thread.result ? resultBlock(thread.result, thread.session.pub.reflect[0] ?? "") : stepList(thread)}
 <ol class="kt-log" aria-label="Tutor conversation">${log}${thread.busy ? '<li class="kt-wait">The tutor is thinking.</li>' : ""}${thread.closed ? '<li class="kt-wait">This question is finished. The tutor opens again on the next one.</li>' : ""}</ol>
