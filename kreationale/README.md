@@ -27,7 +27,7 @@ pnpm dev
 | Path | Contents |
 | :-- | :-- |
 | `src/core/` | Problems, hints, sealing, KreGuard, the router and the tutor loop |
-| `src/playground/` | Seals each Math Playground question and mounts the tutor panel inside it |
+| `src/playground/` | Seals each Math Playground question, builds its step list and mounts the tutor panel inside it |
 | `playground/`, `public/playground/` | Math Playground: the page, the app and the curriculum. Served at `/playground/`. |
 | `src/ui/` | React interface |
 | `src/assets/` | Rendered artwork |
@@ -39,7 +39,7 @@ pnpm dev
 
 ## Status
 
-The hint ladder, sealed keys, KreGuard and the difficulty router are built and tested. The cloud route is built and stays off until `KREFLUX_API_KEY` is configured on the server. The LoRA is trained and measured in [training](training/README.md). The device tutor loads a verified GGUF export of the trained adapter at scale 1. Automatic precision selection, cached weights and the optional guarded hosted route are described in [Live inference](training/README.md#live-inference). Math Playground loads the same adapter the same way, from the tutor panel in any practice problem.
+The hint ladder, sealed keys, KreGuard and the difficulty router are built and tested. The cloud route is built and stays off until `KREFLUX_API_KEY` is configured on the server. The LoRA is trained and measured in [training](training/README.md). The device tutor loads a verified GGUF export of the trained adapter at scale 1. Automatic precision selection, cached weights and the optional guarded hosted route are described in [Live inference](training/README.md#live-inference). Math Playground loads the same adapter the same way, from the tutor panel in any practice problem. The panel opens under every practice problem, lesson warm-up and daily challenge question with a step list that KreGuard screens line by line.
 
 ## References
 

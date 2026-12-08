@@ -14,6 +14,8 @@ export interface PlayQuestion {
   o?: (number | string)[];
   unit?: string;
   tol?: number;
+  /** The playground's own worked solution. It usually states the answer, so it is never shown unscreened. */
+  ex?: string;
 }
 
 export interface PlayLesson {
@@ -50,7 +52,7 @@ export function plain(text: string): string {
 
 const squash = (text: string) => plain(text).toLowerCase().replace(/[\s$*]/g, "");
 /** Lesson text as a student reads it: markup removed, math glyphs kept. */
-const readable = (text: string) => text.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+export const readable = (text: string) => text.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
 const sentences = (text: string) => readable(text).split(/(?<=[.!?])\s+/).filter(Boolean);
 
 function signedNumbers(text: string): number[] {

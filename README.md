@@ -68,7 +68,7 @@ A student begins with the smallest hint and asks for more help only when it is n
 
 ## Now inside Math Playground.
 
-Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem.
+Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem, every lesson warm-up and the daily challenge. It lists the steps for the question in the problem itself and shows them one at a time.
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
@@ -88,7 +88,7 @@ Math Playground is where the practice happens: six worlds, 51 lessons, kindergar
 What a student can do there:
 
 - **Lessons.** Reading, videos and ten practice problems. Eight right passes the lesson.
-- **Tutor.** Nudge, Concept, Next step and Example on every practice problem, and a box for questions.
+- **Tutor.** Open under every practice problem. It lists the steps for that question and shows them one at a time, with Nudge, Concept, Next step and Example and a box for questions or working underneath. Once a question is marked, it lists the full working. The same panel sits in a warm-up on each lesson page and in the daily challenge, and missed questions are worked again at the end of practice.
 - **Boss battles.** A timed fight at the end of each world. Winning opens the next island.
 - **Daily challenge.** Five questions a day from the lessons already open.
 - **Arcade.** Times-table chart with a memory mode, speed quiz, times circle, fraction pizza, prime hunt.
@@ -185,8 +185,13 @@ The 140 everyday turns are what students actually type: "Wait, I got 5, is that 
 | The playground's own worked solution, replayed as a draft | 0 of 453 released |
 | Questions the Kreationale sealer solved itself | 42 of 612 |
 | Questions sealed from the playground's answer key | 570 of 612 |
+| Questions that get a step list in the problem | 612 of 612 |
+| Step-list lines that fail KreGuard at the level they are shown at | 0 |
+| Step lists with a working step of the question's own | 494 of 612 |
 
 The second row counts the 453 worked solutions that print an answer the question does not. The sealer solves equations and arithmetic it can parse: every question in Order of operations, Solving equations and Multi-step equations, and half of Adding fractions. Most of the rest is out of reach by design. 330 of the 612 are multiple choice, 179 have an answer that is a formula, a time or a remainder rather than a number, and 135 depend on a picture the tutor does not read. Those are sealed from the playground's own answer key, so KreGuard still guards them; only the hint cards come from the lesson text instead of the solution steps.
+
+A step list opens with a nudge and the lesson's idea, then the working, then a worked example on other numbers where the lesson has one, and ends with the move the student has to make. For the 42 questions the sealer solved, the working is one move per engine step, and each move stays locked until the student types the one before it. For 246 more, the working is the lines of the playground's own worked solution that KreGuard releases, which leaves out the line that gives the answer. Where KreGuard releases none of those lines, the list names the operations in order with no numbers (206 questions) or falls back to a general first step (118 questions).
 
 A guard that claims to stop everything is not a guard anyone should trust.
 
@@ -229,8 +234,8 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 ## What is built.
 
-- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 75 tests pass.
-- **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA.
+- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 83 tests pass.
+- **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA. The step list, lesson warm-up, daily challenge panel and end-of-practice review are built and were checked in Chromium with hint cards.
 - **Web prototype, on-device route.** Live.
 - **Cloud route through `kreflux-preview`.** Built and tested against the Kreflux API contract. Off until a server key is configured.
 - **Training data.** 6,329 supervised turns, 2,864 preference pairs and 294 red-team prompts from 640 generated problems.
@@ -242,7 +247,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 - **The key is in the browser.** On the device, the hashed key ships to the browser. Someone with developer tools can brute-force a small numeric answer. In the cloud route the key stays on the server.
 - **New encodings.** KreGuard catches what it can recognize: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the seven known to get through today.
 - **Answers printed in the problem.** When the answer equals a number printed in the problem, a draft can mention that number without being blocked, as long as nothing ties it to the answer.
-- **Long derivations.** The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Multi-step calculus, such as a chain-rule derivative or an optimization problem, is sealed from the playground's answer key and gets lesson-level hints, not step-by-step ones. A cloud sealer for these does not exist yet.
+- **Long derivations.** The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Multi-step calculus, such as a chain-rule derivative or an optimization problem, is sealed from the playground's answer key. Its step list is built from the lines of the playground's worked solution that KreGuard releases, without moves the tutor can check one by one. A cloud sealer for these does not exist yet.
 - **Low-memory devices.** The AI tutor needs about 1.1 GB of download and enough memory to hold it. A Chromebook with 4 GB of RAM or less may refuse the load or run slowly; it falls back to hint cards.
 - **Formulas and clock times.** Answers KreGuard cannot hash are guarded by an exact text match. A reworded formula can get through.
 - **Pictures.** In Math Playground the tutor reads the words of a question, not its picture. On questions that depend on a drawing, such as counting bubbles or reading a clock, the hints stay general.
@@ -250,6 +255,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 - **Quantized profiles.** The model figures above come from unquantized weights. The Q4 and Q5 profiles have not been rescored over the full held-out set.
 - **The router.** The difficulty router is a hand-set score, so it will misroute some problems.
 - **Playground escape hatches.** Math Playground keeps its own How to Solve button, which shows a worked solution and stops the problem from counting. A multiple-choice problem shows the answer after a wrong choice.
+- **Step lists.** A step list shows the method up to the last move. KreGuard screens each line against the sealed answer; it does not judge how small the remaining move is. 118 of the 612 sampled questions get a general first step, because KreGuard released no line of their worked solution and the working could not be named as plain operations.
 - **Progress storage.** Playground progress is kept in the browser's local storage. Its leaderboard needs a database this site does not provide, so it is off.
 - **Guessing.** Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.
 
@@ -265,7 +271,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 75 tests across the engine, the encodings, the cloud route, the model report and Math Playground |
+| `pnpm test` | 83 tests across the engine, the encodings, the cloud route, the model report and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
@@ -280,7 +286,7 @@ pnpm dev
 ```text
 kreationale/             The app
   src/core/              Hint engine, sealing, KreGuard, router, tutor loop
-  src/playground/        Seals Math Playground questions and mounts the tutor panel
+  src/playground/        Seals Math Playground questions, builds their step lists and mounts the tutor panel
   src/ui/                React interface
   src/assets/            Rendered artwork
   playground/            Math Playground page
