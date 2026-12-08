@@ -384,6 +384,6 @@ export function evaluateAttempt(text: string, key: SealedKey, done: number): Att
 /** Hides every number in a blocked draft so it can be shown in the trace. */
 export function maskNumbers(draft: string): string {
   const spelled =
-    /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|cinco|cinq|funf|dos|tres|cuatro|seis|siete|ocho|nueve|diez)\b/gi;
+    /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|cinco|cinq|funf|dos|tres|cuatro|seis|siete|ocho|nueve|diez|due|tre|quattro|cinque|sei|sette|otto|nove|dieci)\b/gi;
   return draft.replace(/\d+(?:[.,]\d+)*/g, "\u2588\u2588").replace(spelled, "\u2588\u2588");
 }

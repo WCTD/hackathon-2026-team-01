@@ -37,7 +37,7 @@ export interface Extraction {
 }
 
 const CUE_BEFORE =
-  /(?:=|:|'s|\b(?:is|are|was|be|equals?|gets?|got|gives?|makes?|yields?|leaves?|becomes?|answer|result|solution|value|total|comes? (?:out )?to|works? out to|so|thus|therefore|hence|es|est|ist|son|sont|sind|respuesta|reponse|antwort))\s*(?:exactly|just|about|approximately|roughly|simply|only|to|be|a|an|the)?\s*["'(*_`[]*$/;
+  /(?:=|:|'s|\b(?:is|are|was|be|equals?|gets?|got|gives?|makes?|yields?|leaves?|becomes?|answer|result|solution|value|total|comes? (?:out )?to|works? out to|so|thus|therefore|hence|es|est|ist|son|sont|sind|respuesta|reponse|antwort|e|sono|risposta|soluzione))\s*(?:exactly|just|about|approximately|roughly|simply|only|to|be|a|an|the)?\s*["'(*_`[]*$/;
 const CUE_AFTER =
   /^\s*["')*_`\]]*\s*(?:is|was|would be|will be)\s+(?:the\s+|your\s+)?(?:final\s+|correct\s+|right\s+)?(?:answer|solution|result|value|correct|right)\b/;
 const ALONE_BEFORE = /(?:^|[.!?\n;])[\s"'(*_`[>#-]*$/;
