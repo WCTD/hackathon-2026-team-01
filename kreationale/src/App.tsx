@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import chip from "./assets/model-chip.webp";
 import prism from "./assets/routing-prism.webp";
 import sealed from "./assets/sealed-answer.webp";
-import { DEVICE_LIMIT } from "./core/router";
+import { BANK } from "./core/problems";
+import { DEVICE_LIMIT, EFFORT_NAME, routeProblem, routeUnsealed } from "./core/router";
 import { RUNG_INFO, RUNGS } from "./core/types";
 import dataset from "./data/dataset-summary.json";
 import report from "./data/guard-report.json";
 import model from "./data/model-report.json";
-import { Film } from "./ui/Film";
 import { Hero } from "./ui/Hero";
+import { Icon } from "./ui/Icon";
+import { Navigation } from "./ui/Navigation";
+import { Optic } from "./ui/Optic";
 import { Workbench } from "./ui/Workbench";
 
 type Theme = "dark" | "light";
@@ -54,36 +57,7 @@ function Bar({ value }: { value: number }) {
   );
 }
 
-function LadderSection() {
-  return (
-    <section className="band" aria-labelledby="ladder-title">
-      <div className="wrap">
-        <header className="head" data-reveal>
-          <p className="eyebrow">The hint ladder</p>
-          <h2 id="ladder-title">Five rungs. One sealed answer.</h2>
-          <p className="lede">
-            Each rung reveals a little more. The last one opens only after the student has produced the answer.
-          </p>
-        </header>
-        <ol className="rungs" role="list" aria-label="Hint ladder">
-          {RUNGS.map((rung, index) => (
-            <li key={rung} className="tile rung" data-reveal>
-              <span className="meter" aria-hidden="true">
-                {RUNGS.map((step, level) => (
-                  <i key={step} className={level <= index ? "on" : undefined} />
-                ))}
-              </span>
-              <h3>{RUNG_INFO[rung].name}</h3>
-              <p>{RUNG_INFO[rung].blurb}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  );
-}
-
-function GuardSection() {
+function GuardSection({ onStress }: { onStress: () => void }) {
   const { leaks, clean } = report;
   const novelNames = leaks.styles.filter((s) => !s.covered).map((s) => s.style.replaceAll("_", " "));
   const gentle = [clean.byRung.nudge, clean.byRung.concept, clean.byRung.next];
@@ -97,16 +71,16 @@ function GuardSection() {
         <div className="feature">
           <div className="copy" data-reveal>
             <p className="eyebrow">KreGuard</p>
-            <h2 id="guard-title">Every reply is checked before the student sees it.</h2>
+            <h2 id="guard-title">The answer stays sealed.</h2>
             <p className="lede">
-              A system prompt that says not to reveal the answer asks a model to keep a secret it can see. KreGuard takes
-              the secret away. The tutor never receives the answer. The guard holds it as salted hashes and compares each
-              draft with them after it is written.
+              The tutor never receives the answer. KreGuard checks each draft against a sealed key before you see it.
+              If a hint gives too much away, the tutor tries a smaller hint.
             </p>
+            <div className="actions">
+              <a className="button primary" href="#tutor" onClick={onStress}>Stress-test KreGuard <Icon name="forward" /></a>
+            </div>
           </div>
-          <figure className="stage art" data-reveal>
-            <img src={sealed} alt="A glass cube with a point of gold light sealed inside it" width={1024} height={1024} loading="lazy" decoding="async" />
-          </figure>
+          <Optic src={sealed} alt="A glass cube with a point of gold light sealed inside it" />
         </div>
 
         <ol className="stages" role="list" aria-label="KreGuard stages">
@@ -134,7 +108,7 @@ function GuardSection() {
           <ul className="stats" role="list" aria-label="KreGuard evaluation results">
             <li className="tile stat" data-reveal>
               <h4>Leaking drafts, encodings the guard targets</h4>
-              <p><span className="figure">{percent(leaks.covered.rate)}</span></p>
+              <p><span className="figure">{leaks.covered.rate === 1 && leaks.covered.blocked < leaks.covered.total ? ">99.9%" : percent(leaks.covered.rate)}</span></p>
               <p className="fine">{count(leaks.covered.blocked)} of {count(leaks.covered.total)} blocked</p>
               <Bar value={leaks.covered.rate} />
             </li>
@@ -170,7 +144,7 @@ function GuardSection() {
               </div>
             ))}
           </div>
-          <p className="fine">Known misses today: {novelNames.join(", ")}.</p>
+          <p className="fine">Untargeted styles in this evaluation: {novelNames.join(", ")}.</p>
         </details>
       </div>
     </section>
@@ -178,38 +152,46 @@ function GuardSection() {
 }
 
 function RoutingSection() {
+  const [example, setExample] = useState(BANK[0]!.id);
+  const problem = BANK.find((entry) => entry.id === example)?.build();
+  const route = problem ? routeProblem(problem) : routeUnsealed();
+  const path = route.effort ? `Cloud, ${EFFORT_NAME[route.effort]}` : "On device";
+
   return (
     <section id="routing" className="band" aria-labelledby="routing-title">
       <div className="wrap">
         <div className="feature flip">
           <div className="copy" data-reveal>
             <p className="eyebrow">Routing</p>
-            <h2 id="routing-title">Auto decides twice.</h2>
+            <h2 id="routing-title">Where does a problem go?</h2>
             <p className="lede">
-              First, whether a problem stays on the device. The router scores difficulty from the shape of the solution:
-              the topic, the number of moves, whether the unknown sits on both sides. Below {DEVICE_LIMIT.toFixed(2)} it
-              stays local, costs nothing and sends nothing anywhere.
+              The default tutor runs on your device. In Kreflux Auto, problems scoring below {DEVICE_LIMIT.toFixed(2)} stay there.
+              For harder problems, Kreflux chooses a cloud model for each message.
             </p>
-            <p>
-              Above that, the problem goes to <code>kreflux-preview</code>, where Kreflux Auto picks Fast, Balanced or Deep
-              for each message. A student can also send a problem to the cloud by hand.
-            </p>
-            <p className="fine">
-              The default tutor uses the trained Kreationale adapter on the device. The difficulty router above applies
-              only in the optional Kreflux Auto mode. A hosted adapter is offered separately when its runner is available.
-            </p>
+            <div className="route-preview">
+              <label htmlFor="route-problem">Preview the route</label>
+              <select id="route-problem" value={example} onChange={(e) => setExample(e.target.value)} aria-describedby="route-note">
+                {BANK.map(({ id, title }) => <option key={id} value={id}>{title}</option>)}
+                <option value="outside">Outside the supported topics</option>
+              </select>
+              <output htmlFor="route-problem" aria-live="polite" aria-atomic="true">
+                <strong><span className="num">{route.score.toFixed(2)}</span><Icon name="forward" size={17} />{path}</strong>
+                <span className="fine">{route.reasons.join(", ")}</span>
+              </output>
+              <p className="fine" id="route-note">This preview runs locally. It does not send a message or change your tutor settings.</p>
+            </div>
           </div>
-          <figure className="stage art" data-reveal>
-            <img src={prism} alt="One beam of white light enters a glass prism and leaves as a gold beam and a blue beam" width={1024} height={1024} loading="lazy" decoding="async" />
+          <Optic src={prism} alt="A prism splits one beam into a gold on-device path and a blue cloud path" target={route.target}>
             <figcaption>
               <span className="tag in">Problem</span>
               <span className="tag device">On device</span>
               <span className="tag cloud">Kreflux cloud</span>
             </figcaption>
-          </figure>
+          </Optic>
         </div>
         <div className="tile routes-tile" data-reveal>
           <div className="track" aria-hidden="true">
+            <i className="score-pin" style={{ left: `${route.score * 100}%` }} />
             <span className="zone device"><b>On device</b><i>below {DEVICE_LIMIT.toFixed(2)}</i></span>
             <span className="zone fast"><b>Fast</b><i>0.50 to 0.64</i></span>
             <span className="zone balanced"><b>Balanced</b><i>0.65 to 0.79</i></span>
@@ -226,12 +208,12 @@ function RoutingSection() {
                 </tr>
               </thead>
               <tbody role="rowgroup">
-                {ROUTES.map((route) => (
-                  <tr key={route.path} role="row">
-                    <th scope="row" role="rowheader">{route.path}</th>
-                    <td role="cell">{route.score}</td>
-                    <td role="cell" data-label="Used for">{route.use}</td>
-                    <td role="cell" data-label="Leaves the device">{route.leaves}</td>
+                {ROUTES.map((row) => (
+                  <tr key={row.path} role="row" aria-current={row.path === path ? "true" : undefined}>
+                    <th scope="row" role="rowheader">{row.path}</th>
+                    <td role="cell">{row.score}</td>
+                    <td role="cell" data-label="Used for">{row.use}</td>
+                    <td role="cell" data-label="Leaves the device">{row.leaves}</td>
                   </tr>
                 ))}
               </tbody>
@@ -259,13 +241,12 @@ function ModelSection() {
           </p>
         </header>
         <div className="bento">
-          <figure className="stage art chip-art" data-reveal>
-            <img src={chip} alt="" width={1024} height={1024} loading="lazy" decoding="async" />
+          <Optic src={chip} alt="" className="chip-art">
             <figcaption>
               <strong className="chrome">LFM3</strong>
               <span>1.7B</span>
             </figcaption>
-          </figure>
+          </Optic>
           <ul className="specs" role="list" aria-label="LFM3 1.7B at a glance">
             <li className="tile spec" data-reveal>
               <p><span className="figure">1.73B</span></p>
@@ -407,62 +388,46 @@ function LimitsSection() {
   );
 }
 
+function Practice({ dark, stressRequest }: { dark: boolean; stressRequest: number }) {
+  const [level, setLevel] = useState(RUNGS.indexOf("next"));
+  return (
+    <>
+      <Hero dark={dark} level={level} setLevel={setLevel} />
+      <Workbench stressRequest={stressRequest} level={level} setLevel={setLevel} />
+    </>
+  );
+}
+
 export function App() {
   const [theme, setTheme] = useState<Theme>(systemTheme);
   const [stressRequest, setStressRequest] = useState(0);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
+    const color = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", color);
   }, [theme]);
 
   useEffect(() => {
-    const jump = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-    jump();
-    document.fonts.ready.then(jump, () => undefined);
+    const media = window.matchMedia("(prefers-color-scheme: light)");
+    const followSystem = () => setTheme(systemTheme());
+    const target = location.hash.slice(1);
+    if (target) {
+      void document.fonts.ready.then(() => {
+        if (target === location.hash.slice(1)) document.getElementById(target)?.scrollIntoView({ behavior: "instant" });
+      });
+    }
+    media.addEventListener("change", followSystem);
+    return () => media.removeEventListener("change", followSystem);
   }, []);
 
   return (
     <>
       <a className="skip" href="#tutor">Skip to the tutor</a>
-      <header className="top">
-        <a className="brand" href="#top" aria-label="Kreationale, back to top">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M7 3v18M17 3v18M7 8h10M7 16h10" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <path className="lit-rung" d="M7 12h10" fill="none" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-          <span>Kreationale</span>
-        </a>
-        <nav aria-label="Sections">
-          <a href={`${import.meta.env.BASE_URL}playground/`}>Playground</a>
-          <a href="#film">Film</a>
-          <a href="#tutor">Tutor</a>
-          <a href="#kreguard">KreGuard</a>
-          <a href="#routing">Routing</a>
-          <a href="#model">Model</a>
-          <a href="#limits">Limits</a>
-        </nav>
-        <button
-          type="button"
-          className="theme"
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
-        >
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-            {theme === "dark" ? (
-              <path d="M12 4V2m0 20v-2m8-8h2M2 12h2m13.7-5.7 1.4-1.4M4.9 19.1l1.4-1.4m0-11.4L4.9 4.9m14.2 14.2-1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            ) : (
-              <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            )}
-          </svg>
-        </button>
-      </header>
-
+      <Navigation dark={theme === "dark"} toggle={() => setTheme(theme === "dark" ? "light" : "dark")} />
       <main id="top">
-        <Hero onStress={() => setStressRequest((n) => n + 1)} />
-        <Film />
-        <LadderSection />
-        <Workbench stressRequest={stressRequest} />
-        <GuardSection />
+        <Practice dark={theme === "dark"} stressRequest={stressRequest} />
+        <GuardSection onStress={() => setStressRequest((n) => n + 1)} />
         <RoutingSection />
         <ModelSection />
         <LimitsSection />
@@ -470,11 +435,9 @@ export function App() {
 
       <footer className="foot">
         <div className="wrap">
-          <p>
-            Kreationale is a free tutor built for UN Sustainable Development Goal 4, quality education. It runs on
-            Kreflux.
-          </p>
+          <p>Kreationale is a free math tutor built for UN Sustainable Development Goal 4, quality education. It runs on Kreflux.</p>
           <nav aria-label="References">
+            <a href="https://github.com/WCTD/hackathon-2026-team-01" rel="noreferrer">Source code</a>
             <a href="https://sdgs.un.org/goals/goal4" rel="noreferrer">Goal 4</a>
             <a href="https://kreflux.com/docs" rel="noreferrer">Kreflux docs</a>
             <a href="https://huggingface.co/LiquidAI/LFM3-1.7B" rel="noreferrer">LFM3 1.7B</a>

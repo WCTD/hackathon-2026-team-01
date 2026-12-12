@@ -43,10 +43,13 @@ export function DeviceTutor({ model, busy, hosted }: { model: ReturnType<typeof 
       <progress max={100} value={progress.percent} aria-label={progress.stage} />
       <button className="button" type="button" onClick={model.cancel}>Cancel load</button>
     </> : <>
-      <label htmlFor="precision">Weight precision</label>
-      <select id="precision" disabled={busy || !profile?.capable} value={model.preference} onChange={(e) => model.setPreference(e.target.value as typeof model.preference)}>
-        <option value="auto">Automatic ({profile?.precision ?? "detecting"})</option><option value="Q5_K_M">Higher precision (Q5_K_M)</option><option value="Q4_K_M">Smaller download (Q4_K_M)</option>
-      </select>
+      <details>
+        <summary>Weight precision: {model.preference === "auto" ? "Auto" : precision}</summary>
+        <label className="sr-only" htmlFor="precision">Weight precision</label>
+        <select id="precision" disabled={busy || !profile?.capable} value={model.preference} onChange={(e) => model.setPreference(e.target.value as typeof model.preference)}>
+          <option value="auto">Automatic ({profile?.precision ?? "detecting"})</option><option value="Q5_K_M">Higher precision (Q5_K_M)</option><option value="Q4_K_M">Smaller download (Q4_K_M)</option>
+        </select>
+      </details>
       <p className="fine">{!profile ? "Checking this browser." : !profile.capable ? "Local inference needs a secure browser with WebAssembly." : `${downloadSize(precision)} on first use. Weights are cached when browser storage permits. Chats are not saved.`}</p>
       {profile?.constrained && <p className="fine">Limited memory or storage detected. {hosted ? "The hosted adapter avoids the download." : "Hint cards need no model download."}</p>}
       <button className="button primary" type="button" disabled={busy || !profile?.capable} onClick={() => void model.load()}>Load the AI tutor</button>

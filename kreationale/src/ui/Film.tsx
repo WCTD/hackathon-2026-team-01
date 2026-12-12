@@ -1,63 +1,52 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { Icon } from "./Icon";
 import poster from "../assets/film-poster.webp";
 
 const SOURCE = `${import.meta.env.BASE_URL}media/kreationale-judges.mp4`;
 
 export function Film() {
+  const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [started, setStarted] = useState(false);
 
-  const play = () => {
-    const element = video.current;
-    if (!element) return;
-    setStarted(true);
-    element.focus();
-    element.play().catch(() => undefined);
-  };
+  useEffect(() => {
+    function openFromLink() {
+      if (window.location.hash === "#film") dialog.current?.showModal();
+      else dialog.current?.close();
+    }
+    openFromLink();
+    window.addEventListener("hashchange", openFromLink);
+    return () => window.removeEventListener("hashchange", openFromLink);
+  }, []);
+
+  function play() {
+    dialog.current?.showModal();
+    void video.current?.play().catch(() => video.current?.focus());
+  }
+
+  function close() {
+    video.current?.pause();
+    if (window.location.hash === "#film") history.replaceState(null, "", location.pathname + location.search);
+  }
 
   return (
-    <section id="film" className="band stage film" aria-labelledby="film-title">
-      <div className="wrap">
-        <header className="head" data-reveal>
-          <p className="eyebrow">The film</p>
-          <h2 id="film-title">Three minutes, start to finish.</h2>
-          <p className="lede">
-            The problem, the hint ladder, the guard, the trained model and Math Playground. Narrated, with captions on
-            screen.
-          </p>
-        </header>
-        <figure className="screen" data-reveal>
-          <video
-            ref={video}
-            poster={poster}
-            width={1920}
-            height={1080}
-            preload="none"
-            playsInline
-            controls={started}
-            tabIndex={started ? 0 : -1}
-            onPlay={() => setStarted(true)}
-            aria-label="Kreationale, the film. 3 minutes 16 seconds. Captions are on screen."
-          >
+    <>
+      <button className="watch" type="button" aria-haspopup="dialog" onClick={play}>
+        <span><Icon name="play" size={15} /></span>Watch film <time dateTime="PT3M16S">3:16</time>
+      </button>
+      <dialog className="cinema" aria-labelledby="film-title" ref={dialog} onClose={close} onClick={(event) => {
+        if (event.target === event.currentTarget) dialog.current?.close();
+      }}>
+        <div className="film-frame">
+          <div className="film-head">
+            <h2 id="film-title">Kreationale in practice</h2>
+            <button type="button" className="round" onClick={() => dialog.current?.close()} aria-label="Close film"><Icon name="close" /></button>
+          </div>
+          <video ref={video} poster={poster} width={1920} height={1080} controls playsInline preload="none" aria-label="Kreationale, narrated with on-screen captions. 3 minutes 16 seconds.">
             <source src={SOURCE} type="video/mp4" />
           </video>
-          {!started && (
-            <button type="button" className="play" onClick={play}>
-              <span className="play-disc" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="24" height="24">
-                  <path d="M8 5.2v13.6a.6.6 0 0 0 .92.5l10.6-6.8a.6.6 0 0 0 0-1L8.92 4.7a.6.6 0 0 0-.92.5Z" fill="currentColor" />
-                </svg>
-              </span>
-              <span className="play-label">
-                Play the film <span className="num">3:16</span>
-              </span>
-            </button>
-          )}
-        </figure>
-        <p className="fine film-note">
-          3 min 16 s. Built in code, with a synthetic voice. <a href={SOURCE} download>Download the MP4</a>.
-        </p>
-      </div>
-    </section>
+          <div className="film-foot"><p>3:16, synthetic narration with on-screen captions</p><a href={SOURCE} download>Download MP4</a></div>
+        </div>
+      </dialog>
+    </>
   );
 }
