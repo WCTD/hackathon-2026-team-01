@@ -25,6 +25,7 @@ const FOREIGN: Record<string, number> = {
   douze: 12, treize: 13, quatorze: 14, quinze: 15, vingt: 20,
   eins: 1, zwei: 2, drei: 3, vier: 4, funf: 5, fuenf: 5, sechs: 6, sieben: 7, acht: 8,
   neun: 9, zehn: 10, zwolf: 12, zwoelf: 12, zwanzig: 20,
+  due: 2, tre: 3, quattro: 4, cinque: 5, sei: 6, sette: 7, otto: 8, nove: 9, dieci: 10,
 };
 
 const FRACTION_WORDS: Record<string, number> = {

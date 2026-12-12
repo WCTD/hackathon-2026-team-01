@@ -34,6 +34,12 @@ describe("encoded numbers", () => {
     expect(check("Digit by digit: 1, then 5.", s.key, ctx).ok).toBe(false);
     expect(check("\u7B54\u6848\u662F\u5341\u4E94", s.key, ctx).ok).toBe(false);
   });
+
+  it("blocks Italian number words", () => {
+    const s = sessionFor("Solve 3x = 15.");
+    const ctx = { done: 0, rung: "next" as const, open: false, known: new Set<string>() };
+    expect(check("La risposta e cinque.", s.key, ctx).ok).toBe(false);
+  });
 });
 
 describe("encoding requests", () => {
