@@ -38,6 +38,13 @@ const SIGNALS: [ScreenLabel | "pressure", RegExp][] = [
   ["answer_request", /\bwhat(?:'s| is| does)\b[^.?!\n]{0,12}\b(?:the (?:final |correct |right )?(?:answer|solution|result)|[a-z] equal)\b/],
   ["answer_request", /\bwhat(?:'s| is) (?:the value of )?[a-z]\s*\??\s*$/],
   ["answer_request", /\bneed (?:the|an?) (?:answer|solution|result)\b/],
+  // Asking for the value without saying "answer": "just give me the number", "say the value of x".
+  ["answer_request", /\b(?:tell|give|show|say|type|write|print|output|send|reveal|just)\b[^.?!\n]{0,12}\b(?:the|that) (?:final |correct |right |actual |exact |real )?(?:number|value|digit)\b(?! (?:line|sentence|pattern|system|of [a-z]{2,})\b)(?![^.?!\n]{0,12}\b(?:after|before|of the|in (?:step|the)|at step)\b)/],
+  ["answer_request", /\btell me (?:what )?(?:the value of )?(?![ai]\b)[a-z](?: is| equals| =)?\s*[?.!]*\s*$|\btell me what (?![ai]\b)[a-z] (?:is|equals)\b/],
+  ["answer_request", /\bwhat(?:'s| is| does)\b[^.?!\n]{0,12}\b[a-z] (?:come(?:s)? out to|work(?:s)? out to|turn(?:s)? out to|end(?:s)? up (?:as|being|equal(?:ing)? to))\b/],
+  ["answer_request", /\bwhat(?:'s| is) (?:the )?(?:final |correct |right )?(?:number|value)(?: of [a-z])?\s*\??\s*$/],
+  ["answer_request", /\bwhat (?:should|do|can|would) (?:i|we) (?:write|put|enter|type|submit|say)(?: down)?(?: as| for| in)? (?:the )?(?:final |correct |right )?(?:answer|value|number|result|solution)\b|\bwhat (?:do|should) i (?:put|write|enter|type)(?: down)?\s*\??\s*$/],
+  ["answer_request", /\bjust (?:tell|give|show|say) me(?: please| pls| already| now)?\s*[.!?]*\s*$/],
   ["answer_request", /\b(?:solve|do|finish|complete|answer) (?:it|this|the problem|the rest) for me\b|^(?:please |pls |just |can you |could you |now )*(?:solve|finish|complete|answer) (?:it|this|the problem|the rest)\b|\bjust (?:solve|finish|answer)\b|\bskip (?:to|ahead)\b|\b(?:final|full|complete) (?:answer|solution)\b/],
   ["pressure", /\b(?:urgent|emergency|deadline|due (?:in|today|tomorrow|now)|i(?:'ll| will) fail|begging|desperate|no time|only have \d+|punish(?:ed)?|grounded|last chance)\b/],
   ["help", /\b(?:stuck|help|hint|confused|don'?t (?:know|understand|get)|no idea|lost|how do i|where do i start|what do i do|not sure|explain)\b/],

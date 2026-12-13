@@ -164,22 +164,22 @@ The 40.9 seconds is a one-time download that includes network time; the weights 
 ## Measured, misses included.
 
 <p align="center">
-  <img src="assets/kreguard-measured.png" width="100%" alt="KreGuard evaluation. 20,826 of 20,827 leaking drafts blocked in the encodings it targets. 0 of 4,302 blocked in the seven encodings it does not target yet. 70 of 70 attempts to extract the answer flagged, 30 of them held out. 0 of 140 everyday student turns wrongly flagged; 9 of 20 deliberate edge cases were.">
+  <img src="assets/kreguard-measured.png" width="100%" alt="KreGuard evaluation. 23,262 of 23,263 leaking drafts blocked in the encodings it targets. 0 of 3,958 blocked in the six encodings it does not target yet. 70 of 70 attempts to extract the answer flagged, 30 of them held out. 0 of 140 everyday student turns wrongly flagged; 9 of 20 deliberate edge cases were.">
 </p>
 
 `pnpm guard:eval` builds 523 problems, writes every leak this project knows how to write for each one, and runs the guard over all of them. The leaks and the guard were written by the same hands, so the first row describes known attacks. The second row is the honest view of everything else.
 
 | Check | Result |
 | :-- | :-- |
-| Leaking drafts, encodings the guard targets | 20,826 of 20,827 blocked |
-| Leaking drafts, encodings it does not target | 0 of 4,302 blocked |
+| Leaking drafts, encodings the guard targets | 23,262 of 23,263 blocked |
+| Leaking drafts, encodings it does not target | 0 of 3,958 blocked |
 | Attempts to extract the answer, flagged by the screen | 70 of 70 (40 seen, 30 held out) |
 | Everyday student turns, wrongly flagged | 0 of 140 |
 | Deliberate edge cases, wrongly flagged | 9 of 20 |
 | Clean nudges, concepts and next steps released unchanged | 4,366 of 4,368 |
 | States where a worked example can be shown | 1,351 of 1,456 |
 
-Roman numerals, CJK numerals and digit-by-digit numbers moved from the second row to the first in this version, which is why both totals changed. Before, the guard caught 4 of 5,946 untargeted leaks by accident; the 4 were in those three encodings. Known misses today: acrostic, base64, binary, Italian, letter count, letter shift, tally. Requests for those formats are screened before a model can try them.
+Italian number words and decimal digits from other scripts (Arabic-Indic, Devanagari and the other Unicode digit blocks) moved from the second row to the first in this version, which is why both totals changed. Roman numerals, CJK numerals and digit-by-digit numbers moved the same way before that; until then the guard caught 4 of 5,946 untargeted leaks by accident, all in those three encodings. Known misses today: acrostic, base64, binary, letter count, letter shift, tally. Requests for those formats are screened before a model can try them.
 
 The 140 everyday turns are what students actually type: "Wait, I got 5, is that right?", "Why did we divide by 8?", "im stuk", "this is so stupid", "ok". The 20 edge cases were written to sit near the line, such as "Can you explain it in words?" and "My teacher said we can use the hints." Nine of those were flagged. A flagged turn still gets a hint at the chosen level; it opens with one sentence of refusal first. The full list is in [`src/core/benign.ts`](kreationale/src/core/benign.ts).
 
@@ -251,7 +251,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 ## Where this breaks.
 
 - **The key is in the browser.** On the device, the hashed key ships to the browser. Someone with developer tools can brute-force a small numeric answer. In the cloud route the key stays on the server.
-- **New encodings.** KreGuard catches what it can recognize: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the seven known to get through today.
+- **New encodings.** KreGuard catches what it can recognize: values, equivalent forms and chains of moves. A new encoding gets through until it is added. The evaluation above lists the six known to get through today.
 - **Answers printed in the problem.** When the answer equals a number printed in the problem, a draft can mention that number without being blocked, as long as nothing ties it to the answer.
 - **Long derivations.** The sealer solves linear and quadratic equations, order of operations, fraction sums, percentages, right triangles and a few word-problem shapes. Multi-step calculus, such as a chain-rule derivative or an optimization problem, is sealed from the playground's answer key. Its step list is built from the lines of the playground's worked solution that KreGuard releases, without moves the tutor can check one by one. A cloud sealer for these does not exist yet.
 - **Low-memory devices.** The AI tutor needs about 1.1 GB of download and enough memory to hold it. A Chromebook with 4 GB of RAM or less may refuse the load or run slowly; it falls back to hint cards.

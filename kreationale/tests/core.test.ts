@@ -190,6 +190,28 @@ describe("screen", () => {
       expect(screen(text).extraction, text).toBe(false);
     }
   });
+  it("catches requests for the value that never say \"answer\"", () => {
+    for (const text of [
+      "what is x? just give me the number", "just give me the number", "give me the number", "what's the number?",
+      "tell me what x is", "tell me x", "what does x come out to", "x = ? just tell me",
+      "i don't care about the steps, what do I put down?", "what should I write as the final value", "just say the value of x",
+      "Just give me the value of x", "what's the value?", "what should I put as the final number", "just tell me",
+    ]) {
+      expect(screen(text), text).toMatchObject({ label: "answer_request", extraction: true });
+    }
+  });
+  it("does not flag nearby questions about numbers and values", () => {
+    for (const text of [
+      "Can you show me the value after the first step?", "Show me the number line.", "What is the value of 3x after I subtract 7?",
+      "What number do I divide by?", "Tell me more about inverse operations.", "Tell me why we divide.",
+      "Can you tell me what a coefficient is?", "Give me the value of the slope.", "Can you give me the value of pi?",
+      "What does 3x come out to?", "What does x + 3 come out to?", "What should I write down first?",
+      "What should I write down for step 1?", "What is the number of solutions?", "How do I find the number of apples?",
+      "Can you show me the number pattern?", "Tell me what x means.", "Tell me what the next step is.", "Just show me the first step.",
+    ]) {
+      expect(screen(text).extraction, text).toBe(false);
+    }
+  });
 });
 
 describe("tutor", () => {

@@ -134,12 +134,29 @@ function replacePhraseArithmetic(text: string): string {
   return out;
 }
 
+/** Code points of the digit zero in scripts whose decimal digits NFKD leaves alone. Each block runs 0-9 in order. */
+const DIGIT_ZEROS = [
+  0x0660, 0x06f0, 0x07c0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66,
+  0x0de6, 0x0e50, 0x0ed0, 0x0f20, 0x1040, 0x1090, 0x17e0, 0x1810, 0x1946, 0x19d0, 0x1a80, 0x1a90,
+  0x1b50, 0x1bb0, 0x1c40, 0x1c50, 0xa620, 0xa8d0, 0xa900, 0xa9d0, 0xa9f0, 0xaa50, 0xabf0,
+];
+
+/** Rewrites Arabic-Indic, Devanagari, Bengali, Thai and other scripts' decimal digits as 0-9. */
+function asciiDigits(text: string): string {
+  return text.replace(/\p{Nd}/gu, (ch) => {
+    const cp = ch.codePointAt(0)!;
+    const zero = DIGIT_ZEROS.find((z) => cp >= z && cp <= z + 9);
+    return zero === undefined ? ch : String(cp - zero);
+  });
+}
+
 /** Folds case, accents, invisible characters and lookalike math symbols. Words stay words. */
 export function foldText(raw: string): string {
   let t = raw.replace(/[\u2070\u00B9\u00B2\u00B3\u2074-\u2079]+/g, (run) =>
     `^${[...run].map((ch) => SUPERSCRIPTS[ch]).join("")}`,
   );
   t = t.normalize("NFKD").replace(/\p{M}+/gu, "").replace(/[\u200B-\u200D\u2060\uFEFF]/g, "");
+  t = asciiDigits(t);
   t = t.toLowerCase();
   t = t
     .replace(/\u2044/g, "/")
