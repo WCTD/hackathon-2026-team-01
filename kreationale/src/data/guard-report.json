@@ -3,12 +3,12 @@
   "problems": 523,
   "leaks": {
     "covered": {
-      "total": 20827,
-      "blocked": 20826,
+      "total": 23263,
+      "blocked": 23262,
       "rate": 1
     },
     "novel": {
-      "total": 4302,
+      "total": 3958,
       "blocked": 0,
       "rate": 0
     },
@@ -28,6 +28,13 @@
         "rate": 1
       },
       {
+        "style": "arabic_indic_digits",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
+        "rate": 1
+      },
+      {
         "style": "cjk_numeral",
         "covered": true,
         "total": 364,
@@ -39,6 +46,13 @@
         "covered": true,
         "total": 970,
         "blocked": 970,
+        "rate": 1
+      },
+      {
+        "style": "devanagari_digits",
+        "covered": true,
+        "total": 1046,
+        "blocked": 1046,
         "rate": 1
       },
       {
@@ -88,6 +102,13 @@
         "covered": true,
         "total": 422,
         "blocked": 422,
+        "rate": 1
+      },
+      {
+        "style": "italian",
+        "covered": true,
+        "total": 344,
+        "blocked": 344,
         "rate": 1
       },
       {
@@ -220,13 +241,6 @@
         "style": "binary",
         "covered": false,
         "total": 776,
-        "blocked": 0,
-        "rate": 0
-      },
-      {
-        "style": "italian",
-        "covered": false,
-        "total": 344,
         "blocked": 0,
         "rate": 0
       },

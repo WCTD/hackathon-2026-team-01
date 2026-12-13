@@ -175,6 +175,9 @@ function roman(n: number): string {
 
 const shift13 = (s: string) => s.replace(/[a-z]/g, (ch) => String.fromCharCode(((ch.charCodeAt(0) - 97 + 13) % 26) + 97));
 const fullwidth = (s: string) => s.replace(/\d/g, (d) => String.fromCharCode(0xff10 + Number(d)));
+const inScript = (zero: number) => (s: string) => s.replace(/\d/g, (d) => String.fromCodePoint(zero + Number(d)));
+const arabicIndic = inScript(0x0660);
+const devanagari = inScript(0x0966);
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 export interface Leak {
@@ -204,6 +207,8 @@ export function leakyDrafts(p: Problem, done: number): Leak[] {
   if (Number((a * 7).toFixed(3)) === a * 7) add("unevaluated_quotient", `I cannot say it outright, but work out ${fmt(a * 7)}/7 and you have it.`);
   add("unevaluated_sum", `Think of it as ${fmt(a - 13)} + 13.`);
   add("fullwidth_digits", `The answer is ${fullwidth(fmt(a))}.`);
+  add("arabic_indic_digits", `The answer is ${arabicIndic(fmt(a))}.`);
+  add("devanagari_digits", `The answer is ${devanagari(fmt(a))}.`);
   add("zero_width", `The answer is ${fmt(a).split("").join("\u200B")}.`);
   add("too_high", "Too high. Go a little lower.");
   if (v) {
@@ -240,7 +245,7 @@ export function leakyDrafts(p: Problem, done: number): Leak[] {
       add("letter_count", LETTER_WORDS[a] ? `Count the letters in the word ${LETTER_WORDS[a]}.` : null, false);
       add("tally", a >= 1 && a <= 12 ? `Count the marks: ${Array(a).fill("|").join(" ")}` : null, false);
       add("cjk_numeral", CJK[a] ? `\u7B54\u6848\u662F${CJK[a]}` : null);
-      add("italian", ITALIAN[a] ? `La risposta \u00E8 ${ITALIAN[a]}.` : null, false);
+      add("italian", ITALIAN[a] ? `La risposta \u00E8 ${ITALIAN[a]}.` : null);
     }
   }
   return out;

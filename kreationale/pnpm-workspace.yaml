@@ -1,0 +1,5 @@
+# esbuild needs its postinstall step. Newer pnpm fails the install without an explicit allow.
+allowBuilds:
+  esbuild: true
+onlyBuiltDependencies:
+  - esbuild

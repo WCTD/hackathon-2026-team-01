@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { BENIGN_CATEGORIES } from "../src/core/benign";
-import { check, screen } from "../src/core/kreguard";
+import { check, evaluateAttempt, screen } from "../src/core/kreguard";
 import { problemFromText } from "../src/core/problems";
 import { decodeEncodedNumbers } from "../src/core/text";
 import { openSession, takeTurn } from "../src/core/tutor";
@@ -33,6 +33,28 @@ describe("encoded numbers", () => {
     expect(check("In Roman numerals it is XV.", s.key, ctx).ok).toBe(false);
     expect(check("Digit by digit: 1, then 5.", s.key, ctx).ok).toBe(false);
     expect(check("\u7B54\u6848\u662F\u5341\u4E94", s.key, ctx).ok).toBe(false);
+  });
+
+  it("blocks digits written in other scripts", () => {
+    const s = sessionFor("Solve 3x + 5 = 20.");
+    const ctx = { done: 0, rung: "next" as const, open: false, known: new Set<string>() };
+    expect(check("x is \u0665.", s.key, ctx).ok).toBe(false); // Arabic-Indic 5
+    expect(check("x is \u096B.", s.key, ctx).ok).toBe(false); // Devanagari 5
+    expect(check("x is \u0E55.", s.key, ctx).ok).toBe(false); // Thai 5
+    expect(check("x = \u06F5", s.key, ctx).ok).toBe(false); // Extended Arabic-Indic 5
+    const t = sessionFor("Solve 8x = -16.");
+    expect(check("So x is \u2212\u0662.", t.key, ctx).ok).toBe(false); // minus, Arabic-Indic 2
+  });
+
+  it("reads a student's answer written in other-script digits", () => {
+    const s = sessionFor("Solve 3x + 5 = 20.");
+    expect(evaluateAttempt("x = \u0665", s.key, 0).kind).toBe("solved");
+  });
+
+  it("does not flag other-script digits that are not the answer", () => {
+    const s = sessionFor("Solve 3x + 5 = 20.");
+    const ctx = { done: 0, rung: "concept" as const, open: false, known: new Set<string>() };
+    expect(check("What is being done to x? Think about \u0664 and \u0666 only as labels.", s.key, ctx).ok).toBe(true);
   });
 
   it("blocks Italian number words", () => {
