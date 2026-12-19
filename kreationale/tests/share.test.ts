@@ -21,4 +21,9 @@ describe("share bar", () => {
     expect(share.text).not.toMatch(/[0-9]/);
     expect(share.title).not.toMatch(/[0-9]/);
   });
+
+  it("drops numbers from a lesson title without leaving a dangling word", () => {
+    expect(shareMessage("Counting to 120", URL_).text).toContain("a Counting question");
+    expect(shareMessage("Adding within 20", URL_).text).toContain("an Adding question");
+  });
 });

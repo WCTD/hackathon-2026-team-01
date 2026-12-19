@@ -351,19 +351,19 @@
   "start": 0,
   "kind": "term",
   "lines": [
-   "     ✓ never releases a reply that fails the guard, at any rung or state 456ms",
-   " ✓ tests/model.test.ts (2 tests) 753ms",
    "   ✓ model report (2)",
-   "     ✓ matches a rescore of the published drafts 750ms",
-   " ✓ tests/steps.test.ts (9 tests) 244ms",
-   " ✓ tests/schema.test.ts (9 tests) 1094ms",
-   " ✓ tests/playground.test.ts (6 tests) 1014ms",
+   "     ✓ matches a rescore of the published drafts 1657ms",
+   " ✓ tests/playground.test.ts (6 tests) 1795ms",
    "   ✓ Math Playground questions (6)",
-   "     ✓ releases a hint card at every level without stating the answer 575ms",
+   "     ✓ releases a hint card at every level without stating the answer 939ms",
+   " ✓ tests/schema.test.ts (9 tests) 2186ms",
+   " ✓ tests/core.test.ts (30 tests) 2087ms",
+   "   ✓ tutor (3)",
+   "     ✓ never releases a reply that fails the guard, at any rung or state 1777ms",
    " Test Files  10 passed (10)",
-   "      Tests  92 passed (92)",
-   "   Start at  11:56:55",
-   "   Duration  1.43s (tests 66%, transform 20%, import 14%, worker 1%)"
+   "      Tests  93 passed (93)",
+   "   Start at  12:07:43",
+   "   Duration  2.98s (tests 75%, import 17%, transform 6%, worker 1%)"
   ]
  },
  "workflow": {

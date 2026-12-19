@@ -244,7 +244,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 ## What is built.
 
-- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 92 tests pass.
+- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 93 tests pass.
 - **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA. The step list, lesson warm-up, daily challenge panel and end-of-practice review are built and were checked in Chromium with hint cards.
 - **Web prototype, on-device route.** Live.
 - **Share bar.** Built. A correct answer in Math Playground ends with Google Classroom, WhatsApp and the device share sheet. The message names the lesson and links to the playground; it never includes the question or the answer, and a test checks that it carries no digits.
@@ -282,7 +282,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 92 tests across the engine, the encodings, the cloud route, the model report, the share bar and Math Playground |
+| `pnpm test` | 93 tests across the engine, the encodings, the cloud route, the model report, the share bar and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |

@@ -273,8 +273,8 @@
    "lines": [
     {
      "id": "r24",
-     "text": "Every number in the README is backed by a command. pnpm test runs 92 tests in 10 files: the engine, the encodings, the cloud route, the share bar and Math Playground.",
-     "say": "Every number in the README is backed by a command. P N P M test runs ninety-two tests in ten files: the engine, the encodings, the cloud route, the share bar and Math Playground.",
+     "text": "Every number in the README is backed by a command. pnpm test runs 93 tests in 10 files: the engine, the encodings, the cloud route, the share bar and Math Playground.",
+     "say": "Every number in the README is backed by a command. P N P M test runs ninety-three tests in ten files: the engine, the encodings, the cloud route, the share bar and Math Playground.",
      "hl": [
       "Tests"
      ]
