@@ -115,17 +115,17 @@ const W1=[
  g:(r,h)=>{const n=ri(r,2,h?7:5),l=Array.from({length:n},()=>pick(r,[25,10,10,5,1,1])).sort((a,b)=>b-a),tot=l.reduce((a,b)=>a+b,0);
   if(r()<.7)return MC('How many cents are these coins worth?',tot,mk(tot,r,10,1),{art:coins(l),ex:`Count on from the biggest coin: ${l.map((_,i)=>l.slice(0,i+1).reduce((a,b)=>a+b,0)).join(', ')}¢.`,unit:'¢'});
   const p=ri(r,10,tot>20?tot-1:45),have=Math.max(tot,p+ri(r,1,30));return IN(`You have ${have}¢ and buy a sticker for ${p}¢. How many cents are left?`,have-p,{ex:`${have} − ${p} = ${have-p}¢.`})}},
-{id:'measure',t:'Measuring length',d:'Use a ruler in centimetres',sym:'cm',
+{id:'measure',t:'Measuring length',d:'Use a ruler in centimeters',sym:'cm',
  learn:'Line the object up with the <b>0</b> on the ruler, then read the number at its end. If it doesn\'t start at 0, subtract the start from the end.',
- ex:'A pencil from 2 to 9 is 9 − 2 = 7 centimetres long.',
- g:(r,h)=>{const s=h||r()<.3?ri(r,1,5):0,len=ri(r,2,h?9:10);return MC(s?'The pencil does not start at 0. How many centimetres long is it?':'How many centimetres long is the pencil?',len,mk(len,r,3,1),{art:ruler(s,len),ex:s?`It goes from ${s} to ${s+len}, and ${s+len} − ${s} = ${len} cm.`:`It ends at ${len}, so it is ${len} cm long.`})}}
+ ex:'A pencil from 2 to 9 is 9 − 2 = 7 centimeters long.',
+ g:(r,h)=>{const s=h||r()<.3?ri(r,1,5):0,len=ri(r,2,h?9:10);return MC(s?'The pencil does not start at 0. How many centimeters long is it?':'How many centimeters long is the pencil?',len,mk(len,r,3,1),{art:ruler(s,len),ex:s?`It goes from ${s} to ${s+len}, and ${s+len} − ${s} = ${len} cm.`:`It ends at ${len}, so it is ${len} cm long.`})}}
 ];
 
 /* ---------- WORLD 2: Coral Garden, 3rd to 5th grade ---------- */
 const fact=(r,lo,known)=>{let a,b,g=0;do{a=ri(r,lo,12);b=ri(r,lo,12)}while(known&&known[a+'x'+b]&&g++<6);return[a,b]};
 const W2=[
-{id:'chart',t:'Times-table chart',d:'Memorise every fact to 12 × 12',sym:'×',kind:'chart',tool:'chart',
- learn:'The times-table chart holds every multiplication fact from 1 × 1 to 12 × 12. Find a <b>row</b> and a <b>column</b>; the box where they meet is the answer. Study it, then switch to <b>Memory mode</b>: the boxes you haven\'t memorised are hidden, and you fill them in. Every fact you get right turns blue on your chart.',
+{id:'chart',t:'Times-table chart',d:'Memorize every fact to 12 × 12',sym:'×',kind:'chart',tool:'chart',
+ learn:'The times-table chart holds every multiplication fact from 1 × 1 to 12 × 12. Find a <b>row</b> and a <b>column</b>; the box where they meet is the answer. Study it, then switch to <b>Memory mode</b>: the boxes you haven\'t memorized are hidden, and you fill them in. Every fact you get right turns blue on your chart.',
  ex:'Tricks: 7 × 8 is the same as 8 × 7, so you only need to learn half the chart. Anything × 10 adds a zero. The digits of the 9s add to 9 (9 × 7 = 63, and 6 + 3 = 9).',
  g:(r,h,k)=>{const[a,b]=fact(r,h?6:2,k);return QQ(h||r()<.4)(`Row ${a}, column ${b}. What goes in the red box?`,a*b,mk(a*b,r,8,1),{big:`${a} × ${b}`,art:miniChart(a,b,k),fact:[a,b],ex:`${a} × ${b} = ${a*b}. Picture ${a} groups of ${b}.`})}},
 {id:'div',t:'Division facts',d:'Share equally and find missing factors',sym:'÷',
@@ -166,9 +166,9 @@ const W2=[
  learn:'<b>Perimeter</b> is the distance all the way around: add every side. <b>Area</b> is the space inside: length × width, in square units. <b>Volume</b> is the space inside a box: length × width × height, in cubic units.',
  ex:'A 6 cm by 4 cm rectangle: perimeter 6 + 4 + 6 + 4 = 20 cm, area 6 × 4 = 24 cm².',
  g:(r,h)=>{const t=ri(r,0,2),w=ri(r,2,h?11:8),l=ri(r,2,h?8:6);
-  if(t===0)return MC('What is the area of this rectangle in square centimetres?',w*l,mk(w*l,r,6,1),{art:rectArt(w,l),ex:`${w} × ${l} = ${w*l} cm².`});
-  if(t===1)return MC('What is the perimeter (the distance all the way round) in centimetres?',2*(w+l),mk(2*(w+l),r,4,4),{art:rectArt(w,l),ex:`${w} + ${l} + ${w} + ${l} = ${2*(w+l)} cm.`});
-  const z=ri(r,2,6);return IN('What is the volume of this box in cubic centimetres?',w*l*z,{art:boxArt(w,l,z),ex:`${w} × ${l} × ${z} = ${w*l*z} cm³.`})}},
+  if(t===0)return MC('What is the area of this rectangle in square centimeters?',w*l,mk(w*l,r,6,1),{art:rectArt(w,l),ex:`${w} × ${l} = ${w*l} cm².`});
+  if(t===1)return MC('What is the perimeter (the distance all the way round) in centimeters?',2*(w+l),mk(2*(w+l),r,4,4),{art:rectArt(w,l),ex:`${w} + ${l} + ${w} + ${l} = ${2*(w+l)} cm.`});
+  const z=ri(r,2,6);return IN('What is the volume of this box in cubic centimeters?',w*l*z,{art:boxArt(w,l,z),ex:`${w} × ${l} × ${z} = ${w*l*z} cm³.`})}},
 {id:'round',t:'Rounding',d:'Round to the nearest 10, 100 or 1,000',sym:'≈',
  learn:'To round, look at the digit just to the <b>right</b> of the place you are rounding to. If it is 5 or more, round up. If it is 4 or less, round down.',
  ex:'Round 467 to the nearest 10: the ones digit is 7, so round up to 470.',
@@ -303,7 +303,7 @@ const W5=[
  ex:'h(t) = −5t² + 20t is a ball\'s height. It lands when h = 0: −5t(t − 4) = 0, so t = 4 seconds.',
  g:(r,h)=>{const t=ri(r,0,2);
   if(t===0){const H=ri(r,-4,4)||2,K=ri(r,-4,4)||-1,a=`(${neg(H)}, ${neg(K)})`;return MC(`What is the vertex of y = (x ${H<0?'+ '+(-H):'− '+H})² ${K<0?'− '+(-K):'+ '+K}?`,a,mkS(a,[`(${neg(-H)}, ${neg(K)})`,`(${neg(K)}, ${neg(H)})`,`(${neg(H)}, ${neg(-K)})`,`(${neg(-H)}, ${neg(-K)})`],r),{art:plot({fns:[{f:x=>(x-H)**2+K}],pts:[[H,K]]}),ex:`In y = (x − h)² + k the vertex is (h, k) = ${a}.`})}
-  if(t===1){const v=pick(r,[10,15,20,25,30]);return IN(`A basketball is thrown up with height h(t) = −5t² + ${v}t metres. After how many seconds does it come back down to the ground?`,v/5,{ex:`−5t² + ${v}t = 0 → −5t(t − ${v/5}) = 0, so t = ${v/5} s.`})}
+  if(t===1){const v=pick(r,[10,15,20,25,30]);return IN(`A basketball is thrown up with height h(t) = −5t² + ${v}t meters. After how many seconds does it come back down to the ground?`,v/5,{ex:`−5t² + ${v}t = 0 → −5t(t − ${v/5}) = 0, so t = ${v/5} s.`})}
   let p=ri(r,-6,6),q=ri(r,-6,6);if(p===q)q++;const lo=Math.min(p,q),hi=Math.max(p,q),a=`x = ${neg(lo)} and x = ${neg(hi)}`;return MC(`Where does y = ${poly([[1,2],[-(p+q),1],[p*q,0]])} cross the x-axis?`,a,mkS(a,[`x = ${neg(-hi)} and x = ${neg(-lo)}`,`x = ${neg(lo)} and x = ${neg(-hi)}`,`x = ${neg(p*q)} and x = ${neg(p+q)}`],r),{ex:`It factors as (x ${p<0?'+ '+(-p):'− '+p})(x ${q<0?'+ '+(-q):'− '+q}), so x = ${neg(p)} or ${neg(q)}.`})}},
 {id:'disc',t:'Quadratic formula',d:'The discriminant and real solutions',sym:'Δ',
  learn:'For ax² + bx + c = 0, x = (−b ± √(b² − 4ac)) ÷ 2a. The part under the root, <b>b² − 4ac</b>, is the discriminant. Positive: 2 solutions. Zero: 1 solution. Negative: no real solutions.',
@@ -358,9 +358,9 @@ const W6=[
   const a=ri(r,1,9),c=ri(r,1,9),ans=fr(a,c);return MC(`What is the limit as x → ∞ of (${a}x + 5) / (${c}x − 2)?`,ans,mkS(ans,[fr(c,a),'∞','0',fr(5,2)],r),{ex:`The x terms win as x grows: ${a}x / ${c}x = ${ans}.`})}},
 {id:'deriv',t:'The derivative',d:'Slope of a curve at a point',sym:"f'",tool:'tangent',
  learn:'The derivative f\'(x) is the <b>slope of the tangent line</b>: the instant rate of change. If s(t) is position, s\'(t) is speed. For f(x) = x², f\'(x) = 2x.',
- ex:'For f(x) = x², the slope at x = 3 is 2 × 3 = 6. A car at s(t) = t² metres is going 6 m/s at t = 3.',
+ ex:'For f(x) = x², the slope at x = 3 is 2 × 3 = 6. A car at s(t) = t² meters is going 6 m/s at t = 3.',
  g:(r,h)=>{const a=ri(r,-4,5);if(r()<.5)return IN(`f(x) = x². What is the slope of the tangent line at x = ${neg(a)}?`,2*a,{art:plot({fns:[{f:x=>x*x}],lines:[[a-2,a*a-4*a,a+2,a*a+4*a]],pts:[[a,a*a]],yr:[-4,20],xr:[-6,6],step:2}),ex:`f'(x) = 2x, so f'(${neg(a)}) = ${neg(2*a)}.`});
-  const t=ri(r,1,6),k=pick(r,[1,2,3]);return IN(`A drone's height is s(t) = ${k===1?'':k}t² metres. How fast is it rising at t = ${t} seconds?`,2*k*t,{unit:'m/s',ex:`s'(t) = ${2*k}t, so s'(${t}) = ${2*k*t} m/s.`})}},
+  const t=ri(r,1,6),k=pick(r,[1,2,3]);return IN(`A drone's height is s(t) = ${k===1?'':k}t² meters. How fast is it rising at t = ${t} seconds?`,2*k*t,{unit:'m/s',ex:`s'(t) = ${2*k}t, so s'(${t}) = ${2*k*t} m/s.`})}},
 {id:'power',t:'Power rule',d:'Differentiate polynomials',sym:'nxⁿ⁻¹',
  learn:'To differentiate x to a power: <b>bring the power down</b> in front and <b>subtract 1</b> from the power. The derivative of a constant is 0. Do each term separately.',
  ex:'f(x) = 3x⁴ + 2x² − 5x + 7 → f\'(x) = 12x³ + 4x − 5.',
@@ -369,9 +369,9 @@ const W6=[
  learn:'If h(t) is height, then h\'(t) is <b>velocity</b>. At the very top of a flight the velocity is 0, so set h\'(t) = 0 to find when it peaks.',
  ex:'A model rocket: h(t) = −5t² + 40t. h\'(t) = −10t + 40 = 0 at t = 4 s. Max height h(4) = 80 m.',
  g:(r,h)=>{const v=pick(r,[20,30,40,50,60]),t=ri(r,0,2);
-  if(t===0){const s=ri(r,1,v/10-1);return IN(`A model rocket's height is h(t) = −5t² + ${v}t metres. What is its velocity at t = ${s} s?`,v-10*s,{unit:'m/s',ex:`h'(t) = −10t + ${v}. At t = ${s}: ${v-10*s} m/s.`})}
-  if(t===1)return IN(`A model rocket's height is h(t) = −5t² + ${v}t metres. At what time does it reach its highest point?`,v/10,{unit:'s',ex:`h'(t) = −10t + ${v} = 0 → t = ${v/10} s.`});
-  return IN(`A model rocket's height is h(t) = −5t² + ${v}t metres. What is its maximum height?`,v*v/20,{unit:'m',ex:`It peaks at t = ${v/10}. h(${v/10}) = −5(${v*v/100}) + ${v*v/10} = ${v*v/20} m.`})}},
+  if(t===0){const s=ri(r,1,v/10-1);return IN(`A model rocket's height is h(t) = −5t² + ${v}t meters. What is its velocity at t = ${s} s?`,v-10*s,{unit:'m/s',ex:`h'(t) = −10t + ${v}. At t = ${s}: ${v-10*s} m/s.`})}
+  if(t===1)return IN(`A model rocket's height is h(t) = −5t² + ${v}t meters. At what time does it reach its highest point?`,v/10,{unit:'s',ex:`h'(t) = −10t + ${v} = 0 → t = ${v/10} s.`});
+  return IN(`A model rocket's height is h(t) = −5t² + ${v}t meters. What is its maximum height?`,v*v/20,{unit:'m',ex:`It peaks at t = ${v/10}. h(${v/10}) = −5(${v*v/100}) + ${v*v/10} = ${v*v/20} m.`})}},
 {id:'chain',t:'Chain and product rules',d:'Derivatives of combined functions',sym:'∘',
  learn:'<b>Chain rule</b>: the derivative of f(g(x)) is f\'(g(x)) · g\'(x). Differentiate the outside, keep the inside, then multiply by the inside\'s derivative. <b>Product rule</b>: (uv)\' = u\'v + uv\'.',
  ex:'d/dx (2x + 1)³ = 3(2x + 1)² · 2 = 6(2x + 1)². d/dx sin(3x) = 3 cos(3x).',
@@ -379,7 +379,7 @@ const W6=[
   if(t===0){const a=`${k} cos(${k}x)`;return MC(`Differentiate sin(${k}x).`,a,mkS(a,[`cos(${k}x)`,`−${k} cos(${k}x)`,`${k} sin(${k}x)`,`cos(${k}x) / ${k}`],r),{ex:`Outside: sin → cos. Inside ${k}x has derivative ${k}.`})}
   if(t===1){const a=`${k}e${sup(k)}ˣ`.replace(sup(k)+'ˣ','^('+k+'x)');return MC(`Differentiate e^(${k}x).`,`${k}e^(${k}x)`,mkS(`${k}e^(${k}x)`,[`e^(${k}x)`,`${k}xe^(${k-1}x)`,`e^(${k}x) / ${k}`],r),{ex:`e^u stays e^u; multiply by u' = ${k}.`})}
   const a=ri(r,1,3),n=pick(r,[2,3]),x=pick(r,[0,1]);const v=n*(a*x+1)**(n-1)*a;return IN(`If f(x) = (${a===1?'':a}x + 1)${sup(n)}, what is f'(${x})?`,v,{ex:`f'(x) = ${n}(${a===1?'':a}x + 1)${n-1>1?sup(n-1):''} · ${a}. At x = ${x}: ${v}.`})}},
-{id:'opt',t:'Optimisation',d:'Find the biggest or best',sym:'max',
+{id:'opt',t:'Optimization',d:'Find the biggest or best',sym:'max',
  learn:'To find a maximum or minimum, write a formula for what you want, take its derivative, set it to 0 and solve. Real uses: biggest area, least material, most profit.',
  ex:'40 m of fence for a rectangle: A = x(20 − x). A\' = 20 − 2x = 0 → x = 10. Max area 10 × 10 = 100 m².',
  g:(r,h)=>{const t=ri(r,0,1);
@@ -387,7 +387,7 @@ const W6=[
   const s=2*ri(r,5,30);return IN(`Two numbers add up to ${s}. What is the biggest their product can be?`,(s/2)**2,{ex:`P = x(${s} − x). P' = ${s} − 2x = 0 → x = ${s/2}. Product ${s/2} × ${s/2} = ${(s/2)**2}.`})}},
 {id:'integral',t:'Area under a curve',d:'Integrals and Riemann sums',sym:'∫',tool:'riemann',
  learn:'The definite integral ∫ₐᵇ f(x) dx is the <b>area under the curve</b> from a to b. You can estimate it with thin rectangles (a Riemann sum); more rectangles get closer to the exact answer.',
- ex:'Speed 2t m/s from t = 0 to 5: the area is a triangle, ½ × 5 × 10 = 25 m travelled.',
+ ex:'Speed 2t m/s from t = 0 to 5: the area is a triangle, ½ × 5 × 10 = 25 m traveled.',
  g:(r,h)=>{const t=ri(r,0,1);
   if(t===0){const k=ri(r,1,4),b=ri(r,2,6);return IN(`Find ∫₀^${b} ${k===1?'':k}x dx, the shaded area.`,k*b*b/2,{art:plot({fns:[{f:x=>k*x}],shade:{f:x=>k*x,a:0,b},xr:[-1,8],yr:[-2,k*b+4],step:k*b>12?2:1}),ex:`It is a triangle: ½ × ${b} × ${k*b} = ${k*b*b/2}.`})}
   const v=ri(r,2,6),tt=ri(r,3,10);return IN(`A cyclist rides at a steady ${v} m/s for ${tt} seconds. Using the area under the speed graph, how far do they go?`,v*tt,{unit:'m',art:plot({fns:[{f:()=>v}],shade:{f:()=>v,a:0,b:tt},xr:[-1,12],yr:[-1,8]}),ex:`A rectangle: ${v} × ${tt} = ${v*tt} m.`})}},
