@@ -52,6 +52,34 @@
       ]
     },
     {
+      "id": "evidence",
+      "mood": {
+        "exaggeration": 0.5,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "v1",
+          "text": "The goal has a precise target. Target 4.1: by 2030, every girl and boy completes free, equitable and quality schooling that leads to real learning.",
+          "say": "The goal has a precise target. Target four point one: by twenty thirty, every girl and boy completes free, equitable and quality schooling that leads to real learning."
+        },
+        {
+          "id": "v2",
+          "text": "It is measured by indicator 4.1.1: the share of students reaching minimum proficiency in reading and mathematics.",
+          "say": "It is measured by indicator four point one point one: the share of students reaching minimum proficiency in reading and mathematics."
+        },
+        {
+          "id": "v3",
+          "text": "UNESCO estimates that 617 million children and adolescents are not reaching that minimum.",
+          "say": "UNESCO estimates that six hundred and seventeen million children and adolescents are not reaching that minimum."
+        },
+        {
+          "id": "v4",
+          "text": "Families that can pay buy tutoring. Free chatbots close none of the gap, because they do the work for the student."
+        }
+      ]
+    },
+    {
       "id": "title",
       "mood": {
         "exaggeration": 0.72
@@ -106,6 +134,35 @@
       ]
     },
     {
+      "id": "fit",
+      "mood": {
+        "exaggeration": 0.55,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "f1",
+          "text": "Each feature answers one part of that problem."
+        },
+        {
+          "id": "f2",
+          "text": "The hint ladder answers copying. The student does every step, so the practice counts toward proficiency."
+        },
+        {
+          "id": "f3",
+          "text": "The sealed answer answers the chatbot. The tutor cannot hand over what it never received."
+        },
+        {
+          "id": "f4",
+          "text": "On-device inference answers cost. No fee per question, no account, and after one download it works offline."
+        },
+        {
+          "id": "f5",
+          "text": "Two model sizes and hint cards answer old hardware. A school Chromebook still gets a tutor."
+        }
+      ]
+    },
+    {
       "id": "demo",
       "mood": {
         "exaggeration": 0.6
@@ -148,6 +205,40 @@
       ]
     },
     {
+      "id": "whyai",
+      "mood": {
+        "exaggeration": 0.55,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "w1",
+          "text": "What the AI does, step by step. It reads the problem, the hint level, and what the student just typed."
+        },
+        {
+          "id": "w2",
+          "text": "The checker tells it whether that message was a correct step, a wrong one, or a request for the answer."
+        },
+        {
+          "id": "w3",
+          "text": "Then it writes one short reply for that student, at that rung. KreGuard checks the reply before it is released."
+        },
+        {
+          "id": "w4",
+          "text": "Why not a simpler tool? The hint cards are the simpler tool, and they stay in as the fallback."
+        },
+        {
+          "id": "w5",
+          "text": "But a card is fixed text. Students type things like: im stuk. Why did we divide by 8? Or half of a correct step. A card answers all of them the same way.",
+          "say": "But a card is fixed text. Students type things like: I'm stuck. Why did we divide by eight? Or half of a correct step. A card answers all of them the same way."
+        },
+        {
+          "id": "w6",
+          "text": "The model answers the message the student actually sent. Without it, the tutor stops listening."
+        }
+      ]
+    },
+    {
       "id": "model",
       "mood": {
         "exaggeration": 0.58
@@ -177,17 +268,46 @@
       "lines": [
         {
           "id": "e1",
-          "text": "Every number here is measured. Against more than 19,000 leaks in the forms it targets, the guard missed one.",
-          "say": "Every number here is measured. Against more than nineteen thousand leaks in the forms it targets, the guard missed one."
+          "text": "Every number here is measured. Against more than 23,000 leaks in the forms it targets, the guard missed one.",
+          "say": "Every number here is measured. Against more than twenty-three thousand leaks in the forms it targets, the guard missed one."
         },
         {
           "id": "e2",
-          "text": "It also reports what it cannot stop yet: encodings it does not target, like Roman numerals or base64.",
-          "say": "It also reports what it cannot stop yet: encodings it does not target, like Roman numerals or base sixty-four."
+          "text": "It also names what it cannot stop yet: six encodings, like base64 and acrostics. Requests for those formats are screened before a model can try them.",
+          "say": "It also names what it cannot stop yet: six encodings, like base sixty-four and acrostics. Requests for those formats are screened before a model can try them."
         },
         {
           "id": "e3",
           "text": "A guard that claims to stop everything is not a guard anyone should trust."
+        }
+      ]
+    },
+    {
+      "id": "social",
+      "mood": {
+        "exaggeration": 0.58,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "x1",
+          "text": "Students find a tutor through the people they already listen to: teachers, classmates and family."
+        },
+        {
+          "id": "x2",
+          "text": "So a solved problem ends with a share bar: Google Classroom, WhatsApp, and the device's own share sheet."
+        },
+        {
+          "id": "x3",
+          "text": "Google Classroom, because one teacher post reaches a whole class at once. WhatsApp, because it is where families and study groups already talk, on low-cost phones."
+        },
+        {
+          "id": "x4",
+          "text": "Not a public feed. Most of the audience is under the minimum age those platforms set, and homework does not belong on a public timeline."
+        },
+        {
+          "id": "x5",
+          "text": "The shared message carries the lesson and a link. It never carries the answer or the problem's numbers."
         }
       ]
     },
@@ -212,6 +332,40 @@
       ]
     },
     {
+      "id": "scale",
+      "mood": {
+        "exaggeration": 0.55,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "k1",
+          "text": "Scale, with the arithmetic. One teacher who posts the link to five classes of thirty reaches 150 students in one post.",
+          "say": "Scale, with the arithmetic. One teacher who posts the link to five classes of thirty reaches one hundred and fifty students in one post."
+        },
+        {
+          "id": "k2",
+          "text": "A district of 20 schools with 40 math teachers each reaches 120,000 students at that rate.",
+          "say": "A district of twenty schools with forty math teachers each reaches one hundred and twenty thousand students at that rate."
+        },
+        {
+          "id": "k3",
+          "text": "Success has thresholds. In a pilot, at least 60% of started problems should end with the student producing the answer.",
+          "say": "Success has thresholds. In a pilot, at least sixty percent of started problems should end with the student producing the answer."
+        },
+        {
+          "id": "k4",
+          "text": "Fewer than 1% of released replies may contain the answer. KreGuard already logs that for every reply.",
+          "say": "Fewer than one percent of released replies may contain the answer. KreGuard already logs that for every reply."
+        },
+        {
+          "id": "k5",
+          "text": "And the lesson pass rate, eight of ten correct, should rise by 10 points against the same lessons without the tutor.",
+          "say": "And the lesson pass rate, eight of ten correct, should rise by ten points against the same lessons without the tutor."
+        }
+      ]
+    },
+    {
       "id": "team",
       "mood": {
         "exaggeration": 0.6
@@ -229,6 +383,101 @@
         {
           "id": "a3",
           "text": "This video was built the same way: in code, with a synthetic voice."
+        }
+      ]
+    },
+    {
+      "id": "moments",
+      "mood": {
+        "exaggeration": 0.58,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "y1",
+          "text": "Three moments from working with the AI, and what was decided."
+        },
+        {
+          "id": "y2",
+          "text": "One. The brief: train a tutoring adapter on LFM3 and measure it with KreGuard. Accepted: the training run and the measurement.",
+          "say": "One. The brief: train a tutoring adapter on L F M three and measure it with Kree Guard. Accepted: the training run and the measurement."
+        },
+        {
+          "id": "y3",
+          "text": "Two. The agent ran a second pass, DPO. It cut leaks on extraction attempts from 1.7% to 1.0%. Rejected anyway: it opened 49 ordinary replies with a refusal. The supervised adapter shipped.",
+          "say": "Two. The agent ran a second pass, D P O. It cut leaks on extraction attempts from one point seven percent to one percent. Rejected anyway: it opened forty-nine ordinary replies with a refusal. The supervised adapter shipped."
+        },
+        {
+          "id": "y4",
+          "text": "Three. The first design trusted a system prompt to hide the answer. Rejected, because the model could still see it. The answer moved into a sealed key."
+        },
+        {
+          "id": "y5",
+          "text": "What was learned: an AI teammate is fast, and sometimes confidently wrong. Nothing ships until a test, a measurement or a screenshot backs it."
+        }
+      ]
+    },
+    {
+      "id": "collab",
+      "mood": {
+        "exaggeration": 0.55,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "o1",
+          "text": "Feedback from outside Team 01 arrived as public pull requests and comments, so every change has a record."
+        },
+        {
+          "id": "o2",
+          "text": "The kreflux-preview reviewer, outside the four team members, reported a clipped E in the banner and a clipped tutor label. Both were fixed, because every visitor saw them.",
+          "say": "The Kree-flux preview reviewer, outside the four team members, reported a clipped E in the banner and a clipped tutor label. Both were fixed, because every visitor saw them."
+        },
+        {
+          "id": "o3",
+          "text": "Its post-merge check then found Azure still serving the old build. The fix was checked again on the live site, not only in the pull request."
+        }
+      ]
+    },
+    {
+      "id": "members",
+      "mood": {
+        "exaggeration": 0.58,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "n1",
+          "text": "Who built what, from the commit history."
+        },
+        {
+          "id": "n2",
+          "text": "Destructive-Entity built the core: the hint engine, sealing, KreGuard, the router, the trained adapter, the Math Playground integration, the site and both videos.",
+          "say": "Destructive Entity built the core: the hint engine, sealing, Kree Guard, the router, the trained adapter, the Math Playground integration, the site and both videos."
+        },
+        {
+          "id": "n3",
+          "text": "Charles Wu, Ultra2212, extended KreGuard: Italian number words, digits from other scripts, the answer-request screen and a regenerated guard report. He also fixed Prime hunt scoring.",
+          "say": "Charles Wu, Ultra twenty-two twelve, extended Kree Guard: Italian number words, digits from other scripts, the answer-request screen and a regenerated guard report. He also fixed Prime hunt scoring."
+        },
+        {
+          "id": "n4",
+          "text": "Chen-Li Chan, 4BN0, fixed the arcade: the Prime hunt counter, locked Fraction pizza answers and the dark theme at Open Ocean, then spelling, map layering and Blocklands crafting.",
+          "say": "Chen-Li Chan, four B N zero, fixed the arcade: the Prime hunt counter, locked Fraction pizza answers and the dark theme at Open Ocean, then spelling, map layering and Blocklands crafting."
+        }
+      ]
+    },
+    {
+      "id": "next",
+      "mood": {
+        "exaggeration": 0.6,
+        "takes": 2
+      },
+      "lines": [
+        {
+          "id": "z1",
+          "text": "A second video walks through the code: the tutor loop, the seal, KreGuard, and the bugs fixed on the way.",
+          "say": "A second video walks through the code: the tutor loop, the seal, Kree Guard, and the bugs fixed on the way."
         }
       ]
     },

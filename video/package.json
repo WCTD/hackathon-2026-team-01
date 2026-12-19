@@ -2,15 +2,19 @@
   "name": "kreationale-video",
   "private": true,
   "version": "0.1.0",
-  "description": "Judges video for Kreationale, built in code with Remotion.",
+  "description": "Judges presentation and code review videos for Kreationale, built in code with Remotion.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
     "render": "remotion render src/index.ts Judges out/render.mp4 --concurrency=8",
     "master": "node scripts/master.mjs out/render.mp4 out/kreationale-judges-draft4.mp4",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "capture": "node scripts/capture.mjs",
-    "tts": ".venv/bin/python scripts/tts.py",
-    "check": "node scripts/check.mjs"
+    "tts": ".venv/bin/python scripts/tts_kokoro.py",
+    "check": "node scripts/check.mjs",
+    "render:review": "remotion render src/index.ts CodeReview out/review.mp4 --concurrency=8",
+    "tts:review": "TTS_SCRIPT=src/data/review.json TTS_TIMELINE=src/data/review-timeline.json .venv/bin/python scripts/tts_kokoro.py",
+    "tts:chatterbox": ".venv-cb/bin/python scripts/tts.py",
+    "snippets": "node scripts/snippets.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

@@ -72,9 +72,9 @@ function timed(cue: Cue) {
   });
 }
 
-export const Captions: React.FC = () => (
+export const Captions: React.FC<{ list?: typeof scenes }> = ({ list = scenes }) => (
   <>
-    {scenes.flatMap((scene) =>
+    {list.flatMap((scene) =>
       scene.lines.flatMap((cue) =>
         timed(cue).map((chunk, i) => (
           <Sequence key={`${cue.id}-${i}`} from={scene.from + cue.from + chunk.from} durationInFrames={chunk.frames} name={`caption ${cue.id}`} layout="none">

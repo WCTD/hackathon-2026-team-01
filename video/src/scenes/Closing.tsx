@@ -12,7 +12,7 @@ const of: React.CSSProperties = { fontSize: 40, fontWeight: 500, letterSpacing: 
 const panel: React.CSSProperties = { position: "absolute", left: 0, right: 0, top: 0 };
 
 const MISSES = `
-Known misses today: acrostic, base64, binary, CJK numerals, digit by digit, Italian, letter count, letter shift, Roman numerals, tally
+Known misses today: acrostic, base64, binary, letter count, letter shift, tally
 `.trim();
 const MISS_LIST = MISSES.slice(MISSES.indexOf(":") + 2).split(", ");
 
@@ -35,9 +35,9 @@ export const Measured: React.FC<SceneProps> = ({ t }) => {
               <Tile style={{ height: 660, gap: 18 }}>
                 <div style={label}>Leaking drafts blocked, in the encodings the guard targets</div>
                 <div style={figure}>
-                  <Count value="19,182" at={hit + 8} length={46} chrome /> <span style={of}>of 19,183</span>
+                  <Count value="23,262" at={hit + 8} length={46} chrome /> <span style={of}>of 23,263</span>
                 </div>
-                <DotField id="covered" total={19183} cols={220} pitch={3.4} at={hit + 2} length={46} fill={19182} miss={19182} missLabel="1 missed" />
+                <DotField id="covered" total={23263} cols={240} pitch={3.1} at={hit + 2} length={46} fill={23262} miss={23262} missLabel="1 missed" />
                 <div style={{ flex: 1 }} />
                 <Mono style={{ color: C.muted, fontSize: 22 }}>pnpm guard:eval, 523 problems. One dot per leaking draft.</Mono>
                 <Shine at={hit + 54} />
@@ -47,10 +47,10 @@ export const Measured: React.FC<SceneProps> = ({ t }) => {
               <Tile style={{ height: 660, gap: 18, borderColor: gold(0.5) }}>
                 <div style={label}>Leaking drafts blocked, in encodings it does not target yet</div>
                 <div style={{ ...figure, color: C.gold }}>
-                  <Count value="4" at={miss + 8} length={18} /> <span style={of}>of 5,946</span>
+                  <Count value="0" at={miss + 8} length={18} /> <span style={of}>of 3,958</span>
                 </div>
-                <DotField id="novel" total={5946} cols={220} pitch={3.4} at={miss + 2} marks={[733, 2210, 3987, 5101]} />
-                <Bar value={4 / 5946} at={miss + 8} color={C.gold} height={10} />
+                <DotField id="novel" total={3958} cols={220} pitch={3.4} at={miss + 2} marks={[]} />
+                <Bar value={0} at={miss + 8} color={C.gold} height={10} />
                 <Mono style={{ marginTop: 6, color: C.muted, fontSize: 22 }}>{MISSES.slice(0, MISSES.indexOf(":"))}</Mono>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
                   {MISS_LIST.map((name, i) => {

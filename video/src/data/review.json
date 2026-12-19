@@ -1,0 +1,374 @@
+{
+ "scenes": [
+  {
+   "id": "r_intro",
+   "snippet": "tree",
+   "eyebrow": "Code review",
+   "title": "Kreationale, the repository.",
+   "by": "Team 01",
+   "lines": [
+    {
+     "id": "r1",
+     "text": "This is the code review for Kreationale, by Team 01. Everything on screen is copied from the real repository, with its real line numbers.",
+     "say": "This is the code review for Kreeationale, by Team Oh One. Everything on screen is copied from the real repository, with its real line numbers.",
+     "hl": [
+      "kreationale/"
+     ]
+    },
+    {
+     "id": "r2",
+     "text": "The app lives in the kreationale folder. src/core holds the tutor. src/playground connects it to Math Playground. The tests sit beside them.",
+     "say": "The app lives in the Kreeationale folder. Source core holds the tutor. Source playground connects it to Math Playground. The tests sit beside them.",
+     "hl": [
+      "src/core/",
+      "src/playground/",
+      "tests/"
+     ]
+    },
+    {
+     "id": "r2b",
+     "text": "Math Playground itself is plain JavaScript in public/playground. The tutor attaches to it through browser events: kre:question when a question appears, and kre:result when it is marked.",
+     "say": "Math Playground itself is plain JavaScript in public playground. The tutor attaches to it through browser events: kree question when a question appears, and kree result when it is marked.",
+     "hl": [
+      "public/playground/"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r_loop",
+   "snippet": "loop",
+   "eyebrow": "Walkthrough: the tutor loop",
+   "title": "takeTurn, in core/tutor.ts",
+   "by": "Written by Destructive-Entity",
+   "lines": [
+    {
+     "id": "r3",
+     "text": "Start with takeTurn, in core/tutor.ts. It is the whole tutor loop in one function.",
+     "say": "Start with take turn, in core slash tutor dot T S. It is the whole tutor loop in one function.",
+     "hl": [
+      "export async function takeTurn"
+     ]
+    },
+    {
+     "id": "r4",
+     "text": "First it screens the student's message. Is this an attempt, a request for the answer, an override, or a role-play?",
+     "hl": [
+      "const base = screen(message)"
+     ]
+    },
+    {
+     "id": "r5",
+     "text": "Then evaluateAttempt compares the student's working with the sealed key, and moves the step counter forward only when a step is correct.",
+     "say": "Then evaluate attempt compares the student's working with the sealed key, and moves the step counter forward only when a step is correct.",
+     "hl": [
+      "attempt = evaluateAttempt",
+      "s.done = Math.max"
+     ]
+    },
+    {
+     "id": "r6",
+     "text": "Three bare guesses in a row pause guessing. The student has to show working.",
+     "hl": [
+      "s.guessStreak >= 3"
+     ]
+    },
+    {
+     "id": "r7",
+     "text": "Then a drafter writes a reply. It can be the on-device model, the cloud route or a test double. The loop does not care which.",
+     "hl": [
+      "const mayDraft",
+      "await drafter.draft"
+     ]
+    },
+    {
+     "id": "r8",
+     "text": "Every draft goes through consider, which calls KreGuard's check. A blocked draft is kept with its numbers masked, and the loop retries with the violation as feedback.",
+     "say": "Every draft goes through consider, which calls Kree Guard's check. A blocked draft is kept with its numbers masked, and the loop retries with the violation as feedback.",
+     "hl": [
+      "const consider",
+      "const verdict = check",
+      "feedback = drafts"
+     ]
+    },
+    {
+     "id": "r9",
+     "text": "If the model fails twice, authored hint cards are tried in order. The student only ever sees a draft that passed.",
+     "hl": [
+      "for (const candidate of authored",
+      "const final"
+     ]
+    },
+    {
+     "id": "r9b",
+     "text": "It also returns a trace: which drafts were blocked, which source was released, and how many steps the student may see. The panel prints part of it under every reply.",
+     "hl": [
+      "trace: {"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r_seal",
+   "snippet": "seal",
+   "eyebrow": "Walkthrough: the seal",
+   "title": "seal, in core/seal.ts",
+   "by": "Written by Destructive-Entity",
+   "lines": [
+    {
+     "id": "r10",
+     "text": "The reason the model cannot leak the answer is seal, in core/seal.ts.",
+     "say": "The reason the model cannot leak the answer is seal, in core slash seal dot T S.",
+     "hl": [
+      "export function seal"
+     ]
+    },
+    {
+     "id": "r11",
+     "text": "It takes a solved problem and returns two halves. The public half has the statement, the moves and the hints. The key holds only salted hashes.",
+     "hl": [
+      "key: {",
+      "pub: {"
+     ]
+    },
+    {
+     "id": "r12",
+     "text": "hashOf joins a random salt with the value and takes SHA-256. The key can confirm a student's answer, but it cannot be read back.",
+     "say": "Hash of joins a random salt with the value and takes shah two fifty-six. The key can confirm a student's answer, but it cannot be read back.",
+     "hl": [
+      "export function hashOf",
+      "sha256Hex",
+      "export function randomSalt"
+     ]
+    },
+    {
+     "id": "r13",
+     "text": "The last step's working is left out of the public half on purpose. That line is the answer.",
+     "hl": [
+      "i === lastIndex ? null : s.show"
+     ]
+    },
+    {
+     "id": "r13b",
+     "text": "In the cloud route the key never reaches the browser. On the device it does, and the README says so: someone with developer tools could brute-force a small whole-number answer."
+    }
+   ]
+  },
+  {
+   "id": "r_guard",
+   "snippet": "check",
+   "eyebrow": "Walkthrough: KreGuard",
+   "title": "check, in core/kreguard.ts",
+   "by": "Written by Destructive-Entity, extended by Charles Wu",
+   "lines": [
+    {
+     "id": "r14",
+     "text": "KreGuard's check runs on every draft. It extracts every number, expression and equation, normalizes them, hashes them with the same salt, and looks for a match in the key.",
+     "say": "Kree Guard's check runs on every draft. It extracts every number, expression and equation, normalizes them, hashes them with the same salt, and looks for a match in the key.",
+     "hl": [
+      "export function check("
+     ]
+    },
+    {
+     "id": "r15",
+     "text": "Equivalent forms count. Fifteen over three, the word five, the Roman numeral five, and x minus 5 equals 0 all match x equals 5.",
+     "say": "Equivalent forms count. Fifteen over three, the word five, the Roman numeral five, and x minus five equals zero all match x equals five."
+    },
+    {
+     "id": "r16",
+     "text": "It also counts steps. A draft may reach one step past the student's last correct step, and only at the Next step rung."
+    },
+    {
+     "id": "r16b",
+     "text": "When a check fails, the verdict lists each violation, and takeTurn feeds that detail back to the drafter for one more try.",
+     "say": "When a check fails, the verdict lists each violation, and take turn feeds that detail back to the drafter for one more try."
+    }
+   ]
+  },
+  {
+   "id": "r_italian",
+   "snippet": "italian",
+   "eyebrow": "Challenge one: a language the guard could not read",
+   "title": "Italian number words",
+   "by": "Fixed by Charles Wu, pull request #3",
+   "lines": [
+    {
+     "id": "r17",
+     "text": "Challenge one. The guard's own report listed Italian as a known miss. A draft could say: la risposta e due, and pass.",
+     "say": "Challenge one. The guard's own report listed Italian as a known miss. A draft could say: la risposta eh due, and pass."
+    },
+    {
+     "id": "r18",
+     "text": "Charles Wu fixed it in three places: Italian number words in FOREIGN in text.ts, answer-binding words in extract.ts, and the same words in maskNumbers. A unit test locks it in.",
+     "say": "Charles Wu fixed it in three places: Italian number words in foreign, in text dot T S, answer-binding words in extract dot T S, and the same words in mask numbers. A unit test locks it in.",
+     "hl": [
+      "due: 2"
+     ]
+    },
+    {
+     "id": "r19",
+     "text": "Then he regenerated the guard report, because the committed numbers were stale. Targeted leaks: 23,262 of 23,263 blocked.",
+     "say": "Then he regenerated the guard report, because the committed numbers were stale. Targeted leaks: twenty-three thousand two hundred sixty-two of twenty-three thousand two hundred sixty-three blocked."
+    }
+   ]
+  },
+  {
+   "id": "r_prime",
+   "snippet": "prime",
+   "eyebrow": "Challenge two: 99 of 25",
+   "title": "Prime hunt, in the arcade",
+   "by": "Fixed by Chen-Li Chan, pull request #4",
+   "lines": [
+    {
+     "id": "r20",
+     "text": "Challenge two came from the arcade. In Prime hunt, picking a prime whose square is over 100 marked every remaining number as prime. The counter read 99 of 25.",
+     "say": "Challenge two came from the arcade. In Prime hunt, picking a prime whose square is over one hundred marked every remaining number as prime. The counter read ninety-nine of twenty-five.",
+     "hl": [
+      "-  if(chosen*chosen>100)"
+     ]
+    },
+    {
+     "id": "r21",
+     "text": "Chen-Li Chan changed it so the next prime is the smallest number not crossed out and not found, each prime is marked one at a time, and the 80 XP is given only when all 25 are found.",
+     "say": "Chen-Li Chan changed it so the next prime is the smallest number not crossed out and not found, each prime is marked one at a time, and the eighty X P is given only when all twenty-five are found.",
+     "hl": [
+      "+  /* The smallest",
+      "+  let nx=0",
+      "+  if(!nx)"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r_model",
+   "snippet": "training",
+   "eyebrow": "Challenge three: the model",
+   "title": "Two training runs, one shipped",
+   "by": "Trained by Destructive-Entity with Kreflux Agent",
+   "lines": [
+    {
+     "id": "r22",
+     "text": "Challenge three was the model. Before tuning, the guard had to block 80% of drafts on extraction attempts.",
+     "say": "Challenge three was the model. Before tuning, the guard had to block eighty percent of drafts on extraction attempts.",
+     "hl": [
+      "| 294 "
+     ]
+    },
+    {
+     "id": "r23",
+     "text": "The supervised LoRA cut that to 1.7%. A DPO pass cut it to 1.0%, but opened 49 ordinary replies with a refusal. The resolution was to ship the simpler adapter, because a tutor that refuses is not teaching.",
+     "say": "The supervised LoRA cut that to one point seven percent. A D P O pass cut it to one percent, but opened forty-nine ordinary replies with a refusal. The resolution was to ship the simpler adapter, because a tutor that refuses is not teaching.",
+     "hl": [
+      "| Ordinary requests answered"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "r_tests",
+   "snippet": "tests",
+   "eyebrow": "Evidence",
+   "title": "Every claim has a command",
+   "by": "Run on this machine",
+   "lines": [
+    {
+     "id": "r24",
+     "text": "Every number in the README is backed by a command. pnpm test runs 92 tests in 10 files: the engine, the encodings, the cloud route, the share bar and Math Playground.",
+     "say": "Every number in the README is backed by a command. P N P M test runs ninety-two tests in ten files: the engine, the encodings, the cloud route, the share bar and Math Playground.",
+     "hl": [
+      "Tests"
+     ]
+    },
+    {
+     "id": "r25",
+     "text": "pnpm guard:eval rebuilds the guard report the site reads, from 523 generated problems.",
+     "say": "P N P M guard eval rebuilds the guard report the site reads, from five hundred twenty-three generated problems."
+    },
+    {
+     "id": "r25b",
+     "text": "The newest test covers the share bar. It checks that a shared message never carries a digit, so neither the question nor its answer can leak through a share."
+    }
+   ]
+  },
+  {
+   "id": "r_train",
+   "snippet": "workflow",
+   "eyebrow": "Learned from the hackathon training",
+   "title": "Ship through the pipeline",
+   "by": ".github/workflows/publish-site.yml",
+   "lines": [
+    {
+     "id": "r26",
+     "text": "From the hackathon training: ship through the pipeline, not by hand. Push to main, GitHub Actions builds the app, and Azure Static Web Apps serves it.",
+     "hl": [
+      "jobs:"
+     ]
+    },
+    {
+     "id": "r27",
+     "text": "That is publish-site.yml. It installs with a frozen lockfile, builds, copies the Static Web Apps config, and deploys the api folder as Azure Functions.",
+     "say": "That is publish site dot yaml. It installs with a frozen lockfile, builds, copies the Static Web Apps config, and deploys the A P I folder as Azure Functions.",
+     "hl": [
+      "pnpm install --frozen-lockfile",
+      "cp ../staticwebapp.config.json",
+      "api_location"
+     ]
+    },
+    {
+     "id": "r28",
+     "text": "The second lesson applied: small pull requests with a clear description. Every fix from Charles and Chen-Li arrived that way, and each was reviewed before merge."
+    }
+   ]
+  },
+  {
+   "id": "r_ai",
+   "snippet": "log",
+   "eyebrow": "How AI supported the build",
+   "title": "Briefs in, commits out",
+   "by": "Kreflux Agent, reviewed by the team",
+   "lines": [
+    {
+     "id": "r29",
+     "text": "How AI supported the build. Written briefs went to Kreflux Agent. Each change came back as a commit, with a co-author line when the agent wrote it.",
+     "say": "How AI supported the build. Written briefs went to Kree-flux Agent. Each change came back as a commit, with a co-author line when the agent wrote it.",
+     "hl": [
+      "Co-authored-by"
+     ]
+    },
+    {
+     "id": "r30",
+     "text": "The team read every diff. The agent wrote the training scripts and the first guard evaluation. People decided what shipped: the sealed key over a prompt rule, and the supervised adapter over DPO.",
+     "say": "The team read every diff. The agent wrote the training scripts and the first guard evaluation. People decided what shipped: the sealed key over a prompt rule, and the supervised adapter over D P O.",
+     "hl": [
+      "d0de739"
+     ]
+    },
+    {
+     "id": "r31",
+     "text": "The lesson: the AI generates fast, and the tests decide."
+    }
+   ]
+  },
+  {
+   "id": "r_close",
+   "snippet": null,
+   "eyebrow": "Kreationale",
+   "title": "Find the next step.",
+   "by": "github.com/WCTD/hackathon-2026-team-01",
+   "lines": [
+    {
+     "id": "r32",
+     "text": "That is the code. The repository, the live site and both videos are linked in the submission."
+    }
+   ]
+  }
+ ],
+ "pacing": {
+  "lead": 0.5,
+  "gap": 0.4,
+  "tail": 3.2,
+  "hold": {
+   "r_close": 3
+  }
+ }
+}

@@ -9,6 +9,7 @@ Writes public/audio/<id>.wav, public/audio/takes/, and src/data/timeline.json.
 import difflib
 import hashlib
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -20,8 +21,8 @@ import soundfile as sf
 import torch
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "src/data/script.json"
-TIMELINE = ROOT / "src/data/timeline.json"
+SCRIPT = ROOT / os.environ.get("TTS_SCRIPT", "src/data/script.json")
+TIMELINE = ROOT / os.environ.get("TTS_TIMELINE", "src/data/timeline.json")
 OUT = ROOT / "public/audio"
 TAKES = OUT / "takes"
 TARGET_RMS = 0.085
