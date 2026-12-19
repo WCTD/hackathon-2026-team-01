@@ -246,13 +246,14 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 ## What is built.
 
-- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 93 tests pass.
+- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 105 tests pass.
 - **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA. The step list, lesson warm-up, daily challenge panel and end-of-practice review are built and were checked in Chromium with hint cards.
 - **Web prototype, on-device route.** Live.
 - **Share bar.** Built. A correct answer in Math Playground ends with Google Classroom, WhatsApp and the device share sheet. The message names the lesson and links to the playground; it never includes the question or the answer, and a test checks that it carries no digits.
 - **Cloud route through `kreflux-preview`.** Built and tested against the Kreflux API contract. Off until a server key is configured.
 - **Training data.** 6,329 supervised turns, 2,864 preference pairs and 294 red-team prompts from 640 generated problems.
 - **Tutoring LoRA on LFM3 1.7B.** Trained for 107 supervised steps and measured. A 135-step DPO pass was also run and measured; it is not shipped.
+- **Request shield and hardening.** Built and tested. Both tutor routes charge every request against a per-client budget (20 turns and 60 status checks a minute) and a per-instance budget (300 turns a minute) before doing any work, answer 429 with `Retry-After` past it, refuse bodies over 64 KB and non-JSON posts, and cap concurrent model calls. The client key is the address the host vouches for, IPv6 grouped by /64, so rotating a spoofed `X-Forwarded-For` buys no new quota. Readiness probes are cached for 30 seconds so a flood of status checks cannot fan out to the model runner. The site ships HSTS, a strict Content Security Policy, `X-Frame-Options`, `Permissions-Policy` and `Cross-Origin-Resource-Policy`; `pnpm preview` serves the same header set so a policy break shows before deploy. The playground database caps each player at 1,200 row operations a minute, pays a seller only through a receipt the database writes when a listing is bought, at the listed price and once, and limits open listings to five. CI actions are pinned to commits and checkout drops its token.
 - **In-browser tutor.** Real replies verified with the trained LoRA on Q4_K_M and Q5_K_M in Chromium, including cached CPU inference. [Measured load and reply times](kreationale/training/README.md#browser-check-december-5-2026).
 
 ## Where this breaks.
@@ -270,6 +271,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 - **Playground escape hatches.** Math Playground keeps its own How to Solve button, which shows a worked solution and stops the problem from counting. A multiple-choice problem shows the answer after a wrong choice.
 - **Step lists.** A step list shows the method up to the last move. KreGuard screens each line against the sealed answer; it does not judge how small the remaining move is. 118 of the 612 sampled questions get a general first step, because KreGuard released no line of their worked solution and the working could not be named as plain operations.
 - **Progress storage.** Playground progress is kept in the browser's local storage. Its leaderboard needs a database this site does not provide, so it is off.
+- **Per-instance limits.** The request budgets live in each function instance. They bound what one instance spends; a flood spread across many instances is left to the host edge. The auction house still lets any signed-in player remove a listing, so a griefer can take one down without paying; the seller is not credited and the write budget limits how often.
 - **Guessing.** Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.
 
 ## Run it.
@@ -284,7 +286,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 93 tests across the engine, the encodings, the cloud route, the model report, the share bar and Math Playground |
+| `pnpm test` | 105 tests across the engine, the encodings, the cloud route, the request shield, the database rules, the model report, the share bar and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
