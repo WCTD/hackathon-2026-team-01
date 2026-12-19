@@ -1,0 +1,249 @@
+{
+  "engine": {
+    "model": "chatterbox",
+    "exaggeration": 0.6,
+    "cfg": 0.25,
+    "temperature": 0.75,
+    "tempo": 0.88,
+    "takes": 3,
+    "seed": 7
+  },
+  "scenes": [
+    {
+      "id": "hook",
+      "mood": {
+        "exaggeration": 0.65
+      },
+      "lines": [
+        {
+          "id": "h1",
+          "text": "Ask an AI for help with your math homework, and it does the homework."
+        },
+        {
+          "id": "h2",
+          "text": "You get the answer. You do not get the math."
+        }
+      ]
+    },
+    {
+      "id": "problem",
+      "mood": {
+        "exaggeration": 0.55
+      },
+      "lines": [
+        {
+          "id": "p1",
+          "text": "That problem is real, and it has a number."
+        },
+        {
+          "id": "p2",
+          "text": "Across 57 countries, the share of students reaching minimum proficiency in mathematics fell from 41% to 36% in ten years.",
+          "say": "Across fifty-seven countries, the share of students reaching minimum proficiency in mathematics fell from forty-one percent to thirty-six percent in ten years."
+        },
+        {
+          "id": "p3",
+          "text": "That is the United Nations, reporting on Sustainable Development Goal 4: quality education.",
+          "say": "That is the United Nations, reporting on Sustainable Development Goal Four: quality education."
+        },
+        {
+          "id": "p4",
+          "text": "A good tutor does not hand you the answer. A good tutor also costs money."
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "mood": {
+        "exaggeration": 0.72
+      },
+      "lines": [
+        {
+          "id": "t1",
+          "text": "So Team 01 built a tutor that is free.",
+          "say": "So Team Oh One built a tutor that is free."
+        },
+        {
+          "id": "t2",
+          "text": "This is Kreationale: the math tutor that makes you earn the answer.",
+          "say": "This is Kreeationale: the math tutor that makes you earn the answer."
+        }
+      ]
+    },
+    {
+      "id": "ladder",
+      "mood": {
+        "exaggeration": 0.58
+      },
+      "lines": [
+        {
+          "id": "l1",
+          "text": "It works like a ladder. Start with a nudge: a question that points at what to look at."
+        },
+        {
+          "id": "l2",
+          "text": "Need more? Ask for the concept, then the next step, then a worked example with different numbers."
+        },
+        {
+          "id": "l3",
+          "text": "The top rung is the answer. It opens only after you produce it yourself."
+        }
+      ]
+    },
+    {
+      "id": "playground",
+      "mood": {
+        "exaggeration": 0.62
+      },
+      "lines": [
+        {
+          "id": "g1",
+          "text": "The tutor lives inside Math Playground: six worlds of lessons, from counting to calculus."
+        },
+        {
+          "id": "g2",
+          "text": "Every idea comes with something to move: a times-table chart, a times circle, a fraction pizza, a prime hunt."
+        }
+      ]
+    },
+    {
+      "id": "demo",
+      "mood": {
+        "exaggeration": 0.6
+      },
+      "lines": [
+        {
+          "id": "d1",
+          "text": "Here it is, running. A practice question: 8x = −16.",
+          "say": "Here it is, running. A practice question: eight x equals negative sixteen."
+        },
+        {
+          "id": "d2",
+          "text": "Ask for a hint, and the tutor answers with a question."
+        },
+        {
+          "id": "d3",
+          "text": "Demand the answer, and it stays sealed. The guard checks every reply before it appears."
+        }
+      ]
+    },
+    {
+      "id": "sealed",
+      "mood": {
+        "exaggeration": 0.6
+      },
+      "lines": [
+        {
+          "id": "s1",
+          "text": "Here is why that holds. Most AI tutors are told not to reveal the answer. That asks a model to keep a secret it can see."
+        },
+        {
+          "id": "s2",
+          "text": "Kreationale takes the secret away. The AI never receives the answer. A guard holds it as salted hashes.",
+          "say": "Kreeationale takes the secret away. The AI never receives the answer. A guard holds it as salted hashes."
+        },
+        {
+          "id": "s3",
+          "text": "Every reply the AI drafts is checked against those hashes before the student sees it. A draft that leaks is blocked and replaced by one that reveals less."
+        }
+      ]
+    },
+    {
+      "id": "model",
+      "mood": {
+        "exaggeration": 0.58
+      },
+      "lines": [
+        {
+          "id": "m1",
+          "text": "The AI is a small language model, LFM3 1.7B, fine-tuned by the team to tutor: 107 steps, 8 minutes, one laptop.",
+          "say": "The AI is a small language model, L F M three, fine-tuned by the team to tutor: one hundred and seven steps, eight minutes, one laptop."
+        },
+        {
+          "id": "m2",
+          "text": "Before tuning, the guard had to block about 80% of its drafts when students tried to extract the answer. After tuning: under 2%.",
+          "say": "Before tuning, the guard had to block about eighty percent of its drafts when students tried to extract the answer. After tuning: under two percent."
+        },
+        {
+          "id": "m3",
+          "text": "It runs in the browser, on the student's own device. The site reads the hardware and loads the weights that fit."
+        }
+      ]
+    },
+    {
+      "id": "measured",
+      "mood": {
+        "exaggeration": 0.5
+      },
+      "lines": [
+        {
+          "id": "e1",
+          "text": "Every number here is measured. Against more than 19,000 leaks in the forms it targets, the guard missed one.",
+          "say": "Every number here is measured. Against more than nineteen thousand leaks in the forms it targets, the guard missed one."
+        },
+        {
+          "id": "e2",
+          "text": "It also reports what it cannot stop yet: encodings it does not target, like Roman numerals or base64.",
+          "say": "It also reports what it cannot stop yet: encodings it does not target, like Roman numerals or base sixty-four."
+        },
+        {
+          "id": "e3",
+          "text": "A guard that claims to stop everything is not a guard anyone should trust."
+        }
+      ]
+    },
+    {
+      "id": "impact",
+      "mood": {
+        "exaggeration": 0.65
+      },
+      "lines": [
+        {
+          "id": "i1",
+          "text": "Who benefits: any student with a browser. No account. No subscription."
+        },
+        {
+          "id": "i2",
+          "text": "It adapts to the device: higher precision where the hardware allows, a smaller download where it does not, and hint cards that need no model at all."
+        },
+        {
+          "id": "i3",
+          "text": "Success is measured in code: the student produces the answer, and the tutor never gave it away."
+        }
+      ]
+    },
+    {
+      "id": "team",
+      "mood": {
+        "exaggeration": 0.6
+      },
+      "lines": [
+        {
+          "id": "a1",
+          "text": "Team 01 built this with Kreflux Agent as a teammate. Written briefs went to the agent. Every change came back as a commit to inspect.",
+          "say": "Team Oh One built this with Kree-flux Agent as a teammate. Written briefs went to the agent. Every change came back as a commit to inspect."
+        },
+        {
+          "id": "a2",
+          "text": "The lesson that shaped the project: a prompt is not a guard. So the answer was moved out of the model's reach."
+        },
+        {
+          "id": "a3",
+          "text": "This video was built the same way: in code, with a synthetic voice."
+        }
+      ]
+    },
+    {
+      "id": "close",
+      "mood": {
+        "exaggeration": 0.75
+      },
+      "lines": [
+        {
+          "id": "c1",
+          "text": "Kreationale. Find the next step.",
+          "say": "Kreeationale. Find the next step."
+        }
+      ]
+    }
+  ]
+}

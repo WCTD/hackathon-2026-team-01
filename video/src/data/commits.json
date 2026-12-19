@@ -1,0 +1,9 @@
+[
+  {"hash":  "981efc7", "subject":  "Run the trained Kreationale adapter on student devices"},
+  {"hash":  "d50b64b", "subject":  "Point prototype and live site links to Azure Static Web Apps"},
+  {"hash":  "d0de739", "subject":  "Train the tutoring LoRA on LFM3 1.7B and measure it with KreGuard", "coauthor":  "Kreflux <agents@kreflux.com>"},
+  {"hash":  "4ae6448", "subject":  "Redesign the site as a black keynote stage with rendered artwork"},
+  {"hash":  "0e45fec", "subject":  "Redesign the README, round every image, and remove the status banner"},
+  {"hash":  "abcfcea", "subject":  "Deploy Kreationale on the team website"},
+  {"hash":  "ee5a679", "subject":  "Add Kreationale to the Team 01 repository"}
+]
