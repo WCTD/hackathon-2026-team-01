@@ -41,7 +41,7 @@ export function Film() {
             <h2 id="film-title">Kreationale in practice</h2>
             <button type="button" className="round" onClick={() => dialog.current?.close()} aria-label="Close film"><Icon name="close" /></button>
           </div>
-          <video ref={video} poster={poster} width={1920} height={1080} controls playsInline preload="none" aria-label="Kreationale, narrated with on-screen captions. 3 minutes 16 seconds.">
+          <video ref={video} poster={poster} width={1920} height={1080} controls playsInline preload="none" aria-label="Kreationale, narrated with on-screen captions. 8 minutes 34 seconds.">
             <source src={SOURCE} type="video/mp4" />
           </video>
           <div className="film-foot"><p>3:16, synthetic narration with on-screen captions</p><a href={SOURCE} download>Download MP4</a></div>

@@ -32,12 +32,12 @@ This is UN Sustainable Development Goal 4, quality education for everyone, appli
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film">
-    <img src="assets/film-poster.jpg" width="100%" alt="The Kreationale film, 3 minutes 16 seconds. A frame from the KreGuard scene: a glass cube with a point of gold light inside, the heading The answer stays sealed, and the caption Kreationale takes the secret away. The AI never receives the answer. A play button sits over the frame.">
+    <img src="assets/film-poster.jpg" width="100%" alt="The Kreationale film, 8 minutes 34 seconds. A frame from the KreGuard scene: a glass cube with a point of gold light inside, the heading The answer stays sealed, and the caption Kreationale takes the secret away. The AI never receives the answer. A play button sits over the frame.">
   </a>
 </p>
 
 <p align="center">
-  <sub>The film. 3 min 16 s, narrated, captions on screen. It plays on the site.</sub>
+  <sub>The film. 8 min 34 s, narrated, captions on screen, one chapter per scoring category. It plays on the site. Code review video: <a href="kreationale/public/media/kreationale-code-review.mp4">6 min 27 s</a>.</sub>
 </p>
 
 <p align="center">
