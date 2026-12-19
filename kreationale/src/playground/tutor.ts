@@ -10,6 +10,7 @@ import type { LoadedTutor, ModelProgress } from "../model/browser";
 import { ADAPTER_SHA256, DISPLAY_NAME, downloadSize } from "../model/contract";
 import { inspectDevice, type DeviceProfile } from "../model/device";
 import { readable, screened, sealQuestion, type PlayLesson, type PlayQuestion } from "./seal";
+import { shareMessage } from "./share";
 import { guidedSteps, workedSolution, type GuidedStep } from "./steps";
 
 type Line = { who: "you" | "tutor"; text: string; note?: string };
@@ -17,6 +18,7 @@ interface Thread {
   /** Keeps element ids apart when a hidden view still holds an older panel. */
   id: number;
   question: PlayQuestion;
+  lesson: string;
   session: Session;
   leaks: (text: string) => boolean;
   lines: Line[];
@@ -65,7 +67,7 @@ function threadFor(question: PlayQuestion, lesson: PlayLesson): Thread {
   const session = openSession(sealed.problem);
   const steps = guidedSteps(question, sealed, session);
   const thread: Thread = {
-    id: ++serial, question, session, leaks: sealed.leaks, lines: [], rung: "nudge",
+    id: ++serial, question, lesson: lesson.title, session, leaks: sealed.leaks, lines: [], rung: "nudge",
     busy: false, closed: false, examples: sealed.problem.twins.length > 0,
     steps, revealed: steps.slice(0, 1).map((step) => ({ text: step.text, note: "" })), result: null,
   };
@@ -109,10 +111,19 @@ function stepList(thread: Thread): string {
   return `<ol class="kt-steps" aria-label="Steps for this question">${rows}</ol><div class="kt-go">${go}${count}</div>`;
 }
 
-function resultBlock(result: NonNullable<Thread["result"]>, reflect: string): string {
+const PLAYGROUND_URL = () => new URL(`${import.meta.env.BASE_URL}playground/`, location.origin).href;
+
+function shareBar(lesson: string): string {
+  const share = shareMessage(lesson, PLAYGROUND_URL());
+  const links = share.targets.map((target) => `<a class="btn ghost kt-share-${target.id}" href="${esc(target.href)}" target="_blank" rel="noopener noreferrer">${esc(target.label)}<span class="kt-sr"> (opens in a new tab)</span></a>`).join("");
+  const native = typeof navigator.share === "function" ? '<button type="button" class="btn ghost" data-kt="share">More</button>' : "";
+  return `<div class="kt-share" role="group" aria-label="Share that you solved it"><p class="kt-fine">Share that you solved it. The message names the lesson and links here. It never includes the question or the answer.</p><div class="kt-share-row">${links}${native}</div></div>`;
+}
+
+function resultBlock(result: NonNullable<Thread["result"]>, reflect: string, lesson: string): string {
   const rows = result.lines.map((line, i) => row(i, `<p><span class="kt-sr">Step ${i + 1}: </span>${esc(line)}</p>`)).join("");
   const close = result.ok ? reflect : "Compare it with what you tried, then take the next question.";
-  return `<div class="kt-result ${result.ok ? "is-right" : "is-wrong"}"><b>${result.ok ? "Correct. This is why it works." : "This is the full working, one step at a time."}</b><ol class="kt-steps" aria-label="Worked solution">${rows}</ol><p class="kt-fine">${esc(close)}</p></div>`;
+  return `<div class="kt-result ${result.ok ? "is-right" : "is-wrong"}"><b>${result.ok ? "Correct. This is why it works." : "This is the full working, one step at a time."}</b><ol class="kt-steps" aria-label="Worked solution">${rows}</ol><p class="kt-fine">${esc(close)}</p>${result.ok ? shareBar(lesson) : ""}</div>`;
 }
 
 function panel(thread: Thread): string {
@@ -129,7 +140,7 @@ function panel(thread: Thread): string {
   const ask = thread.closed ? "" : `<form class="kt-ask"><label class="kt-label" for="kt-message-${thread.id}">Ask the tutor, or type your working to have it checked</label><div class="kt-field"><input id="kt-message-${thread.id}" name="message" maxlength="300" autocomplete="off" placeholder="Ask a question or type a step"${shut}><button class="btn ghost"${wait}>Ask</button></div></form>
 <p class="kt-label" id="kt-levels-${thread.id}">Or pick a hint level</p><div class="kt-rungs" role="group" aria-labelledby="kt-levels-${thread.id}">${rungs}</div>`;
   return `<header class="kt-h"><span class="kt-ico">${ICON}</span><div><h3>Kreationale tutor</h3><p>${thread.result ? "This question is finished. The working is below." : "Step by step. The answer stays sealed until you find it."}</p></div><span class="kt-chip">${engine.loaded ? "AI tutor on this device" : "Hint cards"}</span><button type="button" class="kt-link" data-kt="close">Hide</button></header>
-${thread.result ? resultBlock(thread.result, thread.session.pub.reflect[0] ?? "") : stepList(thread)}
+${thread.result ? resultBlock(thread.result, thread.session.pub.reflect[0] ?? "", thread.lesson) : stepList(thread)}
 <ol class="kt-log" aria-label="Tutor conversation">${log}${thread.busy ? '<li class="kt-wait">The tutor is thinking.</li>' : ""}${thread.closed ? '<li class="kt-wait">This question is finished. The tutor opens again on the next one.</li>' : ""}</ol>
 ${ask}
 <div class="kt-model">${modelRow()}</div>
@@ -273,6 +284,10 @@ function mount(box: HTMLElement, question: PlayQuestion, lesson: PlayLesson) {
     } else if (action === "load") void loadModel();
     else if (action === "cancel") engine.operation?.abort();
     else if (action === "unload") void unloadModel();
+    else if (action === "share") {
+      const share = shareMessage(thread.lesson, PLAYGROUND_URL());
+      void navigator.share({ title: share.title, text: share.text, url: share.url }).catch(() => undefined);
+    }
   });
   root.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && (event.isComposing || event.keyCode === 229)) event.preventDefault();

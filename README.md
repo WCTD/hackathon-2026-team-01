@@ -161,6 +161,10 @@ The default tutor runs the trained LoRA on the student's device. **Load the AI t
 
 The 40.9 seconds is a one-time download that includes network time; the weights stay cached on the device after that. The repeat-visit figure comes from the prototype with the GPU turned off, which is the slow path; a cached Q5_K_M load in Math Playground was not timed separately. A device without a capable GPU gets Q4_K_M at 1.13 GB. A device that cannot run the model still gets hint cards.
 
+### Shared through the classroom.
+
+Students find a tutor through teachers, classmates and family, so a solved problem ends with a share bar. **Google Classroom** posts to a class stream, so one teacher post reaches a whole class. **WhatsApp** is where families and study groups already talk, including on low-cost phones. **More** opens the device's own share sheet where the browser supports it. Public feeds are left out on purpose: most of the audience is under the minimum age those platforms set. The message names the lesson and links to Math Playground, and never carries the question or its answer ([`src/playground/share.ts`](kreationale/src/playground/share.ts)).
+
 ## Measured, misses included.
 
 <p align="center">
@@ -240,9 +244,10 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 ## What is built.
 
-- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 84 tests pass.
+- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 92 tests pass.
 - **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA. The step list, lesson warm-up, daily challenge panel and end-of-practice review are built and were checked in Chromium with hint cards.
 - **Web prototype, on-device route.** Live.
+- **Share bar.** Built. A correct answer in Math Playground ends with Google Classroom, WhatsApp and the device share sheet. The message names the lesson and links to the playground; it never includes the question or the answer, and a test checks that it carries no digits.
 - **Cloud route through `kreflux-preview`.** Built and tested against the Kreflux API contract. Off until a server key is configured.
 - **Training data.** 6,329 supervised turns, 2,864 preference pairs and 294 red-team prompts from 640 generated problems.
 - **Tutoring LoRA on LFM3 1.7B.** Trained for 107 supervised steps and measured. A 135-step DPO pass was also run and measured; it is not shipped.
@@ -277,7 +282,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 84 tests across the engine, the encodings, the cloud route, the model report and Math Playground |
+| `pnpm test` | 92 tests across the engine, the encodings, the cloud route, the model report, the share bar and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
