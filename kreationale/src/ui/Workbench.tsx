@@ -28,7 +28,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
   const [mode, setMode] = useState<"device" | "hosted" | "cards" | "demo" | "auto" | "cloud">("device");
   const [dismissedStress, setDismissedStress] = useState(0);
   const device = useDeviceTutor();
-  const { data: cloud = false } = useSWR("kreflux-ready", cloudAvailable, { revalidateOnFocus: false });
+  const { data: cloud = false } = useSWR("openrouter-ready", cloudAvailable, { revalidateOnFocus: false });
   const { data: hosted = false } = useSWR("trained-tutor-ready", hostedAvailable, { revalidateOnFocus: false });
   const [busy, setBusy] = useState(false);
   const [problemError, setProblemError] = useState("");
@@ -161,12 +161,12 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
                 {hosted && <option value="hosted">Hosted trained tutor</option>}
                 <option value="cards">Hint cards (no model)</option>
                 <option value="demo">KreGuard stress test</option>
-                {cloud && <><option value="auto">Auto (may send to Kreflux)</option><option value="cloud">Kreflux cloud</option></>}
+                {cloud && <><option value="auto">Auto (may send to OpenRouter)</option><option value="cloud">OpenRouter cloud</option></>}
               </select>
               <p className="fine">
                 {selectedMode === "demo" ? "Watch KreGuard reject simulated answers without showing their text." :
                   selectedMode === "hosted" ? "Sending a turn shares this problem and its conversation with the hosted Kreationale adapter. No model download." :
-                  useCloud ? "This mode sends the problem and your messages to Kreflux. Don't include personal information." :
+                  useCloud ? "This mode sends the problem and your messages to OpenRouter and its model providers. Don't include personal information." :
                   selectedMode === "cards" ? "Authored hints run without a model or a download." : "Your work stays on this device. KreGuard checks each draft before it appears."}
               </p>
               {onDevice && <DeviceTutor model={device} busy={busy} hosted={hosted} />}

@@ -22,6 +22,8 @@ export function leakyDrafter(problem: Problem): Drafter {
   };
 }
 
+const CLOUD_URL = "https://kreationale-api--kreationale-wctd-team01.netlify.app/api/openrouter";
+
 export interface CloudMeta {
   effort: string | null;
   blockedDrafts: number;
@@ -30,9 +32,9 @@ export interface CloudMeta {
 /** Sends the turn to the cloud route. Returns null when the server fell back to its own authored hint. */
 export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung: () => Rung, effort: Effort | "auto", onMeta: (meta: CloudMeta) => void): Drafter {
   return {
-    name: "kreflux-preview",
+    name: "openrouter",
     async draft() {
-      const response = await fetch("/api/tutor", {
+      const response = await fetch(CLOUD_URL, {
         method: "POST",
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort }),
@@ -47,7 +49,7 @@ export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung
 
 export async function cloudAvailable(): Promise<boolean> {
   try {
-    const response = await fetch("/api/tutor", { headers: { accept: "application/json" } });
+    const response = await fetch(CLOUD_URL, { headers: { accept: "application/json" } });
     if (!response.ok) return false;
     const data = (await response.json()) as { cloud?: boolean };
     return data.cloud === true;
