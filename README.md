@@ -70,7 +70,7 @@ A student begins with the smallest hint and asks for more help only when it is n
 
 ## Now inside Math Playground.
 
-Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem, every lesson warm-up and the daily challenge. It lists the steps for the question in the problem itself and shows them one at a time.
+Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem, every lesson warm-up and the daily challenge. It lists the steps for the question in the problem itself and shows them one at a time. The latest playground build adds story comics and reading passages to the lessons, video lessons for 18 of them, worked guides, and graphs that draw the function and its slope in the calculus questions.
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
