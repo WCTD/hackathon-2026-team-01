@@ -13,7 +13,9 @@
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/"><img src="https://img.shields.io/badge/Open_Math_Playground-f2b740?style=for-the-badge&logoColor=111113" alt="Open Math Playground"></a>
   &nbsp;
-  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film"><img src="https://img.shields.io/badge/Watch_the_3--min_film-111113?style=for-the-badge" alt="Watch the 3-min film"></a>
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film"><img src="https://img.shields.io/badge/Watch_the_8--min_film-111113?style=for-the-badge" alt="Watch the 8-min film"></a>
+  &nbsp;
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/deck/"><img src="https://img.shields.io/badge/Open_the_keynote_deck-111113?style=for-the-badge" alt="Open the keynote deck"></a>
 </p>
 
 <p align="center">
@@ -37,7 +39,7 @@ This is UN Sustainable Development Goal 4, quality education for everyone, appli
 </p>
 
 <p align="center">
-  <sub>The film. 8 min 34 s, narrated, captions on screen, one chapter per scoring category. It plays on the site. Code review video: <a href="kreationale/public/media/kreationale-code-review.mp4">6 min 27 s</a>.</sub>
+  <sub>The film. 8 min 34 s, narrated, captions on screen, one chapter per scoring category. It plays on the site. Code review video: <a href="kreationale/public/media/kreationale-code-review.mp4">6 min 27 s</a>. Presentation deck: <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/deck/">24 slides on the site</a> or <a href="kreationale/public/deck/kreationale-keynote.pdf">PDF</a>.</sub>
 </p>
 
 <p align="center">
@@ -302,6 +304,7 @@ kreationale/             The app
   src/assets/            Rendered artwork
   playground/            Math Playground page
   public/playground/     Math Playground app and curriculum
+  public/deck/           Presentation deck, 24 slides, with a PDF export
   netlify/functions/     Cloud route
   scripts/               Dataset builder, guard evaluation, scoring CLI, hint quality report
   data/                  Generated training and evaluation sets, and the drafts every model wrote
