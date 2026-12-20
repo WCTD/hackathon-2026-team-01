@@ -107,9 +107,10 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
       if ((selectedMode === "hosted" || useCloud) && transcript.length > 60) throw new Error("Start a new problem to continue with a hosted tutor.");
       const remote = selectedMode === "hosted" ? await hostedTurn(active.spec, transcript, rung) : null;
       let serverBlocked = remote?.blocked ?? 0;
+      let quotaPaused = false;
       const skipped: string[] = [];
       const local = selectedMode === "device" || useCloud ? device.loaded?.drafter : undefined;
-      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; }) : undefined;
+      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; quotaPaused ||= meta.quotaPaused; }) : undefined;
       const engines = (cloudFirst ? [remoteCloud, local] : [local, remoteCloud]).filter((engine): engine is Drafter => Boolean(engine));
       const drafter = remote ? { name: remote.source, draft: async () => remote.reply }
         : selectedMode === "demo" ? active.demo
@@ -120,8 +121,11 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
       if (skipped.length > 0) {
         const source = result.trace.released.source;
         const answered = engines.find((engine) => engine.name === source);
-        const missed = [...new Set(skipped.filter((name) => name !== source))].map(engineLabel).join(" and ");
-        setNotice(answered ? `${missed} didn't answer, so ${engineLabel(source).replace(/^The/, "the")} wrote this reply.` : `${missed} didn't answer in time, so this is an authored hint. Try again in a moment.`);
+        const missedNames = [...new Set(skipped.filter((name) => name !== source))];
+        const reasons = missedNames.map((name) => name === "openrouter" && quotaPaused ? "OpenRouter reached its free daily limit" : `${engineLabel(name)} didn't answer${answered ? "" : " in time"}`);
+        const fallback = answered ? `${engineLabel(source).replace(/^The/, "the")} wrote this reply` : "this is an authored hint";
+        const retry = quotaPaused && !local ? " Load the AI tutor to keep model replies going." : answered ? "" : " Try again in a moment.";
+        setNotice(`${reasons.join(" and ").replace(/ and The/, " and the")}, so ${fallback}.${retry}`);
       }
       setActive((previous) => ({ ...previous, session }));
       setTurns((previous) => [...previous, { message: input, result, serverBlocked }]);

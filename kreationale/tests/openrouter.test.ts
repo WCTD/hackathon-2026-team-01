@@ -10,6 +10,10 @@ const modelOf = (call: unknown[]) => JSON.parse((call[1] as { body: string }).bo
 
 describe("OpenRouter cloud", () => {
   it("rejects other browser origins", async () => { expect((await handler(request("https://evil.example"))).status).toBe(403); });
+  it("rejects scripted posts with no origin", async () => {
+    const res = await handler(new Request("https://example.test/api/openrouter", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }));
+    expect(res.status).toBe(403);
+  });
 
   it("uses GLM 5.3 Free first, Recursive Flint next, and fast free models after", () => {
     expect(MODELS.map((m) => m.id)).toEqual(["z-ai/glm-5.3:free", "recursive/flint-v1.1:free", "nvidia/nemotron-3.5-lightning:free", "~recursive/flint-latest:free"]);

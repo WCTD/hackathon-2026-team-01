@@ -27,6 +27,8 @@ const CLOUD_URL = "https://kreationale-api--kreationale-wctd-team01.netlify.app/
 export interface CloudMeta {
   effort: string | null;
   blockedDrafts: number;
+  /** The route has paused because the OpenRouter key hit its daily or credit limit. */
+  quotaPaused: boolean;
 }
 
 /** Sends the turn to the cloud route. Returns null when the route is unreachable or fell back to its own authored hint. */
@@ -42,8 +44,8 @@ export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung
           signal: AbortSignal.timeout(30_000),
         });
         if (!response.ok) return null;
-        const data = (await response.json()) as { draft?: unknown; effort?: unknown; blockedDrafts?: unknown };
-        onMeta({ effort: typeof data.effort === "string" ? data.effort : null, blockedDrafts: typeof data.blockedDrafts === "number" ? data.blockedDrafts : 0 });
+        const data = (await response.json()) as { draft?: unknown; effort?: unknown; blockedDrafts?: unknown; quotaPaused?: unknown };
+        onMeta({ effort: typeof data.effort === "string" ? data.effort : null, blockedDrafts: typeof data.blockedDrafts === "number" ? data.blockedDrafts : 0, quotaPaused: data.quotaPaused === true });
         return typeof data.draft === "string" && data.draft.trim() ? data.draft : null;
       } catch {
         return null;

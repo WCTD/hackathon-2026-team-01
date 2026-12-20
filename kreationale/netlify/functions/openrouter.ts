@@ -316,6 +316,7 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
     return json({
       draft: fromModel ? result.reply : null,
       blockedDrafts: result.trace.drafts.filter((d) => !d.verdict.ok && d.source === "openrouter").length,
+      quotaPaused: !cloudHealthy(),
       effort: meta.effort,
       model: fromModel ? meta.model : null,
     });
@@ -325,9 +326,13 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
 }
 
 const ALLOWED_ORIGIN = "https://yellow-water-02ee2300f.4.azurestaticapps.net";
+/** The Netlify alias serves the same app, so its own pages may call the route too. */
+const SAME_SITE_ORIGIN = "https://kreationale-api--kreationale-wctd-team01.netlify.app";
 export default async function handler(req: Request, context?: { ip?: string }): Promise<Response> {
   const origin = req.headers.get("origin");
-  if (origin && origin !== ALLOWED_ORIGIN) return new Response(null, { status: 403 });
+  if (origin && origin !== ALLOWED_ORIGIN && origin !== SAME_SITE_ORIGIN) return new Response(null, { status: 403 });
+  // Browsers always send Origin on POST, so a POST without one is a script spending the free quota.
+  if (req.method === "POST" && !origin) return new Response(null, { status: 403 });
   const response = req.method === "OPTIONS" ? new Response(null, { status: 204 }) : await handle(req, context);
   const headers = new Headers(response.headers);
   if (origin === ALLOWED_ORIGIN) {
