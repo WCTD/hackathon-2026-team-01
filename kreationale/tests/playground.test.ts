@@ -40,7 +40,7 @@ describe("Math Playground questions", () => {
     expect(WORLDS.reduce((total, world) => total + world.lv.length, 0)).toBe(51);
     expect(sample).toHaveLength(612);
     const sealed = sample.map(({ question, lesson }) => sealQuestion(question, lesson));
-    expect(sealed.filter((item) => item.solved)).toHaveLength(42);
+    expect(sealed.filter((item) => item.solved)).toHaveLength(41);
     for (const item of sealed) expect(item.problem.answers.length).toBeGreaterThan(0);
   });
 
@@ -88,7 +88,7 @@ describe("Math Playground questions", () => {
       drafts++;
       if (reply === draft) released++;
     }
-    expect(drafts).toBe(453);
+    expect(drafts).toBe(465);
     expect(released).toBe(0);
   });
 

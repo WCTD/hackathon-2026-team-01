@@ -84,63 +84,219 @@ function plot(o){const W=360,H=240,[x0,x1]=o.xr||[-6,6],[y0,y1]=o.yr||[-6,6],st=
   return`<svg viewBox="0 0 ${W} ${H}" class="plot">${s}</svg>`}
 
 /* ---------- WORLD 1: Shallow Reef, K to 2nd grade ---------- */
+/* ---------- Mix-and-match questions: shared engine ----------
+   Every level has a list of templates (r,h)=>question. Names, objects, contexts and numbers are mixed at random,
+   so a practice session almost never repeats a question. h is true for the hard variant (bigger numbers, an extra
+   step or a typed answer). mix(T,H) returns the level's generator: it picks one template per question and, in a
+   practice session (ss), avoids repeating a template until all have been used. When H is given, hard questions
+   only come from the templates whose index is in H. */
+const PEOPLE=['Mia','Leo','Ava','Kai','Zoe','Sam','Noah','Lily','Omar','Ivy','Ben','Nora','Eli','Tara','Jin','Maya','Ravi','Sofia','Theo','Amara','Diego','Hana','Jack','Lena','Marcus','Priya','Finn','Yara','Owen','Elena'];
+const comma=n=>n.toLocaleString('en-US');
+const rs=(x,y)=>{const g=gcd(x,y)||1;return`${x/g} : ${y/g}`};
+/* a number for use as the second operand in an explanation: negatives get brackets */
+const pn=n=>n<0?`(${neg(n)})`:String(n);
+/* four numeric options: the answer, wrong-method answers wr, then nearby numbers */
+const near=(v,wr,r,lo=-1e9)=>{const s=[v];for(const x of shuf(wr.filter(z=>Number.isFinite(z)&&z>=lo),r)){if(!s.includes(x))s.push(x);if(s.length===4)break}let k=1;while(s.length<4){for(const x of[v+k,v-k])if(s.length<4&&x>=lo&&!s.includes(x))s.push(x);k++}return shuf(s,r)};
+function mix(T,H){return(r,h,F,ss)=>{const ok=T.map((_,k)=>k).filter(k=>!h||!H||H.includes(k));let i;
+  if(ss){const u=ss.tu||(ss.tu=[]);let free=ok.filter(k=>!u.includes(k));if(!free.length){u.length=0;free=ok}i=pick(r,free);u.push(i)}else i=pick(r,ok);
+  return T[i](r,!!h)}}
+const QT={};
+
+/* ---------- Shallow Reef: mix-and-match questions (ages 5 to 8) ----------
+   Short sentences and small numbers. Where the game would draw a picture from the numbers in the question
+   but the picture would not match the question, a template sets art:'' to turn the picture off. */
+const SEA=['shells','starfish','pebbles','crabs','fish','seahorses','stars','turtles'];
+const EMO=['🐠','🐙','🦀','🐚','⭐','🐢','🐬','🦑'];
+/* groups of dots with + between them, for adding up to three small numbers */
+const dotsArt=g=>{let x=12,s='';g.forEach((n,i)=>{if(i){s+=`<text x="${x+8}" y="86" font-size="28" font-weight="800" fill="${INK}" text-anchor="middle">+</text>`;x+=30}const cols=Math.min(5,n);for(let k=0;k<n;k++)s+=`<circle cx="${x+6+(k%5)*17}" cy="${58+Math.floor(k/5)*20}" r="7" fill="${i%2?'#f7c45c':'#6aa8ff'}" stroke="${INK}" stroke-width="2"/>`;x+=cols*17+10});return`<svg viewBox="0 0 ${Math.max(300,x+6)} 150">${s}</svg>`};
+const aOrAn=w=>/^[aeiou]/i.test(w)?'an':'a';
+
+/* ---- Counting to 120 ---- */
+QT.count=[
+ (r,h)=>{const n=ri(r,h?14:4,h?28:20);return MC('How many bubbles can you count?',n,mk(n,r,3,1),{art:bubbles(r,n),ex:'Touch each bubble once as you count, row by row.'})},
+ (r,h)=>{const n=ri(r,h?90:10,h?119:99);return MC(`What number comes right after ${n}?`,n+1,mk(n+1,r,3,1),{ex:`Counting on from ${n}, the next number is ${n+1}.`})},
+ (r,h)=>{const s=pick(r,h?[5,10]:[2,5,10]),st=s*ri(r,1,8),sq=[0,1,2,3].map(i=>st+i*s);return MC(`Skip count by ${s}s. What comes next?`,st+4*s,mk(st+4*s,r,s,1),{big:sq.join(', ')+', ?',ex:`Add ${s} each time: ${sq[3]} + ${s} = ${st+4*s}.`})},
+ (r,h)=>{const n=ri(r,h?21:2,h?120:30);return MC(`What number comes right before ${n}?`,n-1,mk(n-1,r,3,0),{ex:`Count back one from ${n}: ${n-1}.`})},
+ (r,h)=>{const n=ri(r,h?21:2,h?118:29);return MC(`What number is between ${n-1} and ${n+1}?`,n,mk(n,r,3,0),{ex:`${n-1}, ${n}, ${n+1}. The number in the middle is ${n}.`})},
+ (r,h)=>{if(h){const s=pick(r,[2,5,10]),st=s*ri(r,1,10);return MC('Count back. What comes next?',st,mk(st,r,s,0),{big:`${st+3*s}, ${st+2*s}, ${st+s}, ?`,ex:`Take away ${s} each time: ${st+s} − ${s} = ${st}.`})}const n=ri(r,1,25);return MC('Count back. What comes next?',n,mk(n,r,3,0),{big:`${n+3}, ${n+2}, ${n+1}, ?`,ex:`Count back one each time: ${n+1}, then ${n}.`})},
+ (r,h)=>{const s=pick(r,h?[5,10,2]:[2,5,10]),st=s*ri(r,1,6),i=ri(r,1,3),sq=[0,1,2,3,4].map(j=>st+j*s),miss=sq[i];return MC('What number is missing?',miss,mk(miss,r,s,0),{big:sq.map((v,j)=>j===i?'?':v).join(', '),ex:`The numbers go up by ${s} each time. ${sq[i-1]} + ${s} = ${miss}.`})},
+ (r,h)=>{const big=r()<.5,s=new Set();while(s.size<3)s.add(ri(r,h?20:1,h?120:30));const v=[...s],a=big?Math.max(...v):Math.min(...v);return MC(`Which number is the ${big?'biggest':'smallest'}?`,a,shuf(v.slice(),r),{ex:`${a} is the ${big?'biggest':'smallest'} number.`})},
+ (r,h)=>{const s=h?pick(r,[5,10]):1,a=ri(r,1,h?60:20),ok=[0,1,2,3].map(i=>a+i*s),W=[[ok[0],ok[2],ok[1],ok[3]],ok.slice().reverse(),[ok[0],ok[1],ok[3],ok[3]+s]],good=ok.join(', ');return MC(`Which list counts up by ${s}s?`,good,shuf([good,...shuf(W,r).slice(0,2).map(x=>x.join(', '))],r),{ex:`Each number is ${s} more than the one before it: ${good}.`})},
+ (r,h)=>{const n=ri(r,h?11:3,h?30:10),e=pick(r,EMO),big=Array.from({length:n},(_,i)=>(i&&i%5===0?'   ':' ')+e).join('').trim();return MC(`How many ${e} are there?`,n,mk(n,r,3,1),{big,ex:'Count in groups of five: 5, 10, 15, and then count on.'})}
+];
+
+/* ---- Place value ---- */
+QT.place=[
+ (r,h)=>{const a=ri(r,1,h?9:6),b=ri(r,0,9);return MC('What number do these blocks show?',10*a+b,mk(10*a+b,r,11,1),{art:blocks(a,b),ex:`${a} ${a===1?'rod is':'rods are'} ${a} ${a===1?'ten':'tens'} (${a*10}) and ${b} ${b===1?'square is':'squares are'} ${b} ${b===1?'one':'ones'}. ${a*10} + ${b} = ${10*a+b}.`})},
+ (r,h)=>{const n=ri(r,h?100:10,h?999:99),pl=n>99?pick(r,['hundreds','tens','ones']):pick(r,['tens','ones']),d=pl==='hundreds'?Math.floor(n/100):pl==='tens'?Math.floor(n/10)%10:n%10;return MC(`Which digit is in the ${pl} place?`,d,shuf([...new Set([d,...String(n).split('').map(Number),(d+1)%10,(d+3)%10,(d+5)%10])].slice(0,4),r),{big:String(n),ex:`Read the places from the right: ones, tens, hundreds. The ${pl} digit of ${n} is ${d}.`})},
+ (r,h)=>{const hu=h?ri(r,1,9):0,te=ri(r,1,9),on=ri(r,0,9),v=hu*100+te*10+on;return IN(`Write the number with ${hu?hu+' hundreds, ':''}${te} tens and ${on} ones.`,v,{ex:`${hu?hu*100+' + ':''}${te*10} + ${on} = ${v}.`})},
+ (r,h)=>{const t=ri(r,h?10:1,h?99:9),n=t*10;return QQ(h)(`How many tens are in ${n}?`,t,mk(t,r,3,1),{ex:`${n} is ${t} tens, because ${t} × 10 = ${n}.`})},
+ (r,h)=>{let a,b;if(h){const base=ri(r,1,9)*100+ri(r,0,9)*10;a=base+ri(r,0,9);b=r()<.15?a:base+ri(r,0,9)}else{a=ri(r,10,99);b=r()<.1?a:ri(r,10,99)}const sg=a<b?'<':a>b?'>':'=';return MC('Which sign goes in the box? (< means less than, > means greater than)',sg,shuf(['<','>','='],r),{big:`${a}  ▢  ${b}`,ex:a===b?`${a} and ${b} are the same, so use =.`:`${a} is ${a<b?'less':'greater'} than ${b}, so use ${sg}.`})},
+ (r,h)=>{const hu=h?ri(r,1,9):0,te=ri(r,1,9),on=ri(r,1,9),v=hu*100+te*10+on,e=`${hu?hu*100+' + ':''}${te*10} + ${on}`;return QQ(h)('Add the parts to make a number.',v,mk(v,r,Math.max(8,v/10|0),1),{big:e,ex:`${e} = ${v}.`})},
+ (r,h)=>{const more=r()<.5,st=h?100:10,n=h?ri(r,110,890):ri(r,11,89),v=more?n+st:n-st;return QQ(h)(`What is ${st} ${more?'more':'less'} than ${n}?`,v,mk(v,r,st,0),{ex:`${st===10?'Ten':'One hundred'} ${more?'more':'less'} changes the ${st===10?'tens':'hundreds'} digit by 1: ${v}.`})},
+ (r,h)=>{const n=ri(r,1,h?99:20),ev=n%2===0;return MC(`Is ${n} odd or even?`,ev?'even':'odd',shuf(['odd','even'],r),{ex:`Even numbers end in 0, 2, 4, 6 or 8. ${n} ends in ${n%10}, so it is ${ev?'even':'odd'}.`})},
+ (r,h)=>{let n,i,ds;do{n=ri(r,h?100:10,h?999:99);ds=String(n);i=ri(r,0,ds.length-1)}while(new Set(ds).size<ds.length||ds[i]==='0');const d=+ds[i],v=d*10**(ds.length-1-i),w=[d,d*10,d*100,d*1000].filter(x=>x!==v);return MC(`What is the value of the ${d} in ${n}?`,v,shuf([v,...w.slice(0,3)],r),{ex:`The ${d} is in the ${['ones','tens','hundreds'][ds.length-1-i]} place, so its value is ${v}.`})},
+ (r,h)=>{if(h){const hu=ri(r,1,9),te=ri(r,0,9),on=ri(r,0,9),n=hu*100+te*10+on;return QQ(true)(`${n} is ? hundreds, ${te} tens and ${on} ones. What number goes where the ? is?`,hu,[],{ex:`${n} = ${hu*100} + ${te*10} + ${on}, so there are ${hu} hundreds.`})}const te=ri(r,1,9),on=ri(r,0,9),n=te*10+on;return MC(`${n} is ? tens and ${on} ones. What number goes where the ? is?`,te,mk(te,r,3,0),{ex:`${n} = ${te*10} + ${on}, so there are ${te} tens and ${on} ones.`})}
+];
+
+/* ---- Adding within 20 ---- */
+QT.add20=[
+ (r,h)=>{const a=ri(r,1,h?15:12),b=ri(r,1,Math.max(1,20-a));return QQ(h)('Add the numbers.',a+b,mk(a+b,r,3,0),{big:`${a} + ${b}`,ex:`Start at ${Math.max(a,b)} and count on ${Math.min(a,b)}: ${a+b}.`})},
+ (r,h)=>{const a=ri(r,2,h?15:12),b=ri(r,1,Math.max(1,20-a)),nm=pick(r,NAMES),th=pick(r,SEA);return QQ(h)(`${nm} has ${a} ${th} and finds ${b} more. How many ${th} now?`,a+b,mk(a+b,r,3,0),{ex:`Put the groups together: ${a} + ${b} = ${a+b}.`})},
+ (r,h)=>{const a=ri(r,1,h?15:12),b=ri(r,1,Math.max(1,20-a));return h&&r()<.5?IN(`What number is missing? ? + ${b} = ${a+b}`,a,{ex:`${a+b} − ${b} = ${a}, so the missing number is ${a}.`}):IN(`What number is missing? ${a} + ? = ${a+b}`,b,{ex:`Count up from ${a} to ${a+b}. That is ${b} steps.`})},
+ (r,h)=>{const d=ri(r,1,h?9:10),b=h?d+1:d;return QQ(h)(h?'Near doubles! Add.':'Doubles! Add.',d+b,mk(d+b,r,3,0),{big:`${d} + ${b}`,ex:h?`${d} + ${d} = ${2*d}, and one more is ${2*d+1}.`:`${d} + ${d} = ${2*d}. A double is the same number twice.`})},
+ (r,h)=>{const t=h?20:10,a=ri(r,h?11:1,h?19:9);return QQ(h)(`What goes with ${a} to make ${t}?`,t-a,mk(t-a,r,3,0),{art:'',ex:`${a} + ${t-a} = ${t}.`})},
+ (r,h)=>{const T=ri(r,6,h?20:12);let a,b,c;do{a=ri(r,1,T-2);b=ri(r,1,T-a-1);c=T-a-b}while(c<1);return QQ(h)('Add all three numbers.',T,mk(T,r,3,0),{big:`${a} + ${b} + ${c}`,art:dotsArt([a,b,c]),ex:`${a} + ${b} = ${a+b}, then ${a+b} + ${c} = ${T}.`})},
+ (r,h)=>{const same=h&&r()<.2;let a,b,c,d,x,y;do{a=ri(r,1,12);b=ri(r,1,20-a);c=ri(r,1,12);d=ri(r,1,20-c);x=a+b;y=c+d}while(same?(x!==y||(a===c&&b===d)||(a===d&&b===c)):x===y);const E1=`${a} + ${b}`,E2=`${c} + ${d}`,ans=x===y?'They are the same':x>y?E1:E2;return MC('Which sum is bigger?',ans,shuf([E1,E2,'They are the same'],r),{art:'',ex:`${E1} = ${x} and ${E2} = ${y}.`})},
+ (r,h)=>{const a=ri(r,2,h?15:12),b=ri(r,2,Math.max(2,20-a)),th=pick(r,SEA),[c1,c2]=shuf(['red','blue','green','yellow'],r);return QQ(h)(`There are ${a} ${c1} ${th} and ${b} ${c2} ${th}. How many ${th} in all?`,a+b,mk(a+b,r,3,0),{ex:`${a} + ${b} = ${a+b}.`})},
+ (r,h)=>{const n=ri(r,h?12:6,h?20:14),mkE=s=>{const a=ri(r,1,s-1);return[a,s-a]},[a,b]=mkE(n),ans=`${a} + ${b}`,wr=shuf([n-1,n+1,n-2,n+2].filter(s=>s>=2&&s<=20),r).slice(0,3).map(s=>mkE(s)).map(([x,y])=>`${x} + ${y}`);return MC(`Which one makes ${n}?`,ans,shuf([...new Set([ans,...wr])],r),{ex:`${a} + ${b} = ${n}.`})},
+ (r,h)=>{const a=ri(r,1,h?15:12),b=ri(r,1,Math.max(1,20-a)),ok=r()<.5,s=ok?a+b:a+b+pick(r,[-2,-1,1,2]);return MC(`Is this true? ${a} + ${b} = ${s}`,ok?'True':'False',shuf(['True','False'],r),{ex:ok?`${a} + ${b} = ${a+b}, so it is true.`:`${a} + ${b} = ${a+b}, not ${s}, so it is false.`})}
+];
+
+/* ---- Subtracting within 20 ---- */
+const GONE=[['fish','swim away'],['birds','fly away'],['boats','sail away'],['bubbles','pop'],['crabs','hide']];
+QT.sub20=[
+ (r,h)=>{const a=ri(r,5,20),b=ri(r,1,a);return QQ(h)('Take away.',a-b,mk(a-b,r,3,0),{big:`${a} − ${b}`,ex:`Count back ${b} from ${a}: ${a-b}.`})},
+ (r,h)=>{const a=ri(r,5,20),b=ri(r,2,a),[th,vb]=pick(r,GONE);return QQ(h)(`There are ${a} ${th}. ${b} ${vb}. How many are left?`,a-b,mk(a-b,r,3,0),{ex:`${a} − ${b} = ${a-b}.`})},
+ (r,h)=>{const a=ri(r,5,20),b=ri(r,1,a);return h&&r()<.5?IN(`What number is missing? ? − ${b} = ${a-b}`,a,{ex:`${a-b} + ${b} = ${a}, so the missing number is ${a}.`}):IN(`What number is missing? ${a} − ? = ${a-b}`,b,{ex:`${a-b} + ${b} = ${a}, so the missing number is ${b}.`})},
+ (r,h)=>{const[A,B]=shuf(NAMES.slice(),r),a=ri(r,6,20),b=ri(r,1,a-1),th=pick(r,SEA);return QQ(h)(`${A} has ${a} ${th}. ${B} has ${b}. How many fewer ${th} does ${B} have?`,a-b,mk(a-b,r,3,0),{ex:`${a} − ${b} = ${a-b}. ${B} has ${a-b} fewer.`})},
+ (r,h)=>{const nm=pick(r,NAMES),a=ri(r,6,20),b=ri(r,2,a-1),th=pick(r,SEA),[c1,c2]=shuf(['red','blue','green','yellow'],r);return QQ(h)(`${nm} has ${a} ${th}. ${b} of them are ${c1}. The rest are ${c2}. How many are ${c2}?`,a-b,mk(a-b,r,3,0),{art:'',ex:`${a} − ${b} = ${a-b}.`})},
+ (r,h)=>{const a=ri(r,2,h?12:9),b=ri(r,2,20-a);return QQ(h)(`${a} + ${b} = ${a+b}. So ${a+b} − ${b} = ?`,a,mk(a,r,3,0),{ex:`${a} + ${b} = ${a+b}, so ${a+b} − ${b} = ${a}.`})},
+ (r,h)=>{const n=ri(r,3,h?20:12),t=ri(r,0,2),v=t===0?0:t===1?n:n-1,e=t===0?`${n} − ${n}`:t===1?`${n} − 0`:`${n} − 1`;return QQ(h)('Take away.',v,mk(v,r,3,0),{big:e,ex:t===0?'Taking away everything leaves 0.':t===1?`Taking away nothing leaves ${n}.`:`Count back one from ${n}: ${n-1}.`})},
+ (r,h)=>{const n=ri(r,2,h?12:9),mkE=s=>{const b=ri(r,1,Math.min(9,20-s));return[s+b,b]},[x,y]=mkE(n),ans=`${x} − ${y}`,wr=shuf([n-1,n+1,n-2,n+2].filter(s=>s>=0&&s<=19),r).slice(0,3).map(s=>mkE(s)).map(([p,q])=>`${p} − ${q}`);return MC(`Which one makes ${n}?`,ans,shuf([...new Set([ans,...wr])],r),{ex:`${x} − ${y} = ${n}.`})},
+ (r,h)=>{const a=ri(r,5,20),b=ri(r,1,Math.min(h?6:3,a));return QQ(h)(`Start at ${a}. Count back ${b}. Where do you land?`,a-b,mk(a-b,r,3,0),{art:'',ex:`${a}, then back ${b}: ${a-b}.`})},
+ (r,h)=>{const nm=pick(r,NAMES),[n2,n3]=shuf(NAMES.filter(x=>x!==nm),r),th=pick(r,SEA);if(h){const a=ri(r,10,20),b=ri(r,1,Math.floor((a-1)/2)),c=ri(r,1,a-b-1);return IN(`${nm} has ${a} ${th}. ${nm} gives ${b} to ${n2} and ${c} to ${n3}. How many are left?`,a-b-c,{art:'',ex:`${a} − ${b} = ${a-b}, then ${a-b} − ${c} = ${a-b-c}.`})}const a=ri(r,5,20),b=ri(r,1,a-1);return MC(`${nm} has ${a} ${th}. ${nm} gives ${b} to ${n2}. How many are left?`,a-b,mk(a-b,r,3,0),{ex:`${a} − ${b} = ${a-b}.`})},
+ (r,h)=>{const a=ri(r,5,20),b=ri(r,1,a);const ok=r()<.5;let s=a-b;if(!ok){do{s=Math.max(0,a-b+pick(r,[-2,-1,1,2]))}while(s===a-b)}return MC(`Is this true? ${a} − ${b} = ${s}`,ok?'True':'False',shuf(['True','False'],r),{ex:ok?`${a} − ${b} = ${a-b}, so it is true.`:`${a} − ${b} = ${a-b}, not ${s}, so it is false.`})}
+];
+
+/* ---- Two-digit numbers ---- */
+QT.add100=[
+ (r,h)=>{const a=ri(r,12,h?78:60),b=ri(r,11,99-a);return QQ(h||!(r()<.6))('Add.',a+b,mk(a+b,r,10,0),{big:`${a} + ${b}`,ex:`Ones: ${a%10} + ${b%10} = ${a%10+b%10}. Tens: ${Math.floor(a/10)} + ${Math.floor(b/10)}${a%10+b%10>9?' + 1 carried':''}. Total ${a+b}.`})},
+ (r,h)=>{const a=ri(r,30,99),b=ri(r,11,a-5);return QQ(h||!(r()<.6))('Subtract.',a-b,mk(a-b,r,10,0),{big:`${a} − ${b}`,ex:`${a} − ${b} = ${a-b}. Check: ${a-b} + ${b} = ${a}.`})},
+ (r,h)=>{const a=ri(r,10,h?70:55),b=ri(r,5,Math.min(h?40:30,99-a)),nm=pick(r,NAMES),th=pick(r,SEA);return QQ(h)(`${nm} has ${a} ${th}. ${nm} finds ${b} more. How many ${th} now?`,a+b,mk(a+b,r,10,0),{ex:`${a} + ${b} = ${a+b}.`})},
+ (r,h)=>{const a=ri(r,30,99),b=ri(r,5,Math.min(h?50:30,a-5)),[th,vb]=pick(r,GONE);return QQ(h)(`There are ${a} ${th}. ${b} ${vb}. How many are left?`,a-b,mk(a-b,r,10,0),{ex:`${a} − ${b} = ${a-b}.`})},
+ (r,h)=>{const add=r()<.5;let x,y;if(add){x=ri(r,1,h?8:6);y=ri(r,1,Math.min(h?9-x:5,9-x))||1}else{x=ri(r,2,9);y=ri(r,1,x-1)}const v=add?(x+y)*10:(x-y)*10;return QQ(h)(add?'Add the tens.':'Take away the tens.',v,mk(v,r,20,0),{big:`${x*10} ${add?'+':'−'} ${y*10}`,ex:`${x} ${x===1?'ten':'tens'} ${add?'+':'−'} ${y} ${y===1?'ten':'tens'} = ${add?x+y:x-y} ${(add?x+y:x-y)===1?'ten':'tens'}, which is ${v}.`})},
+ (r,h)=>{const add=r()<.5,te=ri(r,1,8),d=ri(r,1,5),on=add?ri(r,0,9-d):ri(r,d,9),n=te*10+on,v=add?n+d:n-d;return QQ(h)(add?'Add.':'Subtract.',v,mk(v,r,3,0),{big:`${n} ${add?'+':'−'} ${d}`,ex:`Only the ones change: ${on} ${add?'+':'−'} ${d} = ${add?on+d:on-d}. The tens stay ${te}. So ${v}.`})},
+ (r,h)=>{const a=ri(r,15,h?70:55),b=ri(r,5,Math.min(40,99-a));return h&&r()<.5?IN(`What number is missing? ${a+b} − ? = ${a}`,b,{ex:`${a} + ${b} = ${a+b}, so the missing number is ${b}.`}):IN(`What number is missing? ${a} + ? = ${a+b}`,b,{ex:`${a+b} − ${a} = ${b}, so the missing number is ${b}.`})},
+ (r,h)=>{let a,b,c,d,x,y;do{a=ri(r,10,60);b=ri(r,10,99-a);c=ri(r,10,60);d=ri(r,10,99-c);x=a+b;y=c+d}while(x===y||Math.abs(x-y)<(h?3:8));const E1=`${a} + ${b}`,E2=`${c} + ${d}`;return MC('Which sum is bigger?',x>y?E1:E2,shuf([E1,E2],r),{art:'',ex:`${E1} = ${x} and ${E2} = ${y}.`})},
+ (r,h)=>{const mkA=(carry)=>{let a,b;do{a=ri(r,11,78);b=ri(r,11,99-a)}while((a%10+b%10>=10)!==carry);return[a,b]},mkB=(borrow)=>{let a,b;do{a=ri(r,31,99);b=ri(r,11,a-5)}while((a%10<b%10)!==borrow);return[a,b]};const f=h?mkB:mkA,verb=h?'borrow a ten':'make a new ten (carry)',sym=h?'−':'+',[a0,b0]=f(true),others=[f(false),f(false)],ans=`${a0} ${sym} ${b0}`,opts=[ans,...others.map(([p,q])=>`${p} ${sym} ${q}`)];return MC(`Which problem needs you to ${verb}?`,ans,shuf([...new Set(opts)],r),{art:'',ex:h?`${a0%10} is less than ${b0%10}, so you must borrow a ten in ${ans}.`:`${a0%10} + ${b0%10} = ${a0%10+b0%10}, which is more than 9, so you carry a ten in ${ans}.`})},
+ (r,h)=>{const add=r()<.5;let n;do{n=add?ri(r,11,h?69:59):ri(r,35,99)}while(n%10===0);const t=add?ri(r,1,Math.floor((99-n)/10)||1):ri(r,1,Math.floor((n-5)/10)||1),v=add?n+t*10:n-t*10;return QQ(h)(add?'Add the tens.':'Take away the tens.',v,mk(v,r,10,0),{big:`${n} ${add?'+':'−'} ${t*10}`,ex:`${t*10} is ${t} ${t===1?'ten':'tens'}. ${add?'Add':'Take away'} ${t} ${add?'to':'from'} the tens digit: ${v}.`})},
+ (r,h)=>{const T=ri(r,40,h?99:80);let a,b,c;do{a=ri(r,10,T-20);b=ri(r,10,T-a-10);c=T-a-b}while(c<10);return QQ(h)('Add all three numbers.',T,mk(T,r,10,0),{big:`${a} + ${b} + ${c}`,art:'',ex:`${a} + ${b} = ${a+b}, then ${a+b} + ${c} = ${T}.`})}
+];
+
+/* ---- Shapes, flat and solid ---- */
+const RW2=[['a stop sign','octagon'],['a slice of pizza','triangle'],['a clock face','circle'],['a coin','circle'],['a cracker','square'],['a honeycomb cell','hexagon'],['home plate in baseball','pentagon'],['a yield sign','triangle'],['a sticky note','square'],['a plate','circle']];
+const RW3=[['a ball','sphere'],['a can of soup','cylinder'],['a party hat','cone'],['a number cube','cube'],['an ice cream cone','cone'],['a drum','cylinder'],['a globe','sphere'],['the Great Pyramid in Egypt','pyramid']];
+const SOLIDF=[['cylinder','flat faces',2,'cylinder'],['cone','flat faces',1,'cone'],['sphere','flat faces',0,'sphere'],['square pyramid','triangle faces',4,'pyramid']];
+QT.shapes=[
+ (r,h)=>{const[nm,s]=pick(r,SH);return MC('What is this shape called?',nm,mkS(nm,SH.map(x=>x[0]),r),{art:shapeArt(s),ex:s?`It has ${s} sides and ${s} corners, so it is ${aOrAn(nm)} ${nm}.`:'It is round with no sides and no corners, so it is a circle.'})},
+ (r,h)=>{const[nm,s]=pick(r,SH.slice(0,5));return MC(`How many ${r()<.5?'sides':'corners'} does ${aOrAn(nm)} ${nm} have?`,s,mk(s,r,2,3),{art:shapeArt(s),ex:`${aOrAn(nm)==='an'?'An':'A'} ${nm} has ${s} sides and ${s} corners.`})},
+ (r,h)=>{const k=pick(r,Object.keys(S3));return MC('What is this solid shape called?',k,mkS(k,Object.keys(S3),r),{art:shape3(k),ex:`This solid shape is ${aOrAn(k)} ${k}.`})},
+ (r,h)=>{const[k,f,v]=pick(r,[['cube',6,8],['pyramid',5,5]]),ask=r()<.5;return MC(`How many ${ask?'faces':'corners (vertices)'} does a ${k==='pyramid'?'square pyramid':'cube'} have?`,ask?f:v,mk(ask?f:v,r,3,1),{art:shape3(k),ex:k==='cube'?'A cube has 6 faces and 8 corners.':'A square pyramid has 5 faces (1 square, 4 triangles) and 5 corners.'})},
+ (r,h)=>{const[nm,s]=pick(r,h?SH.slice(2,5):[SH[0],SH[1],SH[5]]);return MC(s===0?'Which shape has no sides and no corners?':`Which shape has ${s} sides?`,nm,mkS(nm,SH.map(x=>x[0]),r),{ex:s===0?'A circle is round. It has no sides and no corners.':`${aOrAn(nm)==='an'?'An':'A'} ${nm} has ${s} sides.`})},
+ (r,h)=>{const[o,ans]=pick(r,RW2);return MC(`What shape is ${o}?`,ans,mkS(ans,SH.map(x=>x[0]),r),{ex:`${o[0].toUpperCase()+o.slice(1)} is shaped like ${aOrAn(ans)} ${ans}.`})},
+ (r,h)=>{const[o,ans]=pick(r,RW3);return MC(`What solid shape does ${o} look like?`,ans,mkS(ans,Object.keys(S3),r),{ex:`${o[0].toUpperCase()+o.slice(1)} looks like ${aOrAn(ans)} ${ans}.`})},
+ (r,h)=>{const flat=SH.map(x=>x[0]),sol=Object.keys(S3);if(h){const a=pick(r,flat);return MC('Which one is a flat shape?',a,shuf([a,...shuf(sol.slice(),r).slice(0,3)],r),{ex:`${aOrAn(a)==='an'?'An':'A'} ${a} is flat. The others are solid shapes.`})}const a=pick(r,sol);return MC('Which one is a solid shape?',a,shuf([a,...shuf(flat.slice(0,5),r).slice(0,3)],r),{ex:`${aOrAn(a)==='an'?'An':'A'} ${a} is a solid shape. The others are flat.`})},
+ (r,h)=>{const P=SH.slice(0,5),L=shuf(P.slice(),r).slice(0,h?3:2),v=L.reduce((a,x)=>a+x[1],0),names=L.map(x=>`${aOrAn(x[0])} ${x[0]}`),nl=names.length>2?`${names.slice(0,-1).join(', ')} and ${names[names.length-1]}`:names.join(' and ');return QQ(h)(`How many sides do ${nl} have in all?`,v,mk(v,r,3,3),{ex:`${L.map(x=>x[1]).join(' + ')} = ${v}.`})},
+ (r,h)=>{const[A,B]=shuf(SH.slice(0,5).slice(),r).slice(0,2),ans=A[1]>B[1]?A[0]:B[0];return MC(`Which has more sides, ${aOrAn(A[0])} ${A[0]} or ${aOrAn(B[0])} ${B[0]}?`,ans,shuf([A[0],B[0],'They have the same number'],r),{ex:`${aOrAn(A[0])==='an'?'An':'A'} ${A[0]} has ${A[1]} sides and ${aOrAn(B[0])} ${B[0]} has ${B[1]} sides.`})},
+ (r,h)=>{const[nm,what,v,key]=pick(r,SOLIDF);return MC(`How many ${what} does a ${nm} have?`,v,mk(v,r,3,0),{art:shape3(key),ex:`${aOrAn(nm)==='an'?'An':'A'} ${nm} has ${v} ${what}.`})}
+];
+
+/* ---- Telling time ---- */
+const tf=(a,b)=>`${a}:${String(b).padStart(2,'0')}`;
+const addT=(hr,m,d)=>{const t=(((hr%12)*60+m+d)%720+720)%720;return[Math.floor(t/60)||12,t%60]};
+const DUR={30:'half an hour',45:'45 minutes',60:'1 hour',90:'1 hour and 30 minutes',120:'2 hours',150:'2 hours and 30 minutes'};
+const EVENTS=[['blink your eyes',1],['tie your shoe',30],['brush your teeth',120],['eat lunch',1800],['walk to school',900],['watch a movie',7200],['sleep at night',32400],['sing a short song',180]];
+QT.time=[
+ (r,h)=>{const hr=ri(r,1,12),m=h?5*ri(r,0,11):pick(r,[0,30,0,30,15,45]),ans=tf(hr,m),w=[tf(hr%12+1,m),tf(m/5||12,hr*5%60),tf(hr,(m+30)%60),tf(hr===1?12:hr-1,m),tf(hr,(m+15)%60)];return MC('What time does the clock show?',ans,mkS(ans,w,r),{art:clock(hr,m),ex:`The short hand is at ${hr} and the long hand is at ${m/5||12}, which means ${m} minutes. It is ${ans}.`})},
+ (r,h)=>{const hr=ri(r,1,12),m=pick(r,[0,30]),d=pick(r,h?[30,45,90,120,150]:[30,60]),[h2,m2]=addT(hr,m,d),ans=tf(h2,m2),w=[tf(h2,(m2+30)%60),tf(h2%12+1,m2),tf(hr,m2),tf(h2===1?12:h2-1,m2),tf(hr%12+1,m)];return MC(`It is ${tf(hr,m)}. What time will it be in ${DUR[d]}?`,ans,mkS(ans,w,r),{art:clock(hr,m),ex:`${tf(hr,m)} plus ${DUR[d]} is ${ans}.`})},
+ (r,h)=>{const hr=ri(r,1,12),m=pick(r,[0,30]),d=pick(r,h?[30,90,120]:[60]),[h2,m2]=addT(hr,m,-d),ans=tf(h2,m2),w=[tf(h2%12+1,m2),tf(h2===1?12:h2-1,m2),tf(hr,m2),tf(h2,(m2+30)%60),tf(hr%12+1,m)];return MC(`It is ${tf(hr,m)}. What time was it ${DUR[d]} ago?`,ans,mkS(ans,w,r),{art:clock(hr,m),ex:`${tf(hr,m)} minus ${DUR[d]} is ${ans}.`})},
+ (r,h)=>{const[p,v,x]=pick(r,h?[['How many minutes are in 2 hours?',120,'1 hour is 60 minutes, so 2 hours is 120 minutes.'],['How many minutes are in 3 hours?',180,'3 × 60 = 180 minutes.'],['How many hours are in 1 day?',24,'There are 24 hours in a day.'],['How many minutes are in 1 and a half hours?',90,'60 + 30 = 90 minutes.']]:[['How many minutes are in 1 hour?',60,'There are 60 minutes in 1 hour.'],['How many minutes are in half an hour?',30,'Half of 60 is 30 minutes.'],['How many minutes are in a quarter of an hour?',15,'A quarter of 60 is 15 minutes.']]);return MC(p,v,mk(v,r,Math.max(5,v/6|0),1),{ex:x})},
+ (r,h)=>{if(h){const[p,ans]=pick(r,[['The long hand points to 6. What does that mean?','Half past the hour'],['The long hand points to 12. What does that mean?',"An o'clock time"],['The long hand points to 3. What does that mean?','Quarter past the hour'],['The long hand points to 9. What does that mean?','Quarter to the next hour']]);return MC(p,ans,shuf(['Half past the hour',"An o'clock time",'Quarter past the hour','Quarter to the next hour'],r),{ex:`${ans}. The 3 is 15 minutes, the 6 is 30 minutes, the 9 is 45 minutes and the 12 is on the hour.`})}const[p,ans]=pick(r,[['Which hand tells the hour?','The short hand'],['Which hand tells the minutes?','The long hand']]);return MC(p,ans,shuf(['The short hand','The long hand','Both hands'],r),{ex:'The short hand points to the hour. The long hand shows the minutes.'})},
+ (r,h)=>{const k=h?ri(r,1,11):pick(r,[3,6,9]),v=5*k;return QQ(h)(`The long hand points to the ${k}. How many minutes after the hour is that?`,v,mk(v,r,10,0),{ex:`Each number is 5 minutes. ${k} × 5 = ${v} minutes.`})},
+ (r,h)=>{const[ev,ans]=pick(r,[['You eat breakfast at 7:00 in the morning.','AM'],['You go to bed at 8:00 at night.','PM'],['School starts at 8:30 in the morning.','AM'],['You eat dinner at 6:00 in the evening.','PM'],['Recess is at 10:15 in the morning.','AM'],['You wake up at 6:45 in the morning.','AM'],['A movie starts at 7:00 at night.','PM'],['You eat lunch at 12:30 in the afternoon.','PM']]);return MC(`${ev} Is that AM or PM?`,ans,shuf(['AM','PM'],r),{ex:`AM is from midnight to noon. PM is from noon to midnight. So it is ${ans}.`})},
+ (r,h)=>{const[p,v,x]=pick(r,h?[['How many days are in 3 weeks?',21,'3 × 7 = 21 days.'],['How many days are in 4 weeks?',28,'4 × 7 = 28 days.'],['How many weeks are in 28 days?',4,'28 ÷ 7 = 4 weeks.'],['How many months are in 2 years?',24,'2 × 12 = 24 months.']]:[['How many days are in a week?',7,'There are 7 days in a week.'],['How many months are in a year?',12,'There are 12 months in a year.'],['How many days are in 2 weeks?',14,'7 + 7 = 14 days.']]);return QQ(h)(p,v,mk(v,r,Math.max(3,v/6|0),1),{ex:x})},
+ (r,h)=>{const L=shuf(EVENTS.slice(),r).slice(0,h?3:2),best=L.reduce((a,b)=>b[1]>a[1]?b:a);return MC(`Which takes ${h?'the longest':'longer'}?`,best[0],L.map(e=>e[0]),{ex:`It takes the most time to ${best[0]}.`})},
+ (r,h)=>{const hr=ri(r,1,12),k=pick(r,h?[['quarter past',15],['half past',30],['quarter to',-15],["o'clock",0]]:[["o'clock",0],['half past',30]]),ph=k[0]==="o'clock"?`${hr} o'clock`:`${k[0]} ${hr}`;let H=hr,M=k[1];if(M<0){H=hr===1?12:hr-1;M=45}const ans=tf(H,M);return MC(`Which time is ${ph}?`,ans,mkS(ans,[tf(hr,0),tf(hr,30),tf(hr,15),tf(hr,45),tf(hr%12+1,30)],r),{ex:k[0]==="o'clock"?`${ph} means no extra minutes: ${ans}.`:k[0]==='half past'?`Half past ${hr} is 30 minutes after ${hr}: ${ans}.`:k[0]==='quarter past'?`Quarter past ${hr} is 15 minutes after ${hr}: ${ans}.`:`Quarter to ${hr} is 15 minutes before ${hr}: ${ans}.`})}
+];
+
+/* ---- Counting money ---- */
+const CN={1:['penny','pennies'],5:['nickel','nickels'],10:['dime','dimes'],25:['quarter','quarters']};
+const cw=(v,n)=>`${n} ${CN[v][n===1?0:1]}`;
+const lst=a=>a.length>2?`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`:a.join(' and ');
+const ctext=l=>{const c={};l.forEach(v=>c[v]=(c[v]||0)+1);return lst(Object.keys(c).map(Number).sort((a,b)=>b-a).map(v=>cw(v,c[v])))};
+const csum=l=>l.reduce((a,b)=>a+b,0);
+const COINV=[1,5,10,25],SETS=[[25],[10,10],[5,5,5],[10,5,5],[25,5],[10,10,10],[5,5,5,5,1],[25,10],[10,10,5],[25,1,1]];
+const countOn=l=>l.map((_,i)=>csum(l.slice(0,i+1))).join(', ');
+QT.money=[
+ (r,h)=>{const n=ri(r,2,h?7:5),l=Array.from({length:n},()=>pick(r,[25,10,10,5,1,1])).sort((a,b)=>b-a),tot=csum(l);return MC('How many cents are these coins worth?',tot,mk(tot,r,10,1),{art:coins(l),ex:`Count on from the biggest coin: ${countOn(l)}¢.`,unit:'¢'})},
+ (r,h)=>{const p=ri(r,10,h?80:45),have=p+ri(r,1,Math.min(h?40:30,99-p)),it=pick(r,['sticker','pencil','eraser','balloon','cookie','toy fish']);return IN(`You have ${have}¢ and buy ${aOrAn(it)} ${it} for ${p}¢. How many cents are left?`,have-p,{ex:`${have} − ${p} = ${have-p}¢.`})},
+ (r,h)=>{const v=pick(r,COINV);return MC(`How many cents is ${aOrAn(CN[v][0])} ${CN[v][0]} worth?`,v,shuf(COINV.slice(),r),{unit:'¢',ex:`${aOrAn(CN[v][0])==='an'?'An':'A'} ${CN[v][0]} is worth ${v}¢.`})},
+ (r,h)=>{const v=pick(r,COINV),nm=CN[v][0];return MC(`Which coin is worth ${v}¢?`,nm,shuf(COINV.map(x=>CN[x][0]),r),{ex:`${aOrAn(nm)==='an'?'An':'A'} ${nm} is worth ${v}¢.`})},
+ (r,h)=>{const v=pick(r,h?[5,10,25]:[1,5,10]),k=ri(r,2,h?6:5),tot=v*k;return QQ(h)(`How many cents are ${cw(v,k)} worth?`,tot,mk(tot,r,Math.max(5,v),1),{art:coins(Array(k).fill(v)),unit:'¢',ex:`${k} × ${v} = ${tot}¢.`})},
+ (r,h)=>{const l=[];shuf([25,10,5,1],r).slice(0,h?3:2).sort((a,b)=>b-a).forEach(v=>{const k=ri(r,1,h?2:3);for(let i=0;i<k;i++)l.push(v)});const tot=csum(l);return QQ(h)(`How many cents are ${ctext(l)} worth?`,tot,mk(tot,r,10,1),{art:coins(l),unit:'¢',ex:`Count on from the biggest coin: ${countOn(l)}¢.`})},
+ (r,h)=>{const l=[];shuf([25,10,5,1],r).slice(0,2).sort((a,b)=>b-a).forEach(v=>{const k=ri(r,1,2);for(let i=0;i<k;i++)l.push(v)});const tot=csum(l),cost=Math.max(5,tot+pick(r,h?[-6,-4,-1,1,3,5]:[-15,-10,-5,5,10,15])),ok=tot>=cost;return MC(`You have ${ctext(l)}. A toy costs ${cost}¢. Do you have enough money?`,ok?'Yes':'No',shuf(['Yes','No'],r),{art:coins(l),ex:`You have ${tot}¢. ${tot}¢ is ${ok?'enough':'not enough'} for ${cost}¢.`})},
+ (r,h)=>{let L;do{L=shuf(SETS.slice(),r).slice(0,3)}while(new Set(L.map(csum)).size<3);const more=!h||r()<.5,best=L.reduce((x,y)=>(more?csum(y)>csum(x):csum(y)<csum(x))?y:x);return MC(`Which is worth ${more?'more':'less'}?`,ctext(best),L.map(ctext),{ex:L.map(s=>`${ctext(s)} = ${csum(s)}¢`).join('. ')+'.'})},
+ (r,h)=>{const pool=h?SETS.filter(s=>s.length>=3):SETS,good=pick(r,pool),T=csum(good),bads=shuf(SETS.filter(s=>csum(s)!==T),r).slice(0,2);return MC(`Which coins make ${T}¢?`,ctext(good),shuf([good,...bads].map(ctext),r),{ex:`${ctext(good)} is worth ${T}¢.`})},
+ (r,h)=>{const[p,v,x]=pick(r,h?[['How many cents are in 2 dollars?',200,'1 dollar is 100¢, so 2 dollars is 200¢.'],['How many quarters make 2 dollars?',8,'4 quarters make 1 dollar, so 8 make 2 dollars.'],['How many nickels make 1 dollar?',20,'A nickel is 5¢, and 100 ÷ 5 = 20.']]:[['How many cents are in 1 dollar?',100,'1 dollar is 100¢.'],['How many dimes make 1 dollar?',10,'A dime is 10¢, and 10 × 10 = 100.'],['How many quarters make 1 dollar?',4,'A quarter is 25¢, and 4 × 25 = 100.']]);return QQ(h)(p,v,mk(v,r,Math.max(2,v/8|0),1),{ex:x})},
+ (r,h)=>{const c=ri(r,h?11:3,h?44:9),pay=h?pick(r,[50,100]):10,it=pick(r,['snack','pencil','eraser','balloon']);return QQ(h)(`You buy ${aOrAn(it)} ${it} for ${c}¢. You pay with ${pay}¢. How many cents do you get back?`,pay-c,mk(pay-c,r,3,1),{ex:`${pay} − ${c} = ${pay-c}¢.`})}
+];
+
+/* ---- Measuring length ---- */
+const OBJ_LEN=['pencil','crayon','ribbon','stick','rope','strip of paper','pen','straw'];
+const EST=[['a new pencil','19 cm',['190 cm','2 cm']],['a paper clip','3 cm',['30 cm','3 m']],['a bed','2 m',['20 m','20 cm']],['a school bus','10 m',['1 m','100 m']],['your hand','12 cm',['120 cm','1 cm']],['a shoe','25 cm',['2 cm','250 cm']]];
+const GROWS=[['snake','long'],['plant','tall'],['caterpillar','long'],['bean sprout','tall']];
+QT.measure=[
+ (r,h)=>{const s=h||r()<.3?ri(r,1,5):0,len=ri(r,2,h?9:10);return MC(s?'The pencil does not start at 0. How many centimeters long is it?':'How many centimeters long is the pencil?',len,mk(len,r,3,1),{art:ruler(s,len),ex:s?`It goes from ${s} to ${s+len}, and ${s+len} − ${s} = ${len} cm.`:`It ends at ${len}, so it is ${len} cm long.`})},
+ (r,h)=>{const[A,B]=shuf(NAMES.slice(),r),o=pick(r,OBJ_LEN),a=ri(r,5,h?30:15),b=ri(r,2,a-1);return QQ(h)(`${A}'s ${o} is ${a} cm long. ${B}'s ${o} is ${b} cm long. How much longer is ${A}'s ${o}?`,a-b,mk(a-b,r,3,1),{unit:'cm',ex:`${a} − ${b} = ${a-b} cm.`})},
+ (r,h)=>{const[o,ans]=pick(r,[['a pencil','centimeters'],['your thumb','centimeters'],['a paper clip','centimeters'],['a classroom','meters'],['a swimming pool','meters'],['a school bus','meters'],['a playground','meters']]);return MC(`Which unit is best for measuring the length of ${o}?`,ans,shuf(['centimeters','meters','kilometers'],r),{ex:`${o[0].toUpperCase()+o.slice(1)} is ${ans==='centimeters'?'small':'big'}, so use ${ans}.`})},
+ (r,h)=>{const a=ri(r,3,h?25:12),b=ri(r,2,h?25:12),[c1,c2]=shuf(['red','blue','green','yellow'],r);return QQ(h)(`A ${c1} ribbon is ${a} cm long. A ${c2} ribbon is ${b} cm long. Put them end to end. How long is it now?`,a+b,mk(a+b,r,3,1),{unit:'cm',ex:`${a} + ${b} = ${a+b} cm.`})},
+ (r,h)=>{const[A,B]=shuf(OBJ_LEN.slice(),r).slice(0,2);let a,b;do{a=ri(r,3,h?30:15);b=ri(r,3,h?30:15)}while(a===b);const ans=a>b?A:B;return MC(`A ${A} is ${a} cm long. A ${B} is ${b} cm long. Which is longer?`,ans,shuf([A,B,'They are the same length'],r),{ex:`${Math.max(a,b)} is more than ${Math.min(a,b)}, so the ${ans} is longer.`})},
+ (r,h)=>{const[o,ans,w]=pick(r,EST);return MC(`About how long is ${o}?`,ans,shuf([ans,...w],r),{ex:`${ans} is a sensible length for ${o}.`})},
+ (r,h)=>{const s=ri(r,1,5),len=ri(r,2,h?9:8);return QQ(h)(`A pencil starts at ${s} cm and is ${len} cm long. Where does it end?`,s+len,mk(s+len,r,3,1),{art:ruler(s,len),unit:'cm',ex:`${s} + ${len} = ${s+len}, so it ends at ${s+len} cm.`})},
+ (r,h)=>{const c=pick(r,h?[2,3,4,5]:[2,3,5]),k=ri(r,2,h?8:6);return QQ(h)(`A paper clip is ${c} cm long. How many paper clips fit along a ${c*k} cm ribbon?`,k,mk(k,r,2,1),{ex:`${c*k} ÷ ${c} = ${k}, or count by ${c}s ${k} times.`})},
+ (r,h)=>{const a=ri(r,0,8),b=a+ri(r,2,h?9:6);return QQ(h)(`On a ruler, how many centimeters are from the ${a} mark to the ${b} mark?`,b-a,mk(b-a,r,2,1),{unit:'cm',ex:`${b} − ${a} = ${b-a} cm.`})},
+ (r,h)=>{const[o,w]=pick(r,GROWS),a=ri(r,3,h?30:15),b=ri(r,2,h?20:9);return QQ(h)(`A ${o} is ${a} cm ${w}. It grows ${b} cm. How ${w} is it now?`,a+b,mk(a+b,r,3,1),{unit:'cm',ex:`${a} + ${b} = ${a+b} cm.`})}
+];
+
+/* ---------- WORLD 1: Shallow Reef, kindergarten to 2nd grade ---------- */
 const W1=[
 {id:'count',t:'Counting to 120',d:'Count, count on and skip count',sym:'123',
  learn:'Counting means saying numbers in order. After 9 comes 10, after 19 comes 20, and after 99 comes 100. <b>Skip counting</b> means jumping by the same amount every time, like 2, 4, 6, 8.',
  ex:'Skip count by 5s: 5, 10, 15, 20, 25. Each jump adds 5, so the next number is 30.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const n=ri(r,h?14:4,h?28:20);return MC('How many bubbles can you count?',n,mk(n,r,3,1),{art:bubbles(r,n),ex:'Touch each bubble once as you count, row by row.'})}
-  if(t===1){const n=ri(r,10,119);return MC(`What number comes right after ${n}?`,n+1,mk(n+1,r,3,1),{ex:`Counting on from ${n}, the next number is ${n+1}.`})}
-  const s=pick(r,[2,5,10]),st=s*ri(r,1,8),sq=[0,1,2,3].map(i=>st+i*s);return MC(`Skip count by ${s}s. What comes next?`,st+4*s,mk(st+4*s,r,s,1),{big:sq.join(', ')+', ?',ex:`Add ${s} each time: ${sq[3]} + ${s} = ${st+4*s}.`})}},
+ g:mix(QT.count)},
 {id:'place',t:'Place value',d:'Hundreds, tens and ones',sym:'10',
  learn:'Every digit in a number has a place. In <b>47</b>, the 4 is in the <b>tens</b> place, so it means 4 tens, or 40. The 7 is in the <b>ones</b> place. A long blue rod is 1 ten, a small yellow square is 1 one.',
  ex:'352 = 3 hundreds + 5 tens + 2 ones = 300 + 50 + 2.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const a=ri(r,1,h?9:6),b=ri(r,0,9);return MC('What number do these blocks show?',10*a+b,mk(10*a+b,r,11,1),{art:blocks(a,b),ex:`${a} rods are ${a} tens (${a*10}) and ${b} squares are ${b} ones. ${a*10} + ${b} = ${10*a+b}.`})}
-  if(t===1){const n=ri(r,h?100:10,h?999:99),pl=n>99?pick(r,['hundreds','tens','ones']):pick(r,['tens','ones']),d=pl==='hundreds'?Math.floor(n/100):pl==='tens'?Math.floor(n/10)%10:n%10;return MC(`Which digit is in the ${pl} place?`,d,shuf([...new Set([d,...String(n).split('').map(Number),(d+1)%10,(d+3)%10,(d+5)%10])].slice(0,4),r),{big:String(n),ex:`Read the places from the right: ones, tens, hundreds. The ${pl} digit of ${n} is ${d}.`})}
-  const hu=h?ri(r,1,9):0,te=ri(r,1,9),on=ri(r,0,9),v=hu*100+te*10+on;return IN(`Write the number with ${hu?hu+' hundreds, ':''}${te} tens and ${on} ones.`,v,{ex:`${hu?hu*100+' + ':''}${te*10} + ${on} = ${v}.`})}},
+ g:mix(QT.place)},
 {id:'add20',t:'Adding within 20',d:'Add numbers up to 20',sym:'+',
  learn:'Adding puts groups together. Start with the bigger number and <b>count on</b>. A trick: make a 10 first. For 8 + 5, take 2 from the 5 to make 8 + 2 = 10, then add the 3 left over.',
  ex:'8 + 5 = 8 + 2 + 3 = 10 + 3 = 13.',
- g:(r,h)=>{const t=ri(r,0,2),a=ri(r,1,h?15:12),b=ri(r,1,Math.max(1,20-a));
-  if(t===0)return MC('Add the numbers.',a+b,mk(a+b,r,3,0),{big:`${a} + ${b}`,ex:`Start at ${Math.max(a,b)} and count on ${Math.min(a,b)}: ${a+b}.`});
-  if(t===1){const nm=pick(r,NAMES),th=pick(r,['shells','starfish','pebbles','crabs']);const one={shells:'shell',pebbles:'pebble',crabs:'crab',starfish:'starfish'}[th];return MC(`${nm} has ${a} ${a===1?one:th} and finds ${b} more. How many ${th} now?`,a+b,mk(a+b,r,3,0),{ex:`Put the groups together: ${a} + ${b} = ${a+b}.`})}
-  return IN(`What number is missing? ${a} + ? = ${a+b}`,b,{ex:`Count up from ${a} to ${a+b}. That is ${b} steps.`})}},
+ g:mix(QT.add20)},
 {id:'sub20',t:'Subtracting within 20',d:'Take away numbers up to 20',sym:'−',
  learn:'Subtracting takes some away. You can <b>count back</b>, or think of the addition fact: 13 − 5 asks "5 plus what makes 13?"',
  ex:'13 − 5: 5 + 8 = 13, so 13 − 5 = 8.',
- g:(r,h)=>{const t=ri(r,0,2),a=ri(r,5,20),b=ri(r,1,a);
-  if(t===0)return MC('Take away.',a-b,mk(a-b,r,3,0),{big:`${a} − ${b}`,ex:`Count back ${b} from ${a}: ${a-b}.`});
-  if(t===1)return MC(`There are ${a} fish. ${b} swim away. How many are left?`,a-b,mk(a-b,r,3,0),{ex:`${a} − ${b} = ${a-b}.`});
-  return IN(`What number is missing? ${a} − ? = ${a-b}`,b,{ex:`${a-b} + ${b} = ${a}, so the missing number is ${b}.`})}},
+ g:mix(QT.sub20)},
 {id:'add100',t:'Two-digit numbers',d:'Add and subtract within 100',sym:'47',
  learn:'Line the numbers up by place. Add or subtract the <b>ones</b> first, then the <b>tens</b>. If the ones add up to 10 or more, carry 1 ten. If you can\'t take away the ones, borrow 1 ten.',
  ex:'38 + 27: 8 + 7 = 15, write 5 and carry 1. Then 3 + 2 + 1 = 6. Answer: 65.',
- g:(r,h)=>{if(r()<.5){const a=ri(r,12,h?78:60),b=ri(r,11,99-a);return QQ(!(r()<.6))('Add.',a+b,mk(a+b,r,10,0),{big:`${a} + ${b}`,ex:`Ones: ${a%10} + ${b%10} = ${a%10+b%10}. Tens: ${Math.floor(a/10)} + ${Math.floor(b/10)}${a%10+b%10>9?' + 1 carried':''}. Total ${a+b}.`})}
-  const a=ri(r,30,99),b=ri(r,11,a-5);return QQ(!(r()<.6))('Subtract.',a-b,mk(a-b,r,10,0),{big:`${a} − ${b}`,ex:`${a} − ${b} = ${a-b}. Check: ${a-b} + ${b} = ${a}.`})}},
+ g:mix(QT.add100)},
 {id:'shapes',t:'Shapes, flat and solid',d:'2D and 3D shapes',sym:'△',
  learn:'Flat (2D) shapes have <b>sides</b> and <b>corners</b>. A triangle has 3 sides, a square 4, a pentagon 5, a hexagon 6 and an octagon 8. Solid (3D) shapes have <b>faces</b>: a cube has 6 square faces.',
  ex:'A stop sign is an octagon: 8 sides and 8 corners.',
- g:(r,h)=>{const t=ri(r,0,3);
-  if(t===0){const[nm,s]=pick(r,SH);return MC('What is this shape called?',nm,mkS(nm,SH.map(x=>x[0]),r),{art:shapeArt(s)})}
-  if(t===1){const[nm,s]=pick(r,SH.slice(0,5));return MC(`How many ${r()<.5?'sides':'corners'} does ${/^[aeiou]/.test(nm)?'an':'a'} ${nm} have?`,s,mk(s,r,2,3),{art:shapeArt(s),ex:`${/^[aeiou]/.test(nm)?'An':'A'} ${nm} has ${s} sides and ${s} corners.`})}
-  if(t===2){const k=pick(r,Object.keys(S3));return MC('What is this solid shape called?',k,mkS(k,Object.keys(S3),r),{art:shape3(k)})}
-  const[k,f,v]=pick(r,[['cube',6,8],['pyramid',5,5]]);const ask=r()<.5;return MC(`How many ${ask?'faces':'corners (vertices)'} does a ${k==='pyramid'?'square pyramid':'cube'} have?`,ask?f:v,mk(ask?f:v,r,3,1),{art:shape3(k),ex:k==='cube'?'A cube has 6 faces and 8 corners.':'A square pyramid has 5 faces (1 square, 4 triangles) and 5 corners.'})}},
+ g:mix(QT.shapes)},
 {id:'time',t:'Telling time',d:'Read a clock',sym:'⌚',
  learn:'The short hand points to the <b>hour</b>. The long hand shows the <b>minutes</b>: each number on the clock is 5 minutes. When the long hand points at 6, it is half past, or :30.',
  ex:'Short hand just past 3, long hand on 9: 9 × 5 = 45 minutes, so the time is 3:45.',
- g:(r,h)=>{const hr=ri(r,1,12),m=h?5*ri(r,0,11):pick(r,[0,30,0,30,15,45]);const f=(a,b)=>`${a}:${String(b).padStart(2,'0')}`;const ans=f(hr,m);
-  const w=[f(hr%12+1,m),f(m/5||12,hr*5%60),f(hr,(m+30)%60),f(hr===1?12:hr-1,m),f(hr,(m+15)%60)];return MC('What time does the clock show?',ans,mkS(ans,w,r),{art:clock(hr,m),ex:`The short hand is at ${hr} and the long hand is at ${m/5||12}, which means ${m} minutes. It is ${ans}.`})}},
+ g:mix(QT.time)},
 {id:'money',t:'Counting money',d:'Pennies, nickels, dimes and quarters',sym:'¢',
  learn:'A penny is 1¢, a nickel 5¢, a dime 10¢ and a quarter 25¢. To count coins, start with the biggest coins and count on.',
  ex:'Quarter, dime, dime, penny: 25, 35, 45, 46. That is 46¢.',
- g:(r,h)=>{const n=ri(r,2,h?7:5),l=Array.from({length:n},()=>pick(r,[25,10,10,5,1,1])).sort((a,b)=>b-a),tot=l.reduce((a,b)=>a+b,0);
-  if(r()<.7)return MC('How many cents are these coins worth?',tot,mk(tot,r,10,1),{art:coins(l),ex:`Count on from the biggest coin: ${l.map((_,i)=>l.slice(0,i+1).reduce((a,b)=>a+b,0)).join(', ')}¢.`,unit:'¢'});
-  const p=ri(r,10,tot>20?tot-1:45),have=Math.max(tot,p+ri(r,1,30));return IN(`You have ${have}¢ and buy a sticker for ${p}¢. How many cents are left?`,have-p,{ex:`${have} − ${p} = ${have-p}¢.`})}},
+ g:mix(QT.money)},
 {id:'measure',t:'Measuring length',d:'Use a ruler in centimeters',sym:'cm',
  learn:'Line the object up with the <b>0</b> on the ruler, then read the number at its end. If it doesn\'t start at 0, subtract the start from the end.',
  ex:'A pencil from 2 to 9 is 9 − 2 = 7 centimeters long.',
- g:(r,h)=>{const s=h||r()<.3?ri(r,1,5):0,len=ri(r,2,h?9:10);return MC(s?'The pencil does not start at 0. How many centimeters long is it?':'How many centimeters long is the pencil?',len,mk(len,r,3,1),{art:ruler(s,len),ex:s?`It goes from ${s} to ${s+len}, and ${s+len} − ${s} = ${len} cm.`:`It ends at ${len}, so it is ${len} cm long.`})}}
+ g:mix(QT.measure)}
 ];
 
 /* ---------- WORLD 2: Coral Garden, 3rd to 5th grade ---------- */
@@ -198,71 +354,211 @@ const W2=[
 ];
 
 /* ---------- WORLD 3: Kelp Forest, 6th to 8th grade ---------- */
+/* ---------- Kelp Forest question templates (engine: see the top of the file) ---------- */
+
+/* ---- Level 1: negative numbers ---- */
+const COLD=['Anchorage','Duluth','Fargo','Reykjavik','Calgary','Oslo','Winnipeg','Helsinki'];
+const lineArt=(lo,hi,m)=>hi-lo<=26?numLine(lo,hi,m):undefined;
+QT.int=[
+ (r,h)=>{const a=ri(r,h?-24:-9,5),b=ri(r,3,h?22:10),e=a+b;return QQ(h)(`It is ${neg(a)}°C in ${pick(r,COLD)} at night. By noon it warms up ${b} degrees. What is the temperature at noon?`,e,mk(e,r,4),{art:lineArt(Math.floor((Math.min(a,e)-2)/2)*2,Math.ceil((Math.max(a,e)+2)/2)*2,a),unit:'°C',ex:`${neg(a)} + ${b} = ${neg(e)}.`})},
+ (r,h)=>{const a=ri(r,h?-6:-2,14),b=ri(r,3,h?24:12),e=a-b;return QQ(h)(`At noon in ${pick(r,COLD)} it is ${neg(a)}°C. By midnight it drops ${b} degrees. What is the temperature at midnight?`,e,mk(e,r,4),{unit:'°C',ex:`${neg(a)} − ${b} = ${neg(e)}.`})},
+ (r,h)=>{const R=h?18:12,a=ri(r,-R,R),b=ri(r,-R,R);return QQ(h)('Add.',a+b,mk(a+b,r,5),{big:`${neg(a)} + ${b<0?'('+neg(b)+')':b}`,ex:`${neg(a)} + ${pn(b)} = ${neg(a+b)}.`})},
+ (r,h)=>{const R=h?18:10,a=ri(r,-R,R),b=ri(r,-R,R);return QQ(h)('Subtract.',a-b,mk(a-b,r,5),{big:`${neg(a)} − ${b<0?'('+neg(b)+')':b}`,ex:b<0?`Subtracting a negative means adding: ${neg(a)} + ${-b} = ${neg(a-b)}.`:`${neg(a)} − ${b} = ${neg(a-b)}.`})},
+ (r,h)=>{const a=-ri(r,h?20:5,h?90:40),b=ri(r,5,h?70:30),up=r()<.5,e=up?a+b:a-b;return QQ(h)(`${pick(r,['A submarine','A diver','A research robot','A dolphin'])} is at ${neg(a)} m, where 0 m is sea level. It ${up?'rises':'dives'} ${b} m. What is its new position, in meters?`,e,mk(e,r,6),{unit:'m',ex:`${neg(a)} ${up?'+':'−'} ${b} = ${neg(e)} m.`})},
+ (r,h)=>{const n=pick(r,PEOPLE),a=ri(r,5,h?60:30),b=ri(r,5,h?80:40),dep=r()<.5,e=dep?b-a:-a-b;return QQ(h)(`${n}'s account balance is −$${a} (money owed). ${dep?`A deposit of $${b} is made`:`A withdrawal of $${b} is made`}. What is the balance now, in dollars?`,e,mk(e,r,6),{ex:`${neg(-a)} ${dep?'+':'−'} ${b} = ${neg(e)}.`})},
+ (r,h)=>{const s=new Set(),most=r()<.5;while(s.size<4)s.add(h?ri(r,-20,-1):ri(r,-15,15));const v=[...s],a=most?Math.max(...v):Math.min(...v);return MC(`Which number is the ${most?'greatest':'least'}?`,a,shuf(v.slice(),r),{ex:`On a number line, numbers farther ${most?'right':'left'} are ${most?'greater':'less'}. So ${neg(a)} is the ${most?'greatest':'least'}.`})},
+ (r,h)=>{const both=h&&r()<.4;let a=-ri(r,2,h?20:9),b=both?-ri(r,2,20):ri(r,2,h?20:9);if(a===b)b=both?b-1:b+1;if(!both&&r()<.5)[a,b]=[b,a];const d=Math.abs(a-b);return QQ(h)(`On a number line, how far apart are ${neg(a)} and ${neg(b)}?`,d,mk(d,r,4,1),{ex:`The distance is the bigger number minus the smaller one: ${neg(Math.max(a,b))} − ${pn(Math.min(a,b))} = ${d}.`})},
+ (r,h)=>{const hi=ri(r,h?-2:2,h?12:14),lo=-ri(r,3,h?25:12),d=hi-lo;return QQ(h)(`The highest temperature in ${pick(r,COLD)} this week was ${neg(hi)}°C and the lowest was ${neg(lo)}°C. How many degrees warmer was the high than the low?`,d,mk(d,r,4,1),{unit:'degrees',ex:`${neg(hi)} − ${pn(lo)} = ${neg(hi)} + ${-lo} = ${d}.`})},
+ (r,h)=>{const n=pick(r,PEOPLE),R=h?15:9;let a,b,c;do{a=ri(r,-R,R);b=ri(r,-R,R);c=ri(r,-R,R)}while(!a||!b||!c||[a,b,c].every(x=>x>0)||[a,b,c].every(x=>x<0));const t=a+b+c;return QQ(h)(`In a game, ${n} scores ${neg(a)} points in round 1, ${neg(b)} in round 2 and ${neg(c)} in round 3. What is the total score?`,t,mk(t,r,5),{ex:`${neg(a)} + ${pn(b)} = ${neg(a+b)}, then ${neg(a+b)} + ${pn(c)} = ${neg(t)}.`})},
+ (r,h)=>{const R=h?15:9,a=ri(r,-R,R)||3,b=ri(r,-R,R)||-4,minus=h&&r()<.5,v=Math.abs(a)+(minus?-1:1)*Math.abs(b);return QQ(h)('Work it out. The bars | | mean absolute value, the distance from zero.',v,mk(v,r,4),{big:`|${neg(a)}| ${minus?'−':'+'} |${neg(b)}|`,ex:`|${neg(a)}| = ${Math.abs(a)} and |${neg(b)}| = ${Math.abs(b)}, so ${Math.abs(a)} ${minus?'−':'+'} ${Math.abs(b)} = ${neg(v)}.`})}
+];
+
+/* ---- Level 2: order of operations ---- */
+const OPS_P='Work it out in the right order.';
+const STUFF=[['boxes','pencils','loose pencils'],['packs','stickers','extra stickers'],['trays','muffins','extra muffins'],['bags','marbles','extra marbles'],['rows','chairs','extra chairs'],['crates','oranges','extra oranges']];
+QT.ops=[
+ (r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),d=h?ri(r,1,a+b*c-1):0,v=a+b*c-d;return QQ(h)(OPS_P,v,near(v,[(a+b)*c-d,a*b+c-d,v+d,a+b+c-d,v+a],r,0),{big:`${a} + ${b} × ${c}${h?` − ${d}`:''}`,ex:`${b} × ${c} = ${b*c} first. Then ${a} + ${b*c}${h?` − ${d}`:''} = ${v}.`})},
+ (r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,h?4:2,h?9:6),d=h?ri(r,1,c-2):0,v=h?(a+b)*(c-d):(a+b)*c;return QQ(h)(OPS_P,v,near(v,h?[a+b*(c-d),(a+b)*c-d,(a+b)*c,a+b*c-d]:[a+b*c,(a+b)*c-a,v+c,v-c],r,0),{big:h?`(${a} + ${b}) × (${c} − ${d})`:`(${a} + ${b}) × ${c}`,ex:h?`Brackets first: ${a+b} and ${c-d}. Then ${a+b} × ${c-d} = ${v}.`:`Brackets first: ${a+b}. Then ${a+b} × ${c} = ${v}.`})},
+ (r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),d=ri(r,2,5),e=h?ri(r,1,a+b*c-1):0,v=a+b*c-e;return QQ(h)(OPS_P,v,near(v,[a*d+b*c-e,(a+b)*c-e,a+b*c,v+e],r,0),{big:`${a*d} ÷ ${d} + ${b} × ${c}${h?` − ${e}`:''}`,ex:`${a*d} ÷ ${d} = ${a} and ${b} × ${c} = ${b*c}. Then ${a} + ${b*c}${h?` − ${e}`:''} = ${v}.`})},
+ (r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),v=h?a+c*c*b:a+c*c;return QQ(h)(OPS_P,v,near(v,h?[(a+c)*(a+c)*b,a+c*c+b,(a+c*c)*b,a+c*b]:[(a+c)*(a+c),a+2*c,a*c+c,a+c*c+c],r,0),{big:h?`${a} + ${c}${sup(2)} × ${b}`:`${a} + ${c}${sup(2)}`,ex:h?`Power first: ${c}${sup(2)} = ${c*c}. Then × ${b} = ${c*c*b}. Then + ${a} = ${v}.`:`Power first: ${c}${sup(2)} = ${c*c}. Then + ${a} = ${v}.`})},
+ (r,h)=>{const b=ri(r,2,9),c=ri(r,2,6),a=b*c+ri(r,1,12),d=h?ri(r,2,9):0,v=a-b*c+d;return QQ(h)(OPS_P,v,near(v,[(a-b)*c+d,a-b*c-d,a-b+c+d,v+b],r,0),{big:`${a} − ${b} × ${c}${h?` + ${d}`:''}`,ex:`${b} × ${c} = ${b*c} first. Then ${a} − ${b*c}${h?` + ${d}`:''} = ${v}.`})},
+ (r,h)=>{const n=pick(r,PEOPLE),[g,it,xt]=pick(r,STUFF),b=ri(r,3,9),c=ri(r,2,7),a=ri(r,2,15),d=h?ri(r,1,a+b*c-1):0,v=a+b*c-d;return QQ(h)(`${n} has ${c} ${g} with ${b} ${it} in each, plus ${a} ${xt}.${h?` Then ${d} ${it} are given away.`:''} How many ${it} does ${n} have${h?' left':' in all'}?`,v,near(v,[(a+b)*c-d,b*c-d,a+b+c-d,v+d],r,0),{ex:`${c} × ${b} = ${b*c}. Add ${a}: ${b*c+a}.${h?` Take away ${d}: ${v}.`:''}`})},
+ (r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),E=[[`${a} + ${b} × ${c}`,'The multiplication'],[`(${a} + ${b}) × ${c}`,'The addition inside the brackets'],[`${a} + ${b*c} ÷ ${c}`,'The division'],[`${a} + ${b}${sup(2)}`,'The power'],[`${a} + ${b} × ${c}${sup(2)}`,'The power'],[`(${a} + ${b})${sup(2)} ÷ ${c}`,'The addition inside the brackets']],[e,ans]=h?pick(r,E.slice(3)):pick(r,E.slice(0,4)),L=['The addition','The subtraction','The multiplication','The division','The power','The addition inside the brackets'].filter(x=>x!==ans&&!(ans==='The addition inside the brackets'&&x==='The addition'));return MC('Which step do you do first?',ans,shuf([ans,...shuf(L,r).slice(0,3)],r),{big:e,ex:`${ans==='The power'?'Powers':ans==='The multiplication'?'Multiplication':ans==='The division'?'Division':'Brackets'} come before addition and subtraction, so ${ans.toLowerCase()} is first.`})},
+ (r,h)=>{const c=ri(r,1,5),b=c+ri(r,2,6),a=ri(r,2,h?9:6),d=ri(r,2,h?20:9),v=a*(b-c)+d;return QQ(h)(OPS_P,v,near(v,[a*b-c+d,v+a,a*b-c*d,a*(b-c+d)],r,0),{big:`${a} × (${b} − ${c}) + ${d}`,ex:`Brackets first: ${b} − ${c} = ${b-c}. Then ${a} × ${b-c} = ${a*(b-c)}. Then + ${d} = ${v}.`})},
+ (r,h)=>{if(h){const a=ri(r,1,6),b=ri(r,1,6),s=(a+b)**2,c=ri(r,1,s-1),v=s-c;return IN(OPS_P,v,{big:`(${a} + ${b})${sup(2)} − ${c}`,ex:`Brackets first: ${a+b}. Power: ${a+b}${sup(2)} = ${s}. Then − ${c} = ${v}.`})}const a=ri(r,5,9),b=ri(r,4,9),c=ri(r,2,4),d=ri(r,2,4),v=a*b-c*d;return MC(OPS_P,v,near(v,[(a*b-c)*d,a*(b-c)*d,a*b-c-d,v+c*d],r,0),{big:`${a} × ${b} − ${c} × ${d}`,ex:`${a} × ${b} = ${a*b} and ${c} × ${d} = ${c*d}. Then ${a*b} − ${c*d} = ${v}.`})},
+ (r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),n=pick(r,PEOPLE);if(h)return MC(`${n} worked out ${a} × ${b}${sup(2)} and got ${(a*b)**2}. What mistake did ${n} make?`,'Multiplied before applying the power',shuf(['Multiplied before applying the power','Applied the power before multiplying','Forgot to multiply','Added instead of multiplying'],r),{ex:`The power comes first: ${b}${sup(2)} = ${b*b}, then ${a} × ${b*b} = ${a*b*b}. ${n} did ${a} × ${b} = ${a*b} first and squared that.`});return MC(`${n} worked out ${a} + ${b} × ${c} and got ${(a+b)*c}. What mistake did ${n} make?`,'Added before multiplying',shuf(['Added before multiplying','Multiplied before adding','Forgot to add','Used the wrong numbers'],r),{ex:`Multiplication comes first: ${b} × ${c} = ${b*c}, then ${a} + ${b*c} = ${a+b*c}. ${n} added ${a} + ${b} first.`})},
+ (r,h)=>{const b=ri(r,2,6),k=ri(r,2,9),a=b*k,c=ri(r,2,h?9:5),d=h?ri(r,1,9):0,v=k*c+d;return QQ(h)('Work it out. Division and multiplication are on the same level, so go left to right.',v,near(v,[a/(b*c)+d,a/b+c+d,v-d,v+b].filter(Number.isInteger),r,0),{big:`${a} ÷ ${b} × ${c}${h?` + ${d}`:''}`,ex:`${a} ÷ ${b} = ${k}, then ${k} × ${c} = ${k*c}${h?`, then + ${d} = ${v}`:''}.`})}
+];
+
+/* ---- Level 3: ratios and rates ---- */
+const MOVE=[['car',35,75],['bus',30,60],['train',60,110],['cyclist',8,18],['runner',6,12],['boat',10,28],['plane',400,520]];
+const RECIPE=[['flour','cups','cookies'],['milk','cups','pancakes'],['rice','cups','servings'],['paint','liters','fence panels'],['sand','buckets','sandcastles'],['dough','kilograms','pizzas']];
+const PAIRS=[['clownfish','tangs'],['crabs','starfish'],['seals','otters'],['turtles','rays'],['kayaks','canoes'],['guitars','drums'],['cats','dogs'],['red tiles','blue tiles']];
+const BUYS=['notebooks','juice boxes','granola bars','pencils','sticker sheets','apples','batteries'];
+const BEADS=['beads','balloons','ribbons','tiles','cards'],COLS=['red','blue','green','yellow'];
+QT.ratio=[
+ (r,h)=>{const[v,lo,hi]=pick(r,MOVE);let u=ri(r,lo,hi),t=ri(r,2,6);if(h){t=pick(r,[1.5,2.5,3.5]);u=2*ri(r,Math.ceil(lo/2),Math.floor(hi/2))}const d=u*t;return QQ(h)(`A ${v} covers ${d} miles in ${t} hours. How many miles per hour is that?`,u,mk(u,r,Math.max(4,u/8|0),1),{ex:`${d} ÷ ${t} = ${u} miles per hour.`})},
+ (r,h)=>{const[ing,u,pr]=pick(r,RECIPE),c=ri(r,2,5),base=2*ri(r,2,6),k=ri(r,2,5),m=h?k+.5:k,tar=base*m,v=c*m;return IN(`To make ${base} ${pr} you need ${c} ${u} of ${ing}. How many ${u} of ${ing} do you need to make ${tar} ${pr}?`,v,{ex:`${tar} ${pr} is ${m} times ${base}, so you need ${c} × ${m} = ${v} ${u}.`})},
+ (r,h)=>{const[A,B]=pick(r,PAIRS);let a,b;do{a=ri(r,1,h?11:5);b=ri(r,1,h?11:9)}while(a===b||gcd(a,b)!==1);const g=ri(r,2,h?12:6),ans=`${a} : ${b}`;return MC(`A display has ${a*g} ${A} and ${b*g} ${B}. What is the ratio of ${A} to ${B} in simplest form?`,ans,mkS(ans,[`${b} : ${a}`,`${a*g} : ${b}`,`${a} : ${b*g}`,`${a+1} : ${b}`,`${a} : ${b+1}`],r),{ex:`Divide both numbers by ${g}: ${a*g} : ${b*g} = ${a} : ${b}.`})},
+ (r,h)=>{const it=pick(r,BUYS),same=h&&r()<.3,U=[50,60,75,80,100,120,125,150,200];let n1=ri(r,2,6),n2=ri(r,2,8);while(n2===n1)n2=ri(r,2,8);const u1=pick(r,U);let u2=same?u1:pick(r,U);while(!same&&u2===u1)u2=pick(r,U);const ans=u1===u2?'They cost the same per item':u1<u2?'Store A':'Store B';return MC(`Store A sells ${n1} ${it} for ${money(n1*u1/100)}. Store B sells ${n2} ${it} for ${money(n2*u2/100)}. Which store has the better price per item?`,ans,shuf(['Store A','Store B','They cost the same per item'],r),{ex:`Store A: ${money(n1*u1/100)} ÷ ${n1} = ${money(u1/100)} each. Store B: ${money(n2*u2/100)} ÷ ${n2} = ${money(u2/100)} each.`})},
+ (r,h)=>{const th=pick(r,BEADS),[cA,cB]=shuf(COLS.slice(),r),g=ri(r,2,h?5:4);let a,b;do{a=ri(r,1,h?9:6);b=ri(r,1,h?9:6)}while(a===b);const R=a*g,B=b*g,tot=R+B,ans=rs(R,tot);return MC(`A bag holds ${R} ${cA} ${th} and ${B} ${cB} ${th}. What is the ratio of ${cA} ${th} to all the ${th}, in simplest form?`,ans,mkS(ans,[rs(R,B),rs(tot,R),rs(B,tot),rs(R,tot+1)],r),{ex:`There are ${R} + ${B} = ${tot} ${th} in all. ${R} : ${tot} simplifies to ${ans}.`})},
+ (r,h)=>{const[A,B]=pick(r,PAIRS);let a,b;do{a=ri(r,2,6);b=ri(r,2,9)}while(a===b||gcd(a,b)!==1);const k=ri(r,2,h?9:6),rev=h&&r()<.5,v=rev?a*k:b*k,known=rev?b*k:a*k;return QQ(h)(`The ratio of ${A} to ${B} is ${a} : ${b}. If there are ${known} ${rev?B:A}, how many ${rev?A:B} are there?`,v,mk(v,r,Math.max(3,k),1),{ex:`${known} is ${k} times ${rev?b:a}, so multiply ${rev?a:b} by ${k}: ${v}.`})},
+ (r,h)=>{const[v,lo,hi]=pick(r,MOVE.filter(x=>x[0]!=='plane')),u=2*ri(r,Math.ceil(lo/2),Math.floor(hi/2)),t=h?pick(r,[.5,1.5,2.5]):ri(r,2,5),d=u*t;return h?IN(`A ${v} travels at ${u} miles per hour. How many minutes does it take to go ${d} miles?`,t*60,{ex:`${d} ÷ ${u} = ${t} hours, and ${t} × 60 = ${t*60} minutes.`}):MC(`A ${v} travels at ${u} miles per hour. How many hours does it take to go ${d} miles?`,t,mk(t,r,2,1),{ex:`${d} ÷ ${u} = ${t} hours.`})},
+ (r,h)=>{const it=pick(r,BUYS),n=ri(r,3,h?12:8),u=pick(r,[25,50,75,125,150,175,225,250]),tot=n*u;return h?IN(`${n} ${it} cost ${money(tot/100)}. How many dollars does one cost?`,u/100,{ex:`${money(tot/100)} ÷ ${n} = ${money(u/100)}.`}):MC(`${n} ${it} cost ${money(tot/100)}. How much does one cost?`,money(u/100),mkS(money(u/100),[...new Set([u+25,u+50,u+100,u-25,u*2,u*3,n*u/2,tot/n*2].filter(x=>x>0&&x!==u))].map(x=>money(x/100)),r),{ex:`${money(tot/100)} ÷ ${n} = ${money(u/100)}.`})},
+ (r,h)=>{const k=pick(r,[2,5,10,20,25,50]),d=ri(r,3,h?18:9),a=pick(r,['hiking trail','ferry route','coast road']);return h?IN(`On a map, 1 cm stands for ${k} km. A ${a} is ${d*k} km long in real life. How long is it on the map, in cm?`,d,{ex:`${d*k} ÷ ${k} = ${d} cm.`}):MC(`On a map, 1 cm stands for ${k} km. On the map a ${a} is ${d} cm long. How long is it in real life, in km?`,d*k,mk(d*k,r,Math.max(4,k),1),{ex:`${d} × ${k} = ${d*k} km.`})},
+ (r,h)=>{const[x,y]=shuf(PEOPLE.slice(),r),a=ri(r,1,5);let b;do{b=ri(r,2,7)}while(b===a);const u=pick(r,[2,3,4,5,10]),tot=(a+b)*u,v=h?Math.abs(a-b)*u:a*u;return QQ(h)(`${x} and ${y} share $${tot} in the ratio ${a} : ${b}. ${h?'How many more dollars does the bigger share get than the smaller share?':`How many dollars does ${x} get?`}`,v,mk(v,r,Math.max(3,u),1),{ex:`${a} + ${b} = ${a+b} parts. $${tot} ÷ ${a+b} = $${u} per part. ${h?`The shares are ${a*u} and ${b*u}, which differ by $${v}.`:`${x} gets ${a} × ${u} = $${v}.`}`})}
+];
+
+/* ---- Level 4: percents ---- */
+const ITEMS=[['pair of sneakers',[40,60,80,120]],['hoodie',[20,40,60,80]],['backpack',[20,40,60]],['pair of headphones',[40,60,80,100,120]],['skateboard',[60,80,100,120]],['video game',[40,60]],['jacket',[60,80,100,120,140]],['scooter',[80,100,120,160,200]]];
+const PLACES=[['town','people'],['school','students'],['aquarium','visitors a day'],['video','views']];
+const FALLS=[['pond','fish'],['store','customers a day'],['team','fans at each game'],['library','books']];
+const pcs=(r,h)=>pick(r,h?[15,35,45,55,65,85]:[10,20,25,30,40,50]);
+QT.pct=[
+ (r,h)=>{const[it,P]=pick(r,ITEMS),p=pcs(r,h),pr=pick(r,P),off=p*pr/100,sale=pr-off;return h?IN(`A ${it} costs $${pr} and is ${p}% off. What is the sale price, in dollars?`,sale,{ex:`${p}% of $${pr} is $${off}. $${pr} − $${off} = $${sale}.`}):MC(`A ${it} costs $${pr} and is ${p}% off. What is the sale price?`,`$${sale}`,mkS(`$${sale}`,[`$${off}`,`$${pr-p}`,`$${pr+off}`,`$${sale+5}`],r),{ex:`${p}% of $${pr} is $${off}. $${pr} − $${off} = $${sale}.`})},
+ (r,h)=>{const p=pick(r,[15,18,20]),b=pick(r,[20,40,50,60,80]),tip=p*b/100,sv=pick(r,['meal','taxi ride','haircut','pizza delivery']);return h?IN(`Your ${sv} costs $${b}. You leave ${p===18?'an':'a'} ${p}% tip. What is the total you pay, in dollars?`,b+tip,{ex:`Tip: ${p/100} × ${b} = ${money(tip)}. Total: ${money(b)} + ${money(tip)} = ${money(b+tip)}.`}):MC(`Your ${sv} costs $${b}. You leave ${p===18?'an':'a'} ${p}% tip. How much is the tip?`,money(tip),mkS(money(tip),[money(tip*2),money(p),money(b/p),money(tip+1)],r),{ex:`${p/100} × ${b} = ${money(tip)}.`})},
+ (r,h)=>{const n=pick(r,PEOPLE);let w,part,p;do{w=pick(r,[20,25,40,50,80,100,200]);part=ri(r,1,w-1);p=part*100/w}while(!Number.isInteger(p)||p<5||p>95||(h&&p%10===0));return IN(`${n} got ${part} out of ${w} questions right. What percent is that?`,p,{unit:'%',ex:`${part} ÷ ${w} = ${p/100} = ${p}%.`})},
+ (r,h)=>{const[it,P]=pick(r,ITEMS),pr=pick(r,P),t=pick(r,h?[6,7.5,8,9]:[5,6,8,10]),tax=pr*t/100,tot=pr+tax;return h?IN(`A ${it} costs ${money(pr)} before tax. The sales tax is ${t}%. What is the total you pay, in dollars?`,tot,{ex:`Tax: ${t/100} × ${pr} = ${money(tax)}. Total: ${money(pr)} + ${money(tax)} = ${money(tot)}.`}):MC(`A ${it} costs ${money(pr)} before tax. The sales tax is ${t}%. What is the total you pay?`,money(tot),mkS(money(tot),[money(tax),money(pr-tax),money(pr+t),money(tot+1)],r),{ex:`Tax: ${t/100} × ${pr} = ${money(tax)}. Total: ${money(pr)} + ${money(tax)} = ${money(tot)}.`})},
+ (r,h)=>{const p=pick(r,h?[15,35,45,65,85]:[10,20,25,50,75]),n=pick(r,[40,60,80,120,160,200,240]),v=p*n/100;return QQ(h)(`What is ${p}% of ${n}?`,v,mk(v,r,Math.max(3,v/4|0),1),{ex:`${p}% of ${n} = ${p/100} × ${n} = ${v}.`})},
+ (r,h)=>{const[pl,u]=pick(r,PLACES),n=pick(r,[200,400,500,600,800,1000]),p=pick(r,h?[15,35,45]:[5,10,20,25,50]),v=n*(100+p)/100;return QQ(h)(`A ${pl} has ${comma(n)} ${u}. The number grows by ${p}%. How many ${u} are there now?`,v,mk(v,r,Math.max(5,n/20|0),1),{ex:`${p}% of ${comma(n)} is ${comma(n*p/100)}. ${comma(n)} + ${comma(n*p/100)} = ${comma(v)}.`})},
+ (r,h)=>{const[pl,u]=pick(r,FALLS),n=pick(r,[200,400,500,600,800,1000]),p=pick(r,h?[15,35,45]:[5,10,20,25,50]),v=n*(100-p)/100;return QQ(h)(`A ${pl} had ${comma(n)} ${u}. The number falls by ${p}%. How many ${u} are there now?`,v,mk(v,r,Math.max(5,n/20|0),1),{ex:`${p}% of ${comma(n)} is ${comma(n*p/100)}. ${comma(n)} − ${comma(n*p/100)} = ${comma(v)}.`})},
+ (r,h)=>{const[it]=pick(r,ITEMS),p=pick(r,h?[10,20,30,40,60]:[25,50]),o=pick(r,h?[40,50,60,80,90,120,150,200]:[40,60,80,100,120,200]),sale=o*(100-p)/100;return QQ(h)(`After a ${p}% discount, a ${it} costs $${sale}. What was the original price, in dollars?`,o,near(o,[sale,sale+sale*p/100,o-p,sale+p],r,1),{ex:`The sale price is ${100-p}% of the original, so ${(100-p)/100} × original = ${sale}. Original = ${sale} ÷ ${(100-p)/100} = ${o}.`})},
+ (r,h)=>{const b=pick(r,h?[8,40,200]:[2,4,5,10,20,25,50]),a=ri(r,1,b-1),p=a*100/b;return h?IN(`What percent is ${a}/${b}?`,p,{tol:.06,unit:'%',ex:`${a} ÷ ${b} = ${+(a/b).toFixed(4)}, and ${+(a/b).toFixed(4)} × 100 = ${p}%.`}):MC(`What percent is ${a}/${b}?`,`${p}%`,near(p,[100/b,a,100-p,p+10],r,1).map(x=>`${x}%`),{ex:`${a} ÷ ${b} = ${p/100}, which is ${p}%.`})},
+ (r,h)=>{const pool=[40,60,80,100,120,160,200];let A,B,p,q,L,R;do{A=pick(r,pool);B=pick(r,pool);p=pcs(r,h);q=pcs(r,h);L=`${p}% of ${A}`;R=`${q}% of ${B}`}while(L===R);const x=p*A/100,y=q*B/100,ans=x===y?'They are equal':x>y?L:R;return MC('Which is greater?',ans,shuf([L,R,'They are equal'],r),{ex:`${L} = ${x} and ${R} = ${y}.`})},
+ (r,h)=>{const p=pick(r,h?[125,150,175,240,0.5,2.5,4.5]:[5,8,15,25,30,45,60,75,90]),ans=String(+(p/100).toFixed(4)),wr=[String(+(p/10).toFixed(3)),String(+(p/1000).toFixed(5)),String(p)].filter(x=>x!==ans);return MC(`Write ${p}% as a decimal.`,ans,mkS(ans,wr,r),{ex:`Divide by 100: ${p} ÷ 100 = ${ans}.`})}
+];
+
+/* ---- Level 5: solving equations ---- */
+const THINGS=['stickers','trading cards','shells','coins','marbles','books'];
+const RENT=[['taxi','mile','miles'],['scooter rental','minute','minutes'],['kayak rental','hour','hours'],['bike rental','hour','hours']];
+const EQ='Solve for x:  ';
+QT.eq=[
+ (r,h)=>{const x=ri(r,-6,12),b=ri(r,1,15);return IN(`${EQ}x + ${b} = ${neg(x+b)}`,x,{ex:`Subtract ${b} from both sides: x = ${neg(x)}.`})},
+ (r,h)=>{const x=ri(r,-6,12),b=ri(r,1,15);return IN(`${EQ}x − ${b} = ${neg(x-b)}`,x,{ex:`Add ${b} to both sides: x = ${neg(x)}.`})},
+ (r,h)=>{const x=ri(r,-6,12),a=ri(r,2,9);return IN(`${EQ}${a}x = ${neg(a*x)}`,x,{ex:`Divide both sides by ${a}: x = ${neg(x)}.`})},
+ (r,h)=>{const a=ri(r,2,h?9:6),c=ri(r,-5,10),b=ri(r,1,12);return h?IN(`${EQ}x ÷ ${a} + ${b} = ${neg(c+b)}`,a*c,{ex:`Subtract ${b}: x ÷ ${a} = ${neg(c)}. Multiply by ${a}: x = ${neg(a*c)}.`}):IN(`${EQ}x ÷ ${a} = ${neg(c)}`,a*c,{ex:`Multiply both sides by ${a}: x = ${neg(a*c)}.`})},
+ (r,h)=>{const x=ri(r,-6,h?15:12),a=ri(r,2,9),b=ri(r,1,h?25:15);return IN(`${EQ}${a}x + ${b} = ${neg(a*x+b)}`,x,{ex:`Subtract ${b}: ${a}x = ${neg(a*x)}. Divide by ${a}: x = ${neg(x)}.`})},
+ (r,h)=>{const x=ri(r,-6,h?15:12),a=ri(r,2,9),b=ri(r,1,h?25:15);return IN(`${EQ}${a}x − ${b} = ${neg(a*x-b)}`,x,{ex:`Add ${b}: ${a}x = ${neg(a*x)}. Divide by ${a}: x = ${neg(x)}.`})},
+ (r,h)=>{const x=ri(r,-4,10),a=ri(r,2,h?9:4),b=ri(r,1,h?9:6);return IN(`${EQ}${a}(x + ${b}) = ${neg(a*(x+b))}`,x,{ex:`Divide both sides by ${a}: x + ${b} = ${neg(x+b)}. Subtract ${b}: x = ${neg(x)}.`})},
+ (r,h)=>{const n=pick(r,PEOPLE),th=pick(r,THINGS),gain=r()<.5,b=ri(r,3,20),x=ri(r,gain?5:b+3,40);return IN(`${n} had some ${th}. After ${gain?`getting ${b} more`:`giving away ${b}`}, ${n} has ${gain?x+b:x-b} ${th}. How many ${th} did ${n} start with?`,x,{ex:gain?`x + ${b} = ${x+b}, so x = ${x+b} − ${b} = ${x}.`:`x − ${b} = ${x-b}, so x = ${x-b} + ${b} = ${x}.`})},
+ (r,h)=>{const[sv,un,uns]=pick(r,RENT),n=pick(r,PEOPLE),a=ri(r,2,h?9:5),b=ri(r,3,h?20:12),x=ri(r,2,h?15:10),c=b+a*x;return IN(`A ${sv} costs $${b} to start plus $${a} per ${un}. ${n} paid $${c} in total. How many ${uns} did ${n} use?`,x,{ex:`Subtract the starting fee: ${c} − ${b} = ${c-b}. Divide by ${a}: ${c-b} ÷ ${a} = ${x} ${uns}.`})},
+ (r,h)=>{const x=ri(r,-5,12),a=ri(r,2,h?9:6),b=ri(r,1,12);return h?MC(`Which value of x makes ${a}(x + ${b}) = ${neg(a*(x+b))} true?`,x,near(x,[x+1,x-1,-x,x+b].filter(Number.isInteger),r),{ex:`Try x = ${neg(x)}: ${a} × (${neg(x)} + ${b}) = ${a} × ${pn(x+b)} = ${neg(a*(x+b))}. It works.`}):MC(`Which value of x makes ${a}x + ${b} = ${neg(a*x+b)} true?`,x,near(x,[x+1,x-1,-x,a*x+b-b].filter(z=>Number.isInteger(z)&&z!==x),r),{ex:`Try x = ${neg(x)}: ${a} × ${pn(x)} + ${b} = ${neg(a*x)} + ${b} = ${neg(a*x+b)}. It works.`})},
+ (r,h)=>{const k=ri(r,2,6);let a;do{a=ri(r,2,9)}while(a===k);const c=ri(r,10,40),ty=ri(r,0,2),ph=[`${a} more than ${k} times a number is ${c}`,`${k} times the sum of a number and ${a} is ${c}`,`${a} less than ${k} times a number is ${c}`][ty],F=[`${k}x + ${a} = ${c}`,`${k}(x + ${a}) = ${c}`,`${k}x − ${a} = ${c}`],ans=F[ty],xs=['"more than" means add after multiplying: kx + a.','"times the sum" means add first, inside brackets: k(x + a).','"less than" means subtract after multiplying: kx − a.'][ty];return MC(`Which equation matches this sentence? "${ph[0].toUpperCase()+ph.slice(1)}."`,ans,shuf([ans,...F.filter(f=>f!==ans),`${a}x + ${k} = ${c}`],r),{ex:`${xs} So the equation is ${ans}.`})},
+ (r,h)=>{const x=ri(r,-8,10)||3,a=ri(r,2,9),b=ri(r,1,15);return h?IN(`${EQ}−${a}x = ${neg(-a*x)}`,x,{ex:`Divide both sides by −${a}: x = ${neg(-a*x)} ÷ (−${a}) = ${neg(x)}.`}):IN(`${EQ}${b} + x = ${neg(x+b)}`,x,{ex:`Subtract ${b} from both sides: x = ${neg(x)}.`})}
+];
+QT.eqH=[3,4,5,6,8,9,10,11];
+
+/* ---- Level 6: circles, triangles and prisms ---- */
+const OBJ_TRI=[['triangular sail','m'],['triangular flag','cm'],['triangular garden bed','m'],['triangular pennant','cm']];
+const OBJ_CIRC=[['circular pool','m'],['round trampoline','m'],['pizza','in'],['clock face','cm'],['round rug','m'],['drum top','cm']];
+const PI=3.14;
+QT.geo2=[
+ (r,h)=>{const[o,u]=pick(r,OBJ_TRI),b=h?ri(r,5,25):2*ri(r,2,9),hh=ri(r,2,h?18:10),v=b*hh/2;return QQ(h)(`A ${o} has a base of ${b} ${u} and a height of ${hh} ${u}. What is its area?`,v,mk(v,r,8,1),{unit:`${u}²`,tol:.01,ex:`½ × ${b} × ${hh} = ${v} ${u}².`})},
+ (r,h)=>{const[o,u]=pick(r,OBJ_CIRC),rr=ri(r,1,h?15:10),a=+(PI*rr*rr).toFixed(2);return IN(`A ${o} has radius ${rr} ${u}. What is its area? Use π = 3.14.`,a,{tol:.6,unit:`${u}²`,ex:`3.14 × ${rr}² = 3.14 × ${rr*rr} = ${a} ${u}².`})},
+ (r,h)=>{const[o,u]=pick(r,[['bike wheel','in'],['round table','m'],['circular track','m'],['frisbee','cm']]),rr=h?ri(r,5,30):ri(r,2,15),c=+(2*PI*rr).toFixed(2);return h?IN(`A ${o} has diameter ${2*rr} ${u}. What is its circumference? Use π = 3.14.`,c,{tol:.6,unit:u,ex:`Circumference = π × diameter = 3.14 × ${2*rr} = ${c} ${u}.`}):IN(`A ${o} has radius ${rr} ${u}. What is its circumference? Use π = 3.14.`,c,{tol:.6,unit:u,ex:`2 × 3.14 × ${rr} = ${c} ${u}.`})},
+ (r,h)=>{if(h){const[l,w,hh]=shuf(pick(r,[[50,40,30],[60,30,40],[80,50,40],[100,40,50],[50,30,40],[40,25,30]]).slice(),r),v=l*w*hh/1000;return IN(`A fish tank is ${l} cm long, ${w} cm wide and ${hh} cm tall. How many liters of water can it hold? (1 liter = 1,000 cm³)`,v,{art:boxArt(l,w,hh),unit:'liters',ex:`${l} × ${w} × ${hh} = ${comma(l*w*hh)} cm³. ${comma(l*w*hh)} ÷ 1,000 = ${v} liters.`})}const l=ri(r,3,12),w=ri(r,2,9),hh=ri(r,2,8),v=l*w*hh;return MC(`A box is ${l} cm long, ${w} cm wide and ${hh} cm tall. What is its volume?`,v,mk(v,r,Math.max(6,v/6|0),1),{art:boxArt(l,w,hh),unit:'cm³',ex:`${l} × ${w} × ${hh} = ${v} cm³.`})},
+ (r,h)=>{const L=ri(r,3,12),b=2*ri(r,2,6),t=ri(r,2,9),A=b*t/2;if(h)return IN(`A tent is a triangular prism. Its triangular end has a base of ${b} m and a height of ${t} m, and the tent is ${L} m long. What is its volume?`,A*L,{unit:'m³',ex:`Area of the end: ½ × ${b} × ${t} = ${A} m². Volume = ${A} × ${L} = ${A*L} m³.`});return MC(`A prism has a triangular end with an area of ${A} m² and it is ${L} m long. What is its volume?`,A*L,mk(A*L,r,Math.max(5,A),1),{unit:'m³',ex:`Volume = area of the base × length = ${A} × ${L} = ${A*L} m³.`})},
+ (r,h)=>{const d=2*ri(r,h?5:2,h?20:10),a=+(PI*(d/2)**2).toFixed(2);return IN(`A round table has diameter ${d} m. What is its area? Use π = 3.14.`,a,{tol:.6,unit:'m²',ex:`The radius is half the diameter: ${d} ÷ 2 = ${d/2} m. Area = 3.14 × ${d/2}² = ${a} m².`})},
+ (r,h)=>{const b=2*ri(r,h?4:2,h?12:8),hh=ri(r,3,h?20:12),A=b*hh/2;return QQ(h)(`A triangle has an area of ${A} cm² and a base of ${b} cm. How tall is it?`,hh,mk(hh,r,3,1),{unit:'cm',ex:`Area = ½ × base × height, so ${A} = ½ × ${b} × height. ${A} × 2 = ${A*2}, and ${A*2} ÷ ${b} = ${hh} cm.`})},
+ (r,h)=>{const w=2*ri(r,2,h?8:5),hh=ri(r,2,h?9:6),t=ri(r,2,h?8:5),v=w*hh+w*t/2;return QQ(h)(`A house wall is a rectangle ${w} m wide and ${hh} m tall with a triangle on top for the roof. The triangle is ${w} m wide and ${t} m tall. What is the total area of the wall?`,v,mk(v,r,6,1),{unit:'m²',ex:`Rectangle: ${w} × ${hh} = ${w*hh}. Triangle: ½ × ${w} × ${t} = ${w*t/2}. Total: ${v} m².`})},
+ (r,h)=>{const rr=ri(r,2,h?12:8),a=+(PI*rr*rr/2).toFixed(2);return IN(`A semicircular pond has a radius of ${rr} m. What is its area? Use π = 3.14.`,a,{tol:.6,unit:'m²',ex:`A full circle: 3.14 × ${rr}² = ${+(PI*rr*rr).toFixed(2)}. Half of that is ${a} m².`})},
+ (r,h)=>{const d=pick(r,[20,30,40,50,60,80,100]),n=h?ri(r,3,8):1,lap=+(PI*d).toFixed(2),v=+(lap*n).toFixed(2);return IN(`A circular running track has a diameter of ${d} m. How far does a runner go ${n===1?'in one lap':`in ${n} laps`}? Use π = 3.14.`,v,{tol:.6,unit:'m',ex:`One lap: 3.14 × ${d} = ${lap} m.${n>1?` ${n} laps: ${lap} × ${n} = ${v} m.`:''}`})}
+];
+
+/* ---- Level 7: Pythagorean theorem ---- */
+const TRIP=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]],TRIP2=[...TRIP,[20,21,29],[9,40,41]];
+const tri=(r,h)=>{const t=pick(r,h?TRIP2:TRIP),s=h&&t[2]<=25?ri(r,1,3):1;return t.map(x=>x*s)};
+const LEG=[(c,a)=>`A ${c} ft ladder leans on a wall. Its foot is ${a} ft from the wall. How high up the wall does it reach, in feet?`,(c,a)=>`A ${c} m wire runs from the top of a pole to the ground ${a} m from the base of the pole. How tall is the pole, in meters?`,(c,a)=>`A kite string is ${c} m long and the kite is ${a} m away horizontally from the person flying it. How high is the kite, in meters?`,(c,a)=>`A ramp is ${c} ft long and stretches ${a} ft across the ground. How high is the top of the ramp, in feet?`];
+const DIAG=[['TV','inches wide','inches tall','inches'],['window','feet wide','feet tall','feet'],['picture frame','cm wide','cm tall','cm'],['tablet','cm wide','cm tall','cm']];
+QT.pyth=[
+ (r,h)=>{const[a,b,c]=tri(r,h);return IN('How long is the longest side (the hypotenuse)?',c,{art:rightTri(a,b,'?'),ex:`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}. √${c*c} = ${c}.`})},
+ (r,h)=>{const[a,b,c]=tri(r,h),sw=r()<.5,leg=sw?a:b,oth=sw?b:a;return IN(pick(r,LEG)(c,leg),oth,{art:rightTri(leg,'?',c),ex:`${c}² − ${leg}² = ${c*c} − ${leg*leg} = ${oth*oth}. √${oth*oth} = ${oth}.`})},
+ (r,h)=>{const[o,wu,hu,u]=pick(r,DIAG),t=pick(r,[[3,4,5],[5,12,13],[8,15,17]]),s=pick(r,h?[4,5,6,8,10]:[2,3,4]),[a,b,c]=t.map(x=>x*s);return IN(`A ${o} is ${a} ${wu} and ${b} ${hu}. How long is its diagonal, in ${u}?`,c,{unit:u,ex:`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}. √${c*c} = ${c} ${u}.`})},
+ (r,h)=>{const[a,b,c]=tri(r,h),ty=pick(r,[0,0,1,2]);let z=c;if(ty===1)z=c+ri(r,1,2);if(ty===2)z=c-1;const S=a*a+b*b,Z=z*z,less='No, the two shorter sides squared add up to less than the longest side squared',more='No, the two shorter sides squared add up to more than the longest side squared',yes='Yes, it is a right triangle',ans=S===Z?yes:S<Z?less:more;return MC(`A triangle has sides of ${a}, ${b} and ${z} cm. Is it a right triangle?`,ans,shuf([yes,less,more],r),{ex:`${a}² + ${b}² = ${S} and ${z}² = ${Z}. ${S===Z?'They are equal, so it is a right triangle.':'They are not equal, so it is not a right triangle.'}`})},
+ (r,h)=>{const[dx,dy,d]=pick(r,h?TRIP2:TRIP),x1=ri(r,-6,6),y1=ri(r,-6,6),sx=r()<.5?1:-1,sy=r()<.5?1:-1,x2=x1+sx*dx,y2=y1+sy*dy;return IN(`On a coordinate grid, point A is at (${neg(x1)}, ${neg(y1)}) and point B is at (${neg(x2)}, ${neg(y2)}). How far apart are A and B in a straight line?`,d,{ex:`The points are ${dx} apart across and ${dy} apart up or down. ${dx}² + ${dy}² = ${dx*dx+dy*dy}, and √${dx*dx+dy*dy} = ${d}.`})},
+ (r,h)=>{const[a,b,c]=tri(r,h);return h?IN(`A right triangle has squares drawn on its sides. The two smaller squares have areas ${a*a} and ${b*b}. How long is the side of the biggest square (the hypotenuse of the triangle)?`,c,{ex:`The biggest square has area ${a*a} + ${b*b} = ${c*c}, so its side is √${c*c} = ${c}.`}):IN(`A right triangle has squares drawn on its sides. The two smaller squares have areas ${a*a} and ${b*b}. What is the area of the biggest square?`,c*c,{ex:`The areas add up: ${a*a} + ${b*b} = ${c*c}.`})},
+ (r,h)=>{const[a,b,c]=tri(r,h),[who,verb,u]=pick(r,[['A ship','sails','km'],['A hiker','walks','km'],['A drone','flies','m'],['A runner','jogs','blocks']]),[d1,d2]=pick(r,[['east','north'],['west','south'],['north','west'],['south','east']]);return IN(`${who} ${verb} ${a} ${u} ${d1} and then ${b} ${u} ${d2}. How far is it from where it started, in a straight line?`,c,{unit:u,ex:`${a}² + ${b}² = ${a*a+b*b}, and √${a*a+b*b} = ${c}.`})},
+ (r,h)=>{if(h){let a,b;do{a=ri(r,2,12);b=ri(r,2,12)}while(Number.isInteger(Math.sqrt(a*a+b*b)));const s=a*a+b*b,c=+Math.sqrt(s).toFixed(1);return IN(`A right triangle has legs of ${a} cm and ${b} cm. How long is the hypotenuse, to the nearest tenth?`,c,{tol:.06,unit:'cm',art:rightTri(a,b,'?'),ex:`${a}² + ${b}² = ${a*a} + ${b*b} = ${s}. √${s} ≈ ${c} cm.`})}const[a,b,c]=tri(r,false);return IN(`A right triangle has legs of ${a} cm and ${b} cm. What is its perimeter?`,a+b+c,{unit:'cm',ex:`Hypotenuse: ${a}² + ${b}² = ${a*a+b*b}, √${a*a+b*b} = ${c}. Perimeter: ${a} + ${b} + ${c} = ${a+b+c} cm.`})},
+ (r,h)=>{const[a,b,c]=tri(r,h),isR=(x,y,z)=>x*x+y*y===z*z,srt=s=>s.slice().sort((p,q)=>p-q),good=[a,b,c],bad=[],seen=new Set([good.join(', ')]);for(const s of shuf([[a,b,c+1],[a+1,b,c],[a,b+1,c+1],[a,b,c+2],[a+2,b,c],[a+1,b+1,c]],r)){const t=srt(s);if(!isR(...t)&&!seen.has(t.join(', '))){seen.add(t.join(', '));bad.push(t.join(', '))}if(bad.length===3)break}return MC('Which set of side lengths makes a right triangle?',good.join(', '),shuf([good.join(', '),...bad],r),{ex:`${a}² + ${b}² = ${a*a+b*b} and ${c}² = ${c*c}. They match, so ${good.join(', ')} makes a right triangle. The other sets do not fit a² + b² = c².`})},
+ (r,h)=>{const[a,b,c]=tri(r,h);return r()<.5?IN('How long is the missing side?',a,{art:rightTri('?',b,c),ex:`${c}² − ${b}² = ${c*c} − ${b*b} = ${a*a}. √${a*a} = ${a}.`}):IN('How long is the missing side?',b,{art:rightTri(a,'?',c),ex:`${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}. √${b*b} = ${b}.`})}
+];
+
+/* ---- Level 8: probability ---- */
+/* wrong answers for a probability question: never 1 or an improper fraction, and always enough of them */
+const okF=x=>{const m=/^(\d+)\/(\d+)$/.exec(x);return x!=='1'&&(!m||+m[1]<+m[2])};
+const pw=(a,w,r)=>{const g=[...new Set(w.filter(okF))].filter(x=>x!==a);const pool=['1/2','1/3','2/3','1/4','3/4','1/5','2/5','3/5','1/6','5/6','1/8','3/8'].filter(x=>x!==a&&!g.includes(x));return mkS(a,g.length>=3?g:[...g,...shuf(pool,r)],r)};
+const isPrime=n=>n>1&&Array.from({length:n-2},(_,i)=>i+2).every(d=>n%d);
+const CARDS_N=[['a heart',13],['a red card',26],['a king',4],['an ace',4],['a black card',26],['a club',13]],CARDS_H=[['a face card (a jack, queen or king)',12],['a red face card',6],['a card that is not a heart',39],['a 5 or a 6',8],['a queen or a heart',16]];
+const EVT=[['rolling a 6 on a die',1,6],['rolling a number less than 5 on a die',2,3],['flipping heads on a coin',1,2],['picking a heart from a deck of cards',1,4],['picking a red marble when 3 of the 10 marbles in the bag are red',3,10],['a spinner with 8 equal sections landing on one of its 3 shaded sections',3,8],['picking the winning ticket out of 5 tickets',1,5],['rolling a 1 or a 2 on a die',1,3]];
+const fx=(k,n)=>{const a=fr(k,n);return a!==`${k}/${n}`?` = ${a}`:''};
+QT.prob=[
+ (r,h)=>{const k=ri(r,1,5),E=h?[['an even number greater than 2',x=>x%2===0&&x>2],['a prime number',isPrime],['a multiple of 3',x=>x%3===0],['neither a 1 nor a 6',x=>x>1&&x<6],['a number less than 3 or greater than 4',x=>x<3||x>4]]:[[`a number greater than ${k}`,x=>x>k],[`a number less than ${k+1}`,x=>x<k+1],['an even number',x=>x%2===0],['an odd number',x=>x%2===1]],[d,f]=pick(r,E),n=[1,2,3,4,5,6].filter(f).length,a=fr(n,6);return MC(`You roll a fair six-sided die. What is the probability of rolling ${d}?`,a,pw(a,[fr(6-n,6),`${n}/${6-n}`,'1/6',fr(n+1,6),fr(n,5)].filter(x=>x!=='1'),r),{ex:`Count the numbers that work: ${n}. There are 6 numbers in all, so the probability is ${n}/6${fx(n,6)}.`})},
+ (r,h)=>{const[c1,c2,c3]=shuf(['red','blue','green','yellow','purple','orange'],r);if(!h){const R=ri(r,1,8),B=ri(r,1,8),a=fr(R,R+B);return MC(`A bag has ${R} ${c1} and ${B} ${c2} marbles. What is the chance of picking ${c1}?`,a,pw(a,[`${R}/${B}`,fr(B,R+B),`1/${R+B}`,fr(R+1,R+B+1)],r),{ex:`${R} ${c1} out of ${R+B} marbles in all: ${a}.`})}const R=ri(r,1,6),B=ri(r,1,6),G=ri(r,1,6),T=R+B+G,a=fr(B+G,T);return MC(`A bag has ${R} ${c1}, ${B} ${c2} and ${G} ${c3} marbles. What is the probability of picking a marble that is NOT ${c1}?`,a,pw(a,[fr(R,T),`${B+G}/${R}`,fr(B,T),fr(G,T)],r),{ex:`${B} + ${G} = ${B+G} marbles are not ${c1}, out of ${T} in all: ${a}.`})},
+ (r,h)=>{const n=pick(r,h?[8,10,12]:[4,5,6,8]),j=ri(r,1,n-1),E=h?[['a multiple of 3',x=>x%3===0],['a prime number',isPrime],['a number that is not a multiple of 2 or 3',x=>x%2&&x%3]]:[['an even number',x=>x%2===0],['an odd number',x=>x%2===1],[`a number greater than ${j}`,x=>x>j],[`a number less than ${j+1}`,x=>x<j+1]],[d,f]=pick(r,E),k=Array.from({length:n},(_,i)=>i+1).filter(f).length,a=fr(k,n);return MC(`A spinner has ${n} equal sections numbered 1 to ${n}. What is the probability that it lands on ${d}?`,a,pw(a,[fr(n-k,n),`${k}/${n-k}`,`1/${n}`,fr(k+1,n)].filter(x=>x!=='1'),r),{ex:`Count the sections that work: ${k}. There are ${n} sections in all, so the probability is ${k}/${n}${fx(k,n)}.`})},
+ (r,h)=>{const[d,k]=pick(r,h?CARDS_H:CARDS_N),a=fr(k,52);return MC(`A standard deck has 52 cards. One card is picked at random. What is the probability of picking ${d}?`,a,pw(a,[fr(52-k,52),`${k}/${52-k}`,fr(k,51),fr(k+1,52),k>1?`1/${k}`:'1/13'].filter(x=>x!=='1'),r),{ex:`Count the cards that work: ${k}. There are 52 cards in all, so the probability is ${k}/52${fx(k,52)}.`})},
+ (r,h)=>{const g=ri(r,2,12),b=ri(r,2,12),t=ri(r,2,6);if(h){const T=g+b+t,a=fr(g+b,T);return MC(`A group has ${g} girls, ${b} boys and ${t} teachers. One person is picked at random. What is the probability that the person is a student (a girl or a boy)?`,a,pw(a,[fr(t,T),`${g+b}/${t}`,fr(g,T),fr(b,T)],r),{ex:`${g} + ${b} = ${g+b} students out of ${T} people: ${g+b}/${T}${fx(g+b,T)}.`})}const girl=r()<.5,k=girl?g:b,T=g+b,a=fr(k,T);return MC(`A class has ${g} girls and ${b} boys. One student is picked at random. What is the probability that it is a ${girl?'girl':'boy'}?`,a,pw(a,[fr(T-k,T),`${k}/${T-k}`,`1/${T}`,fr(k+1,T+1)],r),{ex:`${k} of the ${T} students: ${k}/${T}${fx(k,T)}.`})},
+ (r,h)=>{if(h){const p=pick(r,[5,15,20,35,45,65,85]);return IN(`The chance of rain tomorrow is ${p}%. What is the chance that it does NOT rain?`,100-p,{unit:'%',ex:`The chances of rain and no rain add up to 100%. 100% − ${p}% = ${100-p}%.`})}const d=pick(r,[5,8,10,20]),n=ri(r,1,d-1),a=fr(d-n,d);return MC(`The probability of winning a raffle prize is ${n}/${d}. What is the probability of NOT winning?`,a,pw(a,[fr(n,d),`${d}/${n}`,`1/${d}`,fr(d-n+1,d)].filter(x=>x!=='1'),r),{ex:`Winning and not winning add up to 1. 1 − ${n}/${d} = ${d-n}/${d}${fx(d-n,d)}.`})},
+ (r,h)=>{const n=h?3:2,E=h?[['three heads',c=>c===3],['exactly two heads',c=>c===2],['at least one head',c=>c>=1],['exactly one tail',c=>c===2],['at least two heads',c=>c>=2],['no heads',c=>c===0]]:[['two heads',c=>c===2],['exactly one head',c=>c===1],['at least one head',c=>c>=1],['two tails',c=>c===0]],[d,f]=pick(r,E);let k=0;for(let m=0;m<2**n;m++){let hd=0;for(let i=0;i<n;i++)hd+=(m>>i)&1;if(f(hd))k++}const a=fr(k,2**n),all=['1/3','2/3'];for(let i=1;i<2**n;i++)all.push(fr(i,2**n));return MC(`You flip a coin ${n===2?'twice':'three times'}. What is the probability of getting ${d}?`,a,pw(a,all.filter(x=>x!==a),r),{ex:`There are ${2**n} equally likely outcomes. ${k} ${k===1?'outcome gives':'outcomes give'} ${d}, so the probability is ${k}/${2**n}${fx(k,2**n)}.`})},
+ (r,h)=>{const E=h?[()=>{const n=pick(r,[30,60,90,120]);return[`You roll a fair die ${n} times. About how many times do you expect to roll a number greater than 4?`,n/3,`2 of the 6 numbers are greater than 4, so the chance is 1/3. ${n} × 1/3 = ${n/3}.`]},()=>{const n=pick(r,[16,40,80,160]);return[`A spinner has 8 equal sections numbered 1 to 8. You spin it ${n} times. About how many times do you expect it to land on a number greater than 5?`,n*3/8,`3 of the 8 sections (6, 7 and 8) are greater than 5, so the chance is 3/8. ${n} × 3/8 = ${n*3/8}.`]}]:[()=>{const n=pick(r,[20,40,50,100,200]);return[`You flip a fair coin ${n} times. About how many heads do you expect?`,n/2,`Heads has a 1/2 chance. ${n} × 1/2 = ${n/2}.`]},()=>{const n=pick(r,[12,24,30,60,120]);return[`You roll a fair die ${n} times. About how many times do you expect to roll a 6?`,n/6,`A 6 has a 1/6 chance. ${n} × 1/6 = ${n/6}.`]}],[p,v,x]=pick(r,E)();return IN(p,v,{ex:x})},
+ (r,h)=>{const t=pick(r,h?[5,6,7,8,9]:[2,3,4,10,11,12]),ways=[];for(let i=1;i<=6;i++)for(let j=1;j<=6;j++)if(i+j===t)ways.push(`(${i}, ${j})`);const c=ways.length,a=fr(c,36);return MC(`You roll two fair dice and add the numbers. What is the probability that the sum is ${t}?`,a,pw(a,[fr(1,36),fr(c,6),fr(c+1,36),fr(1,12),fr(c,12)].filter(x=>x!=='1'),r),{ex:`There are 36 equally likely rolls. A sum of ${t} happens ${c} way${c>1?'s':''}: ${ways.join(', ')}. So ${c}/36${fx(c,36)}.`})},
+ (r,h)=>{const k=h?4:3,S=shuf(EVT.slice(),r).slice(0,k),most=!h||r()<.5,val=e=>e[1]/e[2],best=S.reduce((a,b)=>(most?val(b)>val(a):val(b)<val(a))?b:a);return MC(`Which event is ${most?'most':'least'} likely?`,best[0],S.map(e=>e[0]),{ex:S.map(e=>`${e[0]}: ${fr(e[1],e[2])}`).join('; ')+`. The ${most?'biggest':'smallest'} is ${fr(best[1],best[2])}.`})},
+ (r,h)=>{if(h){const ok=shuf(['0','1/3','0.8','2/5','100%','0.05','7/10'],r).slice(0,3),bad=pick(r,['1.5','5/4','−0.2','150%','3/2','−1/4']);return MC('Which of these can NOT be a probability?',bad,shuf([...ok,bad],r),{ex:`A probability is always between 0 and 1 (or between 0% and 100%). ${bad} is outside that range.`})}const imp=r()<.5,I=['rolling a 7 on a standard die','picking a green card from a standard deck of playing cards','drawing a purple marble from a bag that has only red and blue marbles'],C=['rolling a number less than 7 on a standard die','flipping a coin and getting heads or tails','picking a card that is red or black from a standard deck'],ev=pick(r,imp?I:C);return MC(`What is the probability of ${ev}?`,imp?'0':'1',shuf(['0','1','1/2','1/6'],r),{ex:imp?'It cannot happen, so the probability is 0.':'It always happens, so the probability is 1.'})}
+];
+
+/* ---- Level 9: powers and roots ---- */
+const GROW=[['pond','frogs','month'],['lab dish','bacteria','hour'],['chat group','members','week']];
+const AREAS=[['patio','square feet','ft'],['garden','square meters','m'],['floor tile','square centimeters','cm'],['poster','square inches','in']];
+QT.expo=[
+ (r,h)=>{const b=h?ri(r,2,9):ri(r,2,5),e=h?ri(r,2,b>5?3:4):ri(r,2,b>3?3:5),v=b**e;return QQ(h)('Work it out.',v,mk(v,r,Math.max(3,v/4|0),1),{big:`${b}${sup(e)}`,ex:`${Array(e).fill(b).join(' × ')} = ${v}.`})},
+ (r,h)=>{const n=ri(r,2,h?20:12);return IN('Find the square root.',n,{big:`√${n*n}`,ex:`${n} × ${n} = ${n*n}.`})},
+ (r,h)=>{const m=ri(r,11,99)/10,e=ri(r,3,h?8:6),v=Math.round(m*10**e);return MC(`Write ${m} × 10${sup(e)} as a normal number.`,comma(v),mkS(comma(v),[comma(v*10),comma(v/10),comma(v*100),comma(v/100)],r),{ex:`Move the decimal point ${e} places right.`})},
+ (r,h)=>{const m=ri(r,11,99)/10,e=ri(r,h?5:3,h?9:6),v=Math.round(m*10**e),ans=`${m} × 10${sup(e)}`;return MC(`Write ${comma(v)} in scientific notation (a number from 1 to 10 times a power of 10).`,ans,mkS(ans,[`${m} × 10${sup(e+1)}`,`${m} × 10${sup(e-1)}`,`${+(m*10).toFixed(1)} × 10${sup(e-1)}`,`${+(m/10).toFixed(2)} × 10${sup(e+1)}`],r),{ex:`Write it as a number between 1 and 10 times a power of 10. The decimal point moves ${e} places, so ${comma(v)} = ${ans}.`})},
+ (r,h)=>{const n=ri(r,2,h?20:12),sq=n*n,w=new Set();while(w.size<3){const x=ri(r,Math.max(2,sq-12),sq+12);if(x!==sq&&!Number.isInteger(Math.sqrt(x)))w.add(x)}return MC('Which of these numbers is a perfect square?',sq,shuf([sq,...w],r),{ex:`${n} × ${n} = ${sq}, so ${sq} is a perfect square. The other numbers are not the square of a whole number.`})},
+ (r,h)=>{const[a,b]=pick(r,h?[[2,3],[2,4],[2,5],[3,4],[3,5],[2,6],[4,2],[3,6]]:[[2,3],[2,5],[3,4],[2,6]]),x=a**b,y=b**a,L=`${a}${sup(b)}`,R=`${b}${sup(a)}`,ans=x===y?'They are equal':x>y?L:R;return MC(`Which is larger, ${L} or ${R}?`,ans,shuf([L,R,'They are equal'],r),{ex:`${L} = ${x} and ${R} = ${y}.`})},
+ (r,h)=>{const[o,u,s]=pick(r,AREAS),n=ri(r,2,h?25:12);return IN(`A square ${o} has an area of ${comma(n*n)} ${u}. How long is each side?`,n,{unit:s,ex:`The side length is the square root of the area: √${n*n} = ${n} ${s}.`})},
+ (r,h)=>{let k;do{k=ri(r,3,h?150:50)}while(Number.isInteger(Math.sqrt(k)));const n=Math.floor(Math.sqrt(k)),ans=`${n} and ${n+1}`;return MC(`The number √${k} is between which two whole numbers?`,ans,mkS(ans,[`${n-1} and ${n}`,`${n+1} and ${n+2}`,`${n-2} and ${n-1}`,`${n+2} and ${n+3}`].filter(x=>!x.includes('-')),r),{ex:`${n}² = ${n*n} and ${n+1}² = ${(n+1)**2}. ${k} is between ${n*n} and ${(n+1)**2}, so √${k} is between ${n} and ${n+1}.`})},
+ (r,h)=>{if(h){const b=ri(r,2,9),e1=ri(r,2,6),e2=ri(r,2,6);return IN(`Write ${b}${sup(e1)} × ${b}${sup(e2)} as one power of ${b}. What is the new exponent?`,e1+e2,{ex:`${b}${sup(e1)} has ${e1} factors of ${b} and ${b}${sup(e2)} has ${e2} more, so there are ${e1} + ${e2} = ${e1+e2} factors. The exponent is ${e1+e2}.`})}const e=ri(r,2,7);return MC(`Write 10${sup(e)} as a normal number.`,comma(10**e),mkS(comma(10**e),[comma(10**(e-1)),comma(10**(e+1)),comma(10*e)],r),{ex:`10${sup(e)} is 1 followed by ${e} zeros: ${comma(10**e)}.`})},
+ (r,h)=>{if(h){let a,b,v;do{a=ri(r,3,6);b=ri(r,2,9);v=a**3-b*b}while(v<0);return IN('Work it out.',v,{big:`${a}${sup(3)} − ${b}${sup(2)}`,ex:`${a}${sup(3)} = ${a**3} and ${b}${sup(2)} = ${b*b}. ${a**3} − ${b*b} = ${v}.`})}const a=ri(r,2,9),b=ri(r,2,9),v=a*a+b*b;return MC('Work it out.',v,near(v,[(a+b)*(a+b),2*a+2*b,a*b,v+a],r,0),{big:`${a}${sup(2)} + ${b}${sup(2)}`,ex:`${a}${sup(2)} = ${a*a} and ${b}${sup(2)} = ${b*b}. ${a*a} + ${b*b} = ${v}.`})},
+ (r,h)=>{const[th,un,per]=pick(r,GROW),m=h?3:2,s=pick(r,h?[2,3,5]:[1,2,3,5]),e=ri(r,2,h?4:5),v=s*m**e;return IN(`A ${th} starts with ${s} ${un}. The number ${m===2?'doubles':'triples'} every ${per}. How many ${un} are there after ${e} ${per}s?`,v,{ex:`Multiply by ${m} each ${per}: ${s} × ${m}${sup(e)} = ${s} × ${m**e} = ${v}.`})}
+];
+
 const W3=[
 {id:'int',t:'Negative numbers',d:'Add and subtract integers',sym:'±',
  learn:'Numbers below zero are <b>negative</b>. On a number line, adding moves right and subtracting moves left. Subtracting a negative is the same as adding a positive.',
  ex:'−4 + 9: start at −4 and move 9 right, landing on 5. And 3 − (−2) = 3 + 2 = 5.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const a=ri(r,-9,5),b=ri(r,2,10);return MC(`It is ${neg(a)}°C at night. By noon it warms up ${b} degrees. What is the temperature at noon?`,a+b,mk(a+b,r,4),{art:numLine(-10,10,a),unit:'°C',ex:`${neg(a)} + ${b} = ${neg(a+b)}.`})}
-  if(t===1){const a=ri(r,-12,12),b=ri(r,-12,12);return QQ(h)('Add.',a+b,mk(a+b,r,5),{big:`${neg(a)} + ${b<0?'('+neg(b)+')':b}`,ex:`${neg(a)} + ${neg(b)} = ${neg(a+b)}.`})}
-  const a=ri(r,-10,10),b=ri(r,-10,10);return QQ(h)('Subtract.',a-b,mk(a-b,r,5),{big:`${neg(a)} − ${b<0?'('+neg(b)+')':b}`,ex:b<0?`Subtracting a negative means adding: ${neg(a)} + ${-b} = ${neg(a-b)}.`:`${neg(a)} − ${b} = ${neg(a-b)}.`})}},
+ g:mix(QT.int)},
 {id:'ops',t:'Order of operations',d:'Brackets, powers, × ÷, + −',sym:'( )',
  learn:'Work in this order: <b>brackets</b> first, then <b>powers</b>, then <b>× and ÷</b> from left to right, then <b>+ and −</b> from left to right.',
  ex:'3 + 4 × 2 = 3 + 8 = 11, not 14. But (3 + 4) × 2 = 14.',
- g:(r,h)=>{const a=ri(r,2,9),b=ri(r,2,9),c=ri(r,2,6),t=ri(r,0,h?3:2);let e,v,x;
-  if(t===0){e=`${a} + ${b} × ${c}`;v=a+b*c;x=`${b} × ${c} = ${b*c} first, then ${a} + ${b*c}.`}
-  else if(t===1){e=`(${a} + ${b}) × ${c}`;v=(a+b)*c;x=`Brackets first: ${a+b}, then × ${c}.`}
-  else if(t===2){const d=ri(r,2,5);e=`${a*d} ÷ ${d} + ${b} × ${c}`;v=a+b*c;x=`${a*d} ÷ ${d} = ${a}, ${b} × ${c} = ${b*c}, then add.`}
-  else{e=`${a} + ${c}${sup(2)} × ${b}`;v=a+c*c*b;x=`Power first: ${c}${sup(2)} = ${c*c}, then × ${b} = ${c*c*b}, then + ${a}.`}
-  return MC('Work it out in the right order.',v,mkS(v,[(a+b)*c,a+b*c,v+a,v-c,(a+c)*b].filter(z=>z!==v),r),{big:e,ex:x})}},
+ g:mix(QT.ops)},
 {id:'ratio',t:'Ratios and rates',d:'Unit rates, recipes and scaling',sym:':',
  learn:'A <b>ratio</b> compares two amounts, like 2 : 5. A <b>unit rate</b> tells you how much for one, like 60 miles per hour. Divide to find the unit rate, then multiply to scale up.',
  ex:'240 miles in 4 hours: 240 ÷ 4 = 60 miles per hour. In 7 hours that is 60 × 7 = 420 miles.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const u=ri(r,35,75),hr=ri(r,2,6);return MC(`A car drives ${u*hr} miles in ${hr} hours. How many miles per hour is that?`,u,mk(u,r,8,1),{ex:`${u*hr} ÷ ${hr} = ${u} mph.`})}
-  if(t===1){const c=ri(r,2,3),k=ri(r,2,5),base=ri(r,8,12);return IN(`A recipe uses ${c} cups of flour for ${base} cookies. How many cups for ${base*k} cookies?`,c*k,{ex:`${base*k} is ${k} times ${base}, so use ${c} × ${k} = ${c*k} cups.`})}
-  const g=ri(r,2,6),a=ri(r,1,5),b=ri(r,a+1,9);if(gcd(a,b)!==1)return MC('Simplify the ratio 6 : 9.','2 : 3',['2 : 3','3 : 2','6 : 3','1 : 3'],{ex:'Divide both by 3.'});return MC(`A tank has ${a*g} clownfish and ${b*g} tangs. What is the ratio of clownfish to tangs in simplest form?`,`${a} : ${b}`,mkS(`${a} : ${b}`,[`${b} : ${a}`,`${a*g} : ${b}`,`${a} : ${b*g}`,`${a+1} : ${b}`],r),{ex:`Divide both by ${g}: ${a} : ${b}.`})}},
+ g:mix(QT.ratio)},
 {id:'pct',t:'Percents',d:'Discounts, tips and tax',sym:'%',
  learn:'Percent means "out of 100". To find 30% of a number, multiply by 0.30. A discount is subtracted from the price; a tip or tax is added.',
  ex:'30% off a $60 pair of shoes: 0.30 × 60 = $18 off, so you pay $42.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const p=pick(r,[10,20,25,30,40,50]),pr=pick(r,[20,40,60,80,120,150]),off=p*pr/100;return MC(`Sneakers cost $${pr} and are ${p}% off. What is the sale price?`,`$${pr-off}`,mkS(`$${pr-off}`,[`$${off}`,`$${pr-p}`,`$${pr+off}`,`$${pr-off+5}`],r),{ex:`${p}% of $${pr} is $${off}. $${pr} − $${off} = $${pr-off}.`})}
-  if(t===1){const p=pick(r,[15,20,18]),b=pick(r,[20,40,50,60,80]),tip=p*b/100;return MC(`Your meal costs $${b}. You leave a ${p}% tip. How much is the tip?`,money(tip),mkS(money(tip),[money(tip*2),money(p),money(b/p),money(tip+1)],r),{ex:`${p/100} × ${b} = ${money(tip)}.`})}
-  const w=pick(r,[20,25,40,50,80,200]),p=pick(r,[10,20,25,50,75]),part=w*p/100;return IN(`You got ${part} out of ${w} questions right. What percent is that?`,p,{unit:'%',ex:`${part} ÷ ${w} = ${p/100} = ${p}%.`})}},
+ g:mix(QT.pct)},
 {id:'eq',t:'Solving equations',d:'One-step and two-step equations',sym:'x=',
  learn:'An equation is a balance. To find x, undo what was done to it, doing the <b>same thing to both sides</b>. Undo adding and subtracting first, then multiplying and dividing.',
  ex:'3x + 5 = 20. Subtract 5: 3x = 15. Divide by 3: x = 5.',
- g:(r,h)=>{const x=ri(r,-6,12),a=ri(r,2,9),b=ri(r,1,15);const t=h?2:ri(r,0,2);
-  if(t===0)return IN(`Solve for x:  x + ${b} = ${x+b}`,x,{ex:`Subtract ${b} from both sides: x = ${neg(x)}.`});
-  if(t===1)return IN(`Solve for x:  ${a}x = ${neg(a*x)}`,x,{ex:`Divide both sides by ${a}: x = ${neg(x)}.`});
-  return IN(`Solve for x:  ${a}x + ${b} = ${neg(a*x+b)}`,x,{ex:`Subtract ${b}: ${a}x = ${neg(a*x)}. Divide by ${a}: x = ${neg(x)}.`})}},
+ g:mix(QT.eq,QT.eqH)},
 {id:'geo2',t:'Circles, triangles and prisms',d:'Area and volume formulas',sym:'π',
  learn:'Triangle area = ½ × base × height. Circle area = π × r², where π ≈ 3.14. Circumference = 2 × π × r. Prism volume = area of base × height.',
  ex:'A pizza with radius 10 cm has area 3.14 × 10 × 10 = 314 cm².',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const b=2*ri(r,2,9),hh=ri(r,2,10);return MC(`A triangle has base ${b} cm and height ${hh} cm. What is its area?`,b*hh/2,mk(b*hh/2,r,8,1),{unit:'cm²',ex:`½ × ${b} × ${hh} = ${b*hh/2} cm².`})}
-  if(t===1){const rr=ri(r,1,10),a=+(3.14*rr*rr).toFixed(2);return IN(`A circular pool has radius ${rr} m. What is its area? Use π = 3.14.`,a,{tol:.6,unit:'m²',ex:`3.14 × ${rr}² = 3.14 × ${rr*rr} = ${a} m².`})}
-  const rr=ri(r,1,10),c=+(6.28*rr).toFixed(2);return IN(`A bike wheel has radius ${rr*10} cm. How far does it roll in one turn (its circumference)? Use π = 3.14.`,c*10,{tol:1,unit:'cm',ex:`2 × 3.14 × ${rr*10} = ${+(c*10).toFixed(1)} cm.`})}},
+ g:mix(QT.geo2)},
 {id:'pyth',t:'Pythagorean theorem',d:'Find a missing side of a right triangle',sym:'a²',
  learn:'In a right triangle, the two short sides (legs) <b>a</b> and <b>b</b> and the long side (hypotenuse) <b>c</b> always fit <b>a² + b² = c²</b>.',
  ex:'Legs 6 and 8: 36 + 64 = 100, and √100 = 10. The hypotenuse is 10.',
- g:(r,h)=>{const[a,b,c]=pick(r,[[3,4,5],[5,12,13],[8,15,17],[7,24,25]]).map(x=>x*(h?ri(r,1,3):1)),find=r()<.6;
-  if(find)return IN('How long is the longest side (the hypotenuse)?',c,{art:rightTri(a,b,'?'),ex:`${a}² + ${b}² = ${a*a} + ${b*b} = ${c*c}. √${c*c} = ${c}.`});
-  return IN(`A ${c} ft ladder leans on a wall. Its foot is ${a} ft from the wall. How high up the wall does it reach?`,b,{art:rightTri(a,'?',c),ex:`${c}² − ${a}² = ${c*c} − ${a*a} = ${b*b}. √${b*b} = ${b} ft.`})}},
+ g:mix(QT.pyth)},
 {id:'prob',t:'Probability',d:'Chance as a fraction',sym:'⚄',
  learn:'Probability = <b>ways it can happen ÷ all possible outcomes</b>. It is always between 0 (impossible) and 1 (certain).',
  ex:'Rolling a 5 or 6 on a die: 2 good outcomes out of 6, so 2/6 = 1/3.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const k=ri(r,1,5),a=fr(6-k,6);return MC(`You roll a normal die. What is the probability of rolling a number greater than ${k}?`,a,mkS(a,[fr(k,6),`${6-k}/${k}`,fr(1,6),fr(6-k+1,6)].filter(x=>x!=='1'),r),{ex:`${6-k} numbers are greater than ${k}, out of 6: ${a}.`})}
-  if(t===1){const R=ri(r,1,8),B=ri(r,1,8),a=fr(R,R+B);return MC(`A bag has ${R} red and ${B} blue marbles. What is the chance of picking red?`,a,mkS(a,[`${R}/${B}`,fr(B,R+B),`1/${R+B}`,fr(R+1,R+B+1)],r),{ex:`${R} red out of ${R+B} total: ${a}.`})}
-  return MC('You flip a coin twice. What is the probability of getting heads both times?','1/4',['1/4','1/2','1/3','2/4'],{ex:'4 equal outcomes: HH, HT, TH, TT. Only 1 is HH.'})}},
+ g:mix(QT.prob)},
 {id:'expo',t:'Powers and roots',d:'Exponents, square roots and big numbers',sym:'√',
  learn:'2⁵ means 2 × 2 × 2 × 2 × 2 = 32. A <b>square root</b> undoes squaring: √144 = 12 because 12 × 12 = 144. Scientific notation writes huge numbers as a number times a power of 10.',
  ex:'3.2 × 10⁴ = 3.2 × 10,000 = 32,000.',
- g:(r,h)=>{const t=ri(r,0,2);
-  if(t===0){const b=ri(r,2,5),e=ri(r,2,b>3?3:5),v=b**e;return MC('Work it out.',v,mk(v,r,Math.max(3,v/4|0),1),{big:`${b}${sup(e)}`,ex:`${Array(e).fill(b).join(' × ')} = ${v}.`})}
-  if(t===1){const n=ri(r,2,h?20:12);return IN('Find the square root.',n,{big:`√${n*n}`,ex:`${n} × ${n} = ${n*n}.`})}
-  const m=ri(r,11,99)/10,e=ri(r,3,6),v=Math.round(m*10**e);return MC(`Write ${m} × 10${sup(e)} as a normal number.`,v.toLocaleString('en-US'),mkS(v.toLocaleString('en-US'),[(v*10).toLocaleString('en-US'),(v/10).toLocaleString('en-US'),(m*e).toFixed(1)],r),{ex:`Move the decimal point ${e} places right.`})}}
+ g:mix(QT.expo)}
 ];
 
 /* ---------- WORLD 4: Open Ocean, Algebra 1 and Geometry ---------- */
