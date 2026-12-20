@@ -29,6 +29,8 @@ export interface CloudMeta {
   blockedDrafts: number;
   /** The route has paused because the OpenRouter key hit its daily or credit limit. */
   quotaPaused: boolean;
+  /** The Turnstile check was not completed or the route rejected its token, so OpenRouter was never asked. */
+  unverified: boolean;
 }
 
 /** Sends the turn to the cloud route. Returns null when the route is unreachable or fell back to its own authored hint. */
@@ -38,16 +40,17 @@ export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung
     async draft() {
       try {
         const turnstileToken = await getToken();
-        if (!turnstileToken) return null;
+        if (!turnstileToken) { onMeta({ effort: null, blockedDrafts: 0, quotaPaused: false, unverified: true }); return null; }
         const response = await fetch(CLOUD_URL, {
           method: "POST",
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort, turnstileToken }),
           signal: AbortSignal.timeout(30_000),
         });
+        if (response.status === 403) { onMeta({ effort: null, blockedDrafts: 0, quotaPaused: false, unverified: true }); return null; }
         if (!response.ok) return null;
         const data = (await response.json()) as { draft?: unknown; effort?: unknown; blockedDrafts?: unknown; quotaPaused?: unknown };
-        onMeta({ effort: typeof data.effort === "string" ? data.effort : null, blockedDrafts: typeof data.blockedDrafts === "number" ? data.blockedDrafts : 0, quotaPaused: data.quotaPaused === true });
+        onMeta({ effort: typeof data.effort === "string" ? data.effort : null, blockedDrafts: typeof data.blockedDrafts === "number" ? data.blockedDrafts : 0, quotaPaused: data.quotaPaused === true, unverified: false });
         return typeof data.draft === "string" && data.draft.trim() ? data.draft : null;
       } catch {
         return null;

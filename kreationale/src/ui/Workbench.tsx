@@ -110,9 +110,10 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
       const remote = selectedMode === "hosted" ? await hostedTurn(active.spec, transcript, rung) : null;
       let serverBlocked = remote?.blocked ?? 0;
       let quotaPaused = false;
+      let unverified = false;
       const skipped: string[] = [];
       const local = selectedMode === "device" || useCloud ? device.loaded?.drafter : undefined;
-      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; quotaPaused ||= meta.quotaPaused; }, verification.getToken) : undefined;
+      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; quotaPaused ||= meta.quotaPaused; unverified ||= meta.unverified; }, verification.getToken) : undefined;
       const engines = (cloudFirst ? [remoteCloud, local] : [local, remoteCloud]).filter((engine): engine is Drafter => Boolean(engine));
       const drafter = remote ? { name: remote.source, draft: async () => remote.reply }
         : selectedMode === "demo" ? active.demo
@@ -124,9 +125,9 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
         const source = result.trace.released.source;
         const answered = engines.find((engine) => engine.name === source);
         const missedNames = [...new Set(skipped.filter((name) => name !== source))];
-        const reasons = missedNames.map((name) => name === "openrouter" && quotaPaused ? "OpenRouter reached its free daily limit" : `${engineLabel(name)} didn't answer${answered ? "" : " in time"}`);
+        const reasons = missedNames.map((name) => name === "openrouter" && quotaPaused ? "OpenRouter reached its free daily limit" : name === "openrouter" && unverified ? "The cloud verification check wasn't completed" : `${engineLabel(name)} didn't answer${answered ? "" : " in time"}`);
         const fallback = answered ? `${engineLabel(source).replace(/^The/, "the")} wrote this reply` : "this is an authored hint";
-        const retry = quotaPaused && !local ? " Load the AI tutor to keep model replies going." : answered ? "" : " Try again in a moment.";
+        const retry = quotaPaused && !local ? " Load the AI tutor to keep model replies going." : unverified && !answered ? " Complete the check above the problem and send again." : answered ? "" : " Try again in a moment.";
         setNotice(`${reasons.join(" and ").replace(/ and The/, " and the")}, so ${fallback}.${retry}`);
       }
       setActive((previous) => ({ ...previous, session }));
@@ -197,7 +198,13 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
           </aside>
           <div className="tutor">
             <div className="problem">
-              {useCloud && <div className="tutor-verification" ref={verification.container} aria-label="Cloud tutor verification" />}
+              {useCloud && (
+                <div className="tutor-verification" role="group" aria-label="Cloud tutor verification">
+                  <div ref={verification.container} />
+                  {verification.state === "interactive" && <p className="fine" role="status">Tick the box to send turns to OpenRouter. It confirms a person is asking.</p>}
+                  {verification.state === "error" && <p className="fine" role="status">{"Cloudflare's check didn't load, so turns use the on-device tutor or authored hints. It retries on your next turn."}</p>}
+                </div>
+              )}
               <h3 tabIndex={-1} ref={heading}>{active.session.pub.statement}</h3>
               <p className="status-line">
                 <span className="step-count">
