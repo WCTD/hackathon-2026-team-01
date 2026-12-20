@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import chip from "./assets/model-chip.webp";
 import prism from "./assets/routing-prism.webp";
+import sealed from "./assets/sealed-answer.webp";
 import { BANK } from "./core/problems";
 import { DEVICE_LIMIT, EFFORT_NAME, routeProblem, routeUnsealed } from "./core/router";
 import { RUNG_INFO, RUNGS } from "./core/types";
@@ -11,7 +12,6 @@ import { Hero } from "./ui/Hero";
 import { Icon } from "./ui/Icon";
 import { Navigation } from "./ui/Navigation";
 import { Optic } from "./ui/Optic";
-import { SealedGem } from "./ui/SealedGem";
 import { Workbench } from "./ui/Workbench";
 
 type Theme = "dark" | "light";
@@ -80,7 +80,7 @@ function GuardSection({ onStress }: { onStress: () => void }) {
               <a className="button primary" href="#tutor" onClick={onStress}>Stress-test KreGuard <Icon name="forward" /></a>
             </div>
           </div>
-          <SealedGem />
+          <Optic src={sealed} alt="A glass cube with a point of gold light sealed inside it" />
         </div>
 
         <ol className="stages" role="list" aria-label="KreGuard stages">
