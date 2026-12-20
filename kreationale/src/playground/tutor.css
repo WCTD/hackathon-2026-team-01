@@ -66,3 +66,6 @@
 .kt-miss .kt-steps{margin:0 0 6px}
 .kt-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-width:560px){.kt{padding:12px}.kt-next{flex:1 1 100%}.kt-chip{order:3}}
+.kt-share{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.kt-share-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.kt-share-row .btn{padding:8px 16px;text-decoration:none}

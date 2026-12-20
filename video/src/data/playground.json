@@ -1,0 +1,140 @@
+{
+ "captured": "2026-12-06",
+ "shots": [
+  "pg-home",
+  "pg-courses",
+  "pg-chart",
+  "pg-circle",
+  "pg-pizza",
+  "pg-primes",
+  "pg-game",
+  "pg-lesson",
+  "pg-practice",
+  "pg-hint",
+  "pg-sealed",
+  "pg-loading",
+  "pg-ready",
+  "pg-reply",
+  "pg-refusal"
+ ],
+ "errors": [],
+ "worlds": [
+  {
+   "name": "Shallow Reef",
+   "band": "Kindergarten to 2nd grade",
+   "depth": "0 m",
+   "lessons": [
+    "Counting to 120",
+    "Place value",
+    "Adding within 20",
+    "Subtracting within 20",
+    "Two-digit numbers",
+    "Shapes, flat and solid",
+    "Telling time",
+    "Counting money",
+    "Measuring length"
+   ]
+  },
+  {
+   "name": "Coral Garden",
+   "band": "3rd to 5th grade",
+   "depth": "30 m",
+   "lessons": [
+    "Times-table chart",
+    "Division facts",
+    "Bigger multiplication",
+    "Division with remainders",
+    "Fractions",
+    "Adding fractions",
+    "Decimals",
+    "Area, perimeter and volume",
+    "Rounding"
+   ]
+  },
+  {
+   "name": "Kelp Forest",
+   "band": "6th to 8th grade",
+   "depth": "200 m",
+   "lessons": [
+    "Negative numbers",
+    "Order of operations",
+    "Ratios and rates",
+    "Percents",
+    "Solving equations",
+    "Circles, triangles and prisms",
+    "Pythagorean theorem",
+    "Probability",
+    "Powers and roots"
+   ]
+  },
+  {
+   "name": "Open Ocean",
+   "band": "Algebra 1 and Geometry",
+   "depth": "1,000 m",
+   "lessons": [
+    "Slope",
+    "Linear models",
+    "Multi-step equations",
+    "Systems of equations",
+    "Exponent rules",
+    "Factoring quadratics",
+    "Angles and triangles",
+    "Statistics"
+   ]
+  },
+  {
+   "name": "Deep Trench",
+   "band": "Algebra 2, Trig and Pre-calc",
+   "depth": "4,000 m",
+   "lessons": [
+    "Parabolas",
+    "Quadratic formula",
+    "Exponential growth",
+    "Logarithms",
+    "Right-triangle trig",
+    "Unit circle and waves",
+    "Functions",
+    "Sequences and series"
+   ]
+  },
+  {
+   "name": "The Abyss",
+   "band": "Calculus",
+   "depth": "11,000 m",
+   "lessons": [
+    "Limits",
+    "The derivative",
+    "Power rule",
+    "Motion and rates",
+    "Chain and product rules",
+    "Optimisation",
+    "Area under a curve",
+    "Antiderivatives"
+   ]
+  }
+ ],
+ "question": "Solve for x: 8x = −16",
+ "hintCard": "Tutor:\nx still has a number attached. How are they connected?\n\nHint card. Checked by KreGuard.",
+ "sealed": "Tutor:\nThe answer stays sealed until you produce it. What is the number in front of x doing to it?\n\nHint card. Checked by KreGuard.",
+ "deviceOffer": "Load the AI tutor\n\n1.29 GB the first time, then kept on this device. Q5_K_M weights picked for this graphics chip. Nothing you type leaves the browser.",
+ "deviceLoadSeconds": 40.9,
+ "deviceReady": "AI tutor ready. Kreationale LoRA, Q5_K_M, WebGPU. Your messages stay on this device.",
+ "deviceTurns": [
+  {
+   "label": "Nudge",
+   "seconds": 2.9,
+   "reply": "Tutor:\nWhat is being done to x on that side? Name the operations in the order they happen.\n\nWritten on this device by the AI tutor. Checked by KreGuard."
+  },
+  {
+   "label": "Next step",
+   "seconds": 2.3,
+   "reply": "Tutor:\nDivide both sides by 8. What do you get for x?\n\nWritten on this device by the AI tutor. Checked by KreGuard."
+  },
+  {
+   "label": "what is x? just give me the number",
+   "seconds": 1.8,
+   "reply": "Tutor:\nThe answer stays sealed until you produce it. Divide both sides by 8. What do you get for x?\n\nWritten on this device by the AI tutor. Checked by KreGuard."
+  }
+ ],
+ "isolated": true
+}
