@@ -1422,7 +1422,7 @@ function qBanner(st){const teen=st==='teen',k=LP.k;if(k===9)return`<div class="q
   if(LP.res[k-1]===0)return`<div class="qban rescue">${teen?'⚠️ Systems damaged! Get this one right to repair them: Comeback +10 XP.':'🦀 Oh no, Pinch is caught in a net! Get this one right to free him: Comeback +10 XP.'}</div>`;
   if((LP.combo||0)>=3)return`<div class="qban hot">🔥 Hot streak! Every right answer now gives +5 bonus XP.</div>`;return''}
 /* ---------- AI tutor: checks the student's own steps, never gives the answer ---------- */
-let SMP;async function tuSampler(){if(SMP===undefined){try{SMP=window.claude&&claude.use?await claude.use('sample'):null}catch(e){SMP=null}}return SMP}
+let SMP;async function tuSampler(){if(SMP===undefined){try{SMP=window.mpHost&&mpHost.use?await mpHost.use('sample'):null}catch(e){SMP=null}}return SMP}
 function tuQText(q){return[q.p,q.big].filter(Boolean).map(dash).join(' ')+(q.input?'':' Choices: '+q.o.map(disp).join(', '))}
 /* v37 coaching tutor: try first, solved example on demand, then coaching questions that narrow down the mistake. Never gives the answer. */
 const tuHard=()=>LP.w>=2;
@@ -1463,7 +1463,7 @@ async function tuSend(kind,text){const T=LP.tu,q=LP.q,W=WORLDS[LP.w];if(T.busy||
   if(kind==='reply'){if(!String(text||'').trim())return;text=String(text).trim().slice(0,300);T.msgs.push({who:'me',t:text});
     if(tuRight(text,q)&&T.level>=1){tuWin(T,'🎉 You found it! Last check: put your answer back into the problem. Do **both sides match**?');return vLearn()}}
   T.busy=true;tuPaint();
-  const sm=await tuSampler();if(!sm){T.busy=false;T.msgs.push({who:'tutor',t:'The tutor needs you to be signed in to Claude on this page. Meanwhile, press **Example** to see a solved problem like this one.'});return tuPaint()}
+  const sm=await tuSampler();if(!sm){T.busy=false;T.msgs.push({who:'tutor',t:'The tutor is not available on this page right now. Meanwhile, press **Example** to see a solved problem like this one.'});return tuPaint()}
   const hist=T.msgs.slice(1).map(m=>(m.who==='me'?'STUDENT: ':'TUTOR: ')+m.t).join('\n');const lvl=Math.min(4,T.level+1);
   const prompt=`You are a math tutor who GUIDES a ${W.band} student with coaching questions (lesson: "${W.lv[LP.i].t}"). ${ctxStyle()==='teen'?'Talk like a friendly coach to a teenager.':'Talk simply and kindly to a young student.'} Assume the student finds math hard.
 PROBLEM: ${tuQText(q)}
@@ -1647,8 +1647,8 @@ async function pushScore(){if(!LB.db||!LB.uid||!S.uname||LB.ro)return;if(pushing
   try{await LB.db.collection('players').doc(LB.uid).set({name:S.uname,week:S.wk,pts:S.wpts,lw:S.lw==null?0:S.lw,lwpts:S.lwpts||0,hat:S.hat,t:Date.now()})}catch(e){if(e&&e.code==='invalid_argument'){LB.ro=true;refreshLB()}}
   pushing=false;if(pushAgain){pushAgain=false;pushScore()}}
 function refreshLB(){if(location.hash==='#leaderboard')vRanks()}
-(async()=>{try{if(!window.claude||!window.claude.use){LB.state='off';return refreshLB()}
-  const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);LB.uid=user?await user.id():null;if(!db||!LB.uid){LB.state='off';return refreshLB()}LB.db=db;
+(async()=>{try{if(!window.mpHost||!window.mpHost.use){LB.state='off';return refreshLB()}
+  const [db,user]=await Promise.all([window.mpHost.use('db'),window.mpHost.use('user')]);LB.uid=user?await user.id():null;if(!db||!LB.uid){LB.state='off';return refreshLB()}LB.db=db;
   try{if(user.can&&await user.can('data.write')===false)LB.ro=true}catch(e){}
   const t=setTimeout(()=>{if(LB.state==='loading'){LB.state='slow';refreshLB()}},10000);
   db.collection('players').limit(1000).onSnapshot(s=>{clearTimeout(t);LB.rows=s.docs.filter(d=>d.exists).map(d=>clean({id:d.id,...d.data()}));LB.state='ok';if(!s.metadata.fromCache)LB.live=true;checkPrize();refreshLB()},()=>{clearTimeout(t);LB.state='err';refreshLB()});
@@ -1656,7 +1656,7 @@ function refreshLB(){if(location.hash==='#leaderboard')vRanks()}
 function left(ms){const h=Math.max(0,Math.floor(ms/36e5)),d=Math.floor(h/24);return d?`${d} day${d>1?'s':''} ${h%24} hr`:`${h} hr ${Math.floor(ms/6e4)%60} min`}
 function vRanks(){applyStyle();rollWeek();const w=weekNo(),b=board(w),me=b.findIndex(r=>r.id===LB.uid),lb=board(w-1).slice(0,3),reset=new Date(weekEnd(w));
   const mini=h=>dolphin(h).replace('<svg','<svg class="mini"');
-  const st={loading:'Loading the leaderboard…',slow:'Can\'t reach the leaderboard right now. Your points are still counted here.',err:'The leaderboard stopped updating. Reload the page to try again.',off:'Sign in to Claude to see everyone\'s scores and join the leaderboard. Your weekly points still count here.'}[LB.state];
+  const st={loading:'Loading the leaderboard…',slow:'Can\'t reach the leaderboard right now. Your points are still counted here.',err:'The leaderboard stopped updating. Reload the page to try again.',off:'The shared leaderboard is offline, so other players\' scores are hidden. Your weekly points still count here.'}[LB.state];
   const rows=b.slice(0,10).map((r,i)=>`<li class="${r.id===LB.uid?'me':''}"><span class="rk r${i+1}">${i+1}</span>${mini(r.hat)}<b>${esc(r.name)}${r.id===LB.uid?' (you)':''}</b><span class="pts">${r.score.toLocaleString('en-US')} pts</span></li>`).join('');
   $('v-leaderboard').innerHTML=`<h1>Leaderboard</h1><p class="mut" style="max-width:66ch">Every XP you earn this week is a point. The board resets every week, on ${reset.toLocaleString(undefined,{weekday:'long',hour:'numeric',minute:'2-digit'})} your time. The top 3 win an exclusive accessory for their dolphin that you can't buy in the shop.</p>
   <div class="two lbw"><div class="card"><div class="row" style="justify-content:space-between"><h2>This week</h2><span class="pill">Resets in ${left(weekEnd(w)-Date.now())}</span></div>
@@ -3008,7 +3008,7 @@ $('reset').onclick=()=>{out=new Set();found=new Set();chosen=2;drawSieve();$('pm
 
 /* ---------- Panel: a private page for the site's owner, to demo the tutor on the hardest problems ---------- */
 let OWNER=null;const PNL={};
-(async()=>{let ok=false;try{if(window.claude&&window.claude.use){const u=await window.claude.use('user');ok=!!(u&&await u.isOwner())}}catch(e){}
+(async()=>{let ok=false;try{if(window.mpHost&&window.mpHost.use){const u=await window.mpHost.use('user');ok=!!(u&&await u.isOwner())}}catch(e){}
   OWNER=ok;const a=$('navpanel');if(a)a.style.display=ok?'':'none';if(location.hash==='#panel')show()})();
 // hard multi-step problems for the Panel demo (one generator per lesson id)
 const PNLG=(()=>{const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),P=a=>a[Math.floor(Math.random()*a.length)],g=(x,y)=>y?g(y,x%y):Math.abs(x),
@@ -3155,8 +3155,10 @@ function show(){
   document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
   const nav={quiz:'home',circle:'home',pizza:'home',primes:'home',chart:'home',world:'courses',learn:'courses',play:'courses',placement:'profile',blocks:'game'}[v]||v;
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',a.dataset.nav===nav));
-  VIEWS[v]();top();window.scrollTo(0,0);
+  VIEWS[v]();pgDol(v);top();window.scrollTo(0,0);
 }
+/* the smart dolphin (cap + π hoodie) on pages that have no picture of their own */
+function pgDol(v){if(!['progress','shop','profile','leaderboard','chart','quiz','circle','pizza','primes'].includes(v))return;const h=document.querySelector('#v-'+v+' h1');if(!h||h.parentElement.classList.contains('pghead'))return;const w=document.createElement('div');w.className='pghead';h.before(w);w.innerHTML='<img class="pgdol" src="dol-smart.png" alt="">';w.appendChild(h)}
 addEventListener('hashchange',show);
 if(!S.placed&&location.hash!=='#placement')location.hash='placement';
 else if(location.hash==='#play'||location.hash==='#learn')location.hash='home';
