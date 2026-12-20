@@ -63,6 +63,35 @@ describe("OpenRouter cloud", () => {
     expect((await status.json()).cloud).toBe(false);
   });
 
+  it("switches to the fallback key on daily quota without changing models and keeps both keys secret", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "primary-secret");
+    vi.stubEnv("OPENROUTER_FALLBACK_API_KEY", "fallback-secret");
+    const limited = new Response(JSON.stringify({ error: { message: "Free model daily limit reached" } }), { status: 429 });
+    const fetchMock = vi.fn().mockResolvedValueOnce(limited).mockImplementation(async () => ok("What could you do to both sides first?"));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await handler(request());
+    const result = await res.text();
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["z-ai/glm-5.3:free", "z-ai/glm-5.3:free"]);
+    expect(fetchMock.mock.calls.map((c) => (c[1] as { headers: { authorization: string } }).headers.authorization)).toEqual(["Bearer primary-secret", "Bearer fallback-secret"]);
+    expect(result).not.toContain("primary-secret"); expect(result).not.toContain("fallback-secret");
+    expect(JSON.parse(result).draft).toBe("What could you do to both sides first?");
+    fetchMock.mockClear(); await handler(request());
+    expect((fetchMock.mock.calls[0]![1] as { headers: { authorization: string } }).headers.authorization).toBe("Bearer fallback-secret");
+  });
+  it("pauses when both keys are exhausted", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "primary"); vi.stubEnv("OPENROUTER_FALLBACK_API_KEY", "fallback");
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: { message: "Free model daily limit" } }), { status: 429 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const body = await (await handler(request())).json();
+    expect(body.draft).toBeNull(); expect(body.quotaPaused).toBe(true); expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+  it("uses the fallback key when it is the only key configured", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", ""); vi.stubEnv("OPENROUTER_FALLBACK_API_KEY", "fallback");
+    const fetchMock = vi.fn().mockImplementation(async () => ok("What could you do to both sides first?")); vi.stubGlobal("fetch", fetchMock);
+    expect((await (await handler(request())).json()).draft).toBeTruthy();
+    expect((fetchMock.mock.calls[0]![1] as { headers: { authorization: string } }).headers.authorization).toBe("Bearer fallback");
+  });
+
   it("does not release a leaking response", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
     vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => ok("x = 5")));

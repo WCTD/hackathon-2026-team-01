@@ -13,7 +13,7 @@
  * revoked key pauses cloud drafts for the instance, and daily caps bound what
  * one client and one instance can spend. The key never leaves this function.
  *
- * Environment: OPENROUTER_API_KEY (required).
+ * Environment: OPENROUTER_API_KEY and OPENROUTER_FALLBACK_API_KEY (server-side).
  */
 import type { Config } from "@netlify/functions";
 import { BANK, problemFromText } from "../../src/core/problems";
@@ -120,7 +120,7 @@ const DAILY_UPSTREAM_CALLS = 400;
 const DAILY_CLIENT_TURNS = 80;
 
 const poolCooldown = new Map<string, number>();
-let keyBlockedUntil = 0;
+const keyBlockedUntil = [0, 0];
 let dayStart = Date.now();
 let dayCalls = 0;
 let clientDaily = createLimiter({ limit: DAILY_CLIENT_TURNS, windowMs: DAY });
@@ -128,7 +128,7 @@ let clientDaily = createLimiter({ limit: DAILY_CLIENT_TURNS, windowMs: DAY });
 /** Test hook: clears cooldowns, the key breaker and the daily counters. */
 export function resetCloudState() {
   poolCooldown.clear();
-  keyBlockedUntil = 0;
+  keyBlockedUntil.fill(0);
   dayStart = Date.now();
   dayCalls = 0;
   clientDaily = createLimiter({ limit: DAILY_CLIENT_TURNS, windowMs: DAY });
@@ -156,7 +156,13 @@ async function fetchWithin(url: URL, init: RequestInit, ms: number): Promise<{ r
 }
 
 export function cloudHealthy(now = Date.now()): boolean {
-  return now >= keyBlockedUntil;
+  return configuredKeys().some(({ slot }) => now >= (keyBlockedUntil[slot] ?? 0));
+}
+
+type ConfiguredKey = { slot: number; value: string };
+function configuredKeys(): ConfiguredKey[] {
+  return [process.env.OPENROUTER_API_KEY, process.env.OPENROUTER_FALLBACK_API_KEY]
+    .flatMap((value, slot) => value ? [{ slot, value }] : []);
 }
 
 function spendUpstreamCall(now: number): boolean {
@@ -194,7 +200,7 @@ function upstreamError(response: Response, body: string): { message: string; ret
   return { message, retryAfter };
 }
 
-function openrouterDrafter(apiKey: string, effort: Effort, meta: { effort: string | null; model: string | null }): Drafter {
+function openrouterDrafter(effort: Effort, meta: { effort: string | null; model: string | null }): Drafter {
   const deadline = Date.now() + TURN_BUDGET_MS;
   return {
     name: "openrouter",
@@ -213,39 +219,49 @@ function openrouterDrafter(apiKey: string, effort: Effort, meta: { effort: strin
         if ((poolCooldown.get(pool) ?? 0) > now) continue;
         const remaining = deadline - now;
         if (remaining < MIN_ATTEMPT_MS) return null;
-        if (!spendUpstreamCall(now)) { console.warn("OpenRouter daily call budget spent"); return null; }
+        for (const key of configuredKeys()) {
+        const keyNow = Date.now();
+        if (keyNow < (keyBlockedUntil[key.slot] ?? 0)) continue;
+        const keyRemaining = deadline - keyNow;
+        if (keyRemaining < MIN_ATTEMPT_MS) return null;
+        if (!spendUpstreamCall(keyNow)) { console.warn("OpenRouter daily call budget spent"); return null; }
         try {
           const { response, body } = await fetchWithin(endpoint, {
             method: "POST",
             redirect: "error",
-            headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json", "x-title": "Kreationale" },
+            headers: { authorization: `Bearer ${key.value}`, "content-type": "application/json", "x-title": "Kreationale" },
             body: JSON.stringify({ model, max_tokens: 600, stream: true, reasoning, messages: [{ role: "user", content: prompt }] }),
-          }, Math.min(remaining, maxMs));
+          }, Math.min(keyRemaining, maxMs));
           if (!response.ok) {
             const { message, retryAfter } = upstreamError(response, body);
             const revoked = response.status === 401 || response.status === 403;
-            if (revoked || response.status === 402 || /free-models-per-day|insufficient credits|key limit/.test(message)) {
-              keyBlockedUntil = Date.now() + (revoked ? 3_600_000 : 900_000);
-              console.warn("OpenRouter key unavailable, pausing cloud drafts", response.status);
-              return null;
+            if (revoked || response.status === 402 || /free-models-per-day|insufficient credits|key limit|daily.{0,30}(limit|quota)|free.{0,30}(daily|per.day)/.test(message)) {
+              keyBlockedUntil[key.slot] = Date.now() + (revoked ? 3_600_000 : 900_000);
+              console.warn("OpenRouter key unavailable, trying another key", response.status);
+              continue;
             }
             if (response.status === 429) poolCooldown.set(pool, Date.now() + Math.min(60, Math.max(5, retryAfter || 10)) * 1000);
             console.warn("OpenRouter model request failed", model, response.status);
-            continue;
+            break;
           }
-          if (body.length > 262_144) continue;
+          if (body.length > 262_144) break;
           const streamed = readChatStream(body);
           if (streamed.error) {
+            if (/free-models-per-day|insufficient credits|key limit|daily.{0,30}(limit|quota)|free.{0,30}(daily|per.day)/.test(streamed.error)) {
+              keyBlockedUntil[key.slot] = Date.now() + 900_000;
+              continue;
+            }
             if (/rate|429|limit/.test(streamed.error)) poolCooldown.set(pool, Date.now() + 10_000);
             console.warn("OpenRouter stream ended with an error", model);
-            continue;
+            break;
           }
           const cleaned = cleanDraft(streamed.text);
-          if (!cleaned) { console.warn("OpenRouter returned no usable text", model); continue; }
+          if (!cleaned) { console.warn("OpenRouter returned no usable text", model); break; }
           meta.effort = effort;
           meta.model = model;
           return cleaned;
-        } catch (error) { console.warn("OpenRouter request unavailable", model, error instanceof Error ? error.name : "unknown"); }
+        } catch (error) { console.warn("OpenRouter request unavailable", model, error instanceof Error ? error.name : "unknown"); break; }
+        }
       }
       return null;
     },
@@ -278,13 +294,13 @@ async function readBody(req: Request): Promise<unknown> {
 }
 
 async function handle(req: Request, context?: { ip?: string }): Promise<Response> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const keys = configuredKeys();
   if (req.method !== "GET" && req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const client = clientKey(req.headers, context?.ip);
   const gate = admit(client, req.method);
   if (!gate.ok) return refuse(429, "rate_limited", gate.retryAfter);
-  if (req.method === "GET") return json({ cloud: Boolean(apiKey) && cloudHealthy() });
-  if (!apiKey) return json({ error: "cloud_not_configured" }, 503);
+  if (req.method === "GET") return json({ cloud: keys.length > 0 && cloudHealthy() });
+  if (!keys.length) return json({ error: "cloud_not_configured" }, 503);
   if (!isJson(req.headers.get("content-type"))) return json({ error: "unsupported_media_type" }, 415);
 
   let body: unknown;
@@ -311,7 +327,7 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
     for (const message of earlier) await takeTurn(session, message, "nudge");
 
     const meta = { effort: null as string | null, model: null as string | null };
-    const result = await takeTurn(session, input.transcript[input.transcript.length - 1]!, input.rung, openrouterDrafter(apiKey, input.effort, meta));
+    const result = await takeTurn(session, input.transcript[input.transcript.length - 1]!, input.rung, openrouterDrafter(input.effort, meta));
     const fromModel = result.trace.released.source === "openrouter";
     return json({
       draft: fromModel ? result.reply : null,
