@@ -13,8 +13,14 @@
  * revoked key pauses cloud drafts for the instance, and daily caps bound what
  * one client and one instance can spend. The key never leaves this function.
  *
- * Environment: OPENROUTER_API_KEY and OPENROUTER_FALLBACK_API_KEY (server-side).
+ * A verified Turnstile token earns a signed pass bound to the client address,
+ * so later turns in the same session skip the challenge for thirty minutes.
+ * The pass is an HMAC under the Turnstile secret; rotating that secret
+ * revokes every outstanding pass. Rate and daily limits still apply per turn.
+ *
+ * Environment: OPENROUTER_API_KEY, OPENROUTER_FALLBACK_API_KEY and TURNSTILE_SECRET_KEY (server-side).
  */
+import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Config } from "@netlify/functions";
 import { BANK, problemFromText } from "../../src/core/problems";
 import { openSession, systemPrompt, takeTurn, type Drafter } from "../../src/core/tutor";
@@ -307,6 +313,33 @@ async function verifyTurnstile(token: unknown): Promise<boolean> {
   } catch { return false; }
 }
 
+const PASS_TTL_MS = 30 * 60_000;
+const PASS_SHAPE = /^v1\.(\d{13})\.([\w-]{43})$/;
+
+function passSignature(secret: string, expires: number, client: string): string {
+  return createHmac("sha256", secret).update(`kreationale-cloud-pass:v1:${expires}:${client}`).digest("base64url");
+}
+
+/** Signs a short-lived pass for a client that just passed Turnstile. Unidentified clients get none. */
+export function issuePass(client: string, now = Date.now()): string | null {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret || client === "anonymous") return null;
+  const expires = now + PASS_TTL_MS;
+  return `v1.${expires}.${passSignature(secret, expires, client)}`;
+}
+
+export function verifyPass(pass: unknown, client: string, now = Date.now()): boolean {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret || client === "anonymous" || typeof pass !== "string" || pass.length > 80) return false;
+  const match = PASS_SHAPE.exec(pass);
+  if (!match) return false;
+  const expires = Number(match[1]);
+  if (expires <= now || expires > now + PASS_TTL_MS) return false;
+  const given = Buffer.from(match[2]!);
+  const expected = Buffer.from(passSignature(secret, expires, client));
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
 async function handle(req: Request, context?: { ip?: string }): Promise<Response> {
   const keys = configuredKeys();
   if (req.method !== "GET" && req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
@@ -326,8 +359,10 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
   const input = parseRequest(body);
   if (!input) return json({ error: "invalid_request" }, 400);
   if (!process.env.TURNSTILE_SECRET_KEY) return json({ error: "verification_not_configured" }, 503);
-  const token = (body as Record<string, unknown>).turnstileToken;
-  if (!await verifyTurnstile(token)) return json({ error: "verification_failed" }, 403);
+  const proof = body as Record<string, unknown>;
+  const passed = verifyPass(proof.pass, client);
+  if (!passed && !await verifyTurnstile(proof.turnstileToken)) return json({ error: "verification_failed" }, 403);
+  const pass = passed ? null : issuePass(client);
 
   const problem = "bank" in input.spec
     ? (BANK.find((entry) => entry.id === (input.spec as { bank: string }).bank)?.build() ?? null)
@@ -352,6 +387,7 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
       quotaPaused: !cloudHealthy(),
       effort: meta.effort,
       model: fromModel ? meta.model : null,
+      pass,
     });
   } finally {
     inFlight--;

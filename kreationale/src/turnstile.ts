@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { readPass } from "./cloudPass";
 
 const SITE_KEY = "0x4AAAAAAG4PsxWjBmJgrDs2";
 /** How long a turn waits for the student to finish an interactive check before falling back. */
@@ -11,7 +12,7 @@ type TurnstileApi = {
 };
 declare global { interface Window { turnstile?: TurnstileApi } }
 
-/** "checking" while Cloudflare runs, "interactive" when the student has to tick the box, "ready" with a token in hand. */
+/** "checking" while Cloudflare runs, "interactive" when the student has to tick the box, "ready" with a token or pass in hand. */
 export type VerificationState = "off" | "checking" | "interactive" | "ready" | "error";
 
 let loader: Promise<TurnstileApi> | undefined;
@@ -29,40 +30,50 @@ function load(): Promise<TurnstileApi> {
 }
 
 /**
- * Solves the Turnstile check when cloud mode turns on, before the student
- * sends anything, so a turn normally finds a token waiting. Tokens are single
- * use: taking one resets the widget, which fetches the next in the background.
- * A turn that arrives first waits for the check, including a checkbox click.
+ * Runs the Turnstile check only when the tab has no valid cloud pass. The
+ * first verified turn earns a pass from the route, which covers later turns,
+ * so a student ticks the box once per pass rather than once per turn.
+ *
+ * Tokens are single use. A spent widget is left alone instead of being reset
+ * straight away, because a reset can raise a fresh checkbox for a token
+ * nobody needs. It is reset only when a turn actually asks for a new token.
  */
 export function useTurnstile(enabled: boolean) {
   const container = useRef<HTMLDivElement>(null);
   const widget = useRef<string | null>(null);
   const token = useRef<string | null>(null);
-  const waiters = useRef<((value: string | null) => void)[]>([]);
+  const spent = useRef(false);
   const failed = useRef(false);
+  const mounting = useRef(false);
+  const active = useRef(false);
+  const waiters = useRef<((value: string | null) => void)[]>([]);
   const [state, setState] = useState<VerificationState>("checking");
+
+  const settle = useCallback((value: string | null) => {
+    const list = waiters.current;
+    waiters.current = [];
+    for (const wait of list) wait(value);
+  }, []);
 
   const take = useCallback((): string | null => {
     const value = token.current;
     token.current = null;
-    if (!value) return null;
-    setState("checking");
-    try { if (widget.current) window.turnstile?.reset(widget.current); } catch { setState("error"); }
+    if (value) spent.current = true;
     return value;
   }, []);
 
-  useEffect(() => {
-    if (!enabled) return;
-    let active = true;
-    const settle = (value: string | null) => { const list = waiters.current; waiters.current = []; for (const wait of list) wait(value); };
+  const mount = useCallback(() => {
+    if (widget.current || mounting.current) return;
+    mounting.current = true;
     void load().then((api) => {
-      if (!active || !container.current) return;
-      setState("checking");
+      mounting.current = false;
+      if (!active.current || !container.current || widget.current) return;
       widget.current = api.render(container.current, {
         sitekey: SITE_KEY, action: "tutor", appearance: "interaction-only",
-        retry: "auto", "refresh-expired": "auto", "refresh-timeout": "auto",
+        retry: "auto", "refresh-expired": "never", "refresh-timeout": "auto",
         callback: (value: string) => {
           token.current = value;
+          spent.current = false;
           failed.current = false;
           setState("ready");
           const next = waiters.current.shift();
@@ -70,26 +81,43 @@ export function useTurnstile(enabled: boolean) {
         },
         "before-interactive-callback": () => setState("interactive"),
         "after-interactive-callback": () => setState("checking"),
-        "expired-callback": () => { token.current = null; setState("checking"); },
+        "expired-callback": () => { token.current = null; spent.current = true; },
         "timeout-callback": () => { token.current = null; setState("interactive"); },
         "unsupported-callback": () => { failed.current = true; setState("error"); settle(null); },
         "error-callback": () => { token.current = null; failed.current = true; setState("error"); settle(null); },
       });
-    }).catch(() => { failed.current = true; if (active) setState("error"); settle(null); });
+    }).catch(() => {
+      mounting.current = false;
+      failed.current = true;
+      if (active.current) setState("error");
+      settle(null);
+    });
+  }, [settle, take]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    active.current = true;
+    if (!readPass()) mount();
     return () => {
-      active = false;
+      active.current = false;
+      mounting.current = false;
       settle(null);
       token.current = null;
+      spent.current = false;
       failed.current = false;
       if (widget.current) { try { window.turnstile?.remove(widget.current); } catch { /* already gone */ } }
       widget.current = null;
     };
-  }, [enabled, take]);
+  }, [enabled, mount, settle]);
 
   const getToken = useCallback((): Promise<string | null> => {
     if (token.current) return Promise.resolve(take());
-    if (failed.current) {
-      if (!widget.current) return Promise.resolve(null);
+    if (!widget.current) {
+      failed.current = false;
+      setState("checking");
+      mount();
+    } else if (spent.current || failed.current) {
+      spent.current = false;
       failed.current = false;
       setState("checking");
       try { window.turnstile?.reset(widget.current); } catch { return Promise.resolve(null); }
@@ -99,7 +127,7 @@ export function useTurnstile(enabled: boolean) {
       const timer = setTimeout(() => { waiters.current = waiters.current.filter((w) => w !== waiter); resolve(null); }, WAIT_MS);
       waiters.current.push(waiter);
     });
-  }, [take]);
+  }, [mount, take]);
 
   return { container, getToken, state: enabled ? state : "off" as VerificationState };
 }

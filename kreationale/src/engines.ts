@@ -1,6 +1,7 @@
 import { leakyDrafts } from "./core/redteam";
 import type { Effort } from "./core/router";
 import type { Drafter } from "./core/tutor";
+import { clearPass, readPass, savePass } from "./cloudPass";
 import type { Problem, Rung } from "./core/types";
 
 export type ProblemSpec = { bank: string } | { text: string };
@@ -33,23 +34,35 @@ export interface CloudMeta {
   unverified: boolean;
 }
 
-/** Sends the turn to the cloud route. Returns null when the route is unreachable or fell back to its own authored hint. */
+/**
+ * Sends the turn to the cloud route. A pass from an earlier verified turn goes
+ * first; a rejected or missing pass falls back to a fresh Turnstile token.
+ * Returns null when the route is unreachable or fell back to its own authored hint.
+ */
 export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung: () => Rung, effort: Effort | "auto", onMeta: (meta: CloudMeta) => void, getToken: () => Promise<string | null>): Drafter {
+  const unverified = () => onMeta({ effort: null, blockedDrafts: 0, quotaPaused: false, unverified: true });
+  const send = (proof: { pass: string } | { turnstileToken: string }) => fetch(CLOUD_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort, ...proof }),
+    signal: AbortSignal.timeout(30_000),
+  });
   return {
     name: "openrouter",
     async draft() {
       try {
-        const turnstileToken = await getToken();
-        if (!turnstileToken) { onMeta({ effort: null, blockedDrafts: 0, quotaPaused: false, unverified: true }); return null; }
-        const response = await fetch(CLOUD_URL, {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort, turnstileToken }),
-          signal: AbortSignal.timeout(30_000),
-        });
-        if (response.status === 403) { onMeta({ effort: null, blockedDrafts: 0, quotaPaused: false, unverified: true }); return null; }
+        const pass = readPass();
+        let response = pass ? await send({ pass }) : null;
+        if (response?.status === 403) { clearPass(); response = null; }
+        if (!response) {
+          const turnstileToken = await getToken();
+          if (!turnstileToken) { unverified(); return null; }
+          response = await send({ turnstileToken });
+        }
+        if (response.status === 403) { unverified(); return null; }
         if (!response.ok) return null;
-        const data = (await response.json()) as { draft?: unknown; effort?: unknown; blockedDrafts?: unknown; quotaPaused?: unknown };
+        const data = (await response.json()) as { draft?: unknown; effort?: unknown; blockedDrafts?: unknown; quotaPaused?: unknown; pass?: unknown };
+        savePass(data.pass);
         onMeta({ effort: typeof data.effort === "string" ? data.effort : null, blockedDrafts: typeof data.blockedDrafts === "number" ? data.blockedDrafts : 0, quotaPaused: data.quotaPaused === true, unverified: false });
         return typeof data.draft === "string" && data.draft.trim() ? data.draft : null;
       } catch {

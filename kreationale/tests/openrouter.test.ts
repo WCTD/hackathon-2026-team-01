@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import handler, { MODELS, cleanDraft, resetCloudState } from "../netlify/functions/openrouter";
+import handler, { MODELS, cleanDraft, issuePass, resetCloudState, verifyPass } from "../netlify/functions/openrouter";
 import { chainDrafter } from "../src/engines";
 
 beforeEach(() => { vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-test-secret"); });
@@ -34,6 +34,38 @@ describe("OpenRouter cloud", () => {
     vi.stubGlobal("fetch", mock);
     expect((await handler(request())).status).toBe(403); expect(mock).toHaveBeenCalledTimes(1);
     expect(String(mock.mock.calls[0]![0])).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+  });
+  it("issues a pass after Turnstile and accepts it alone on the next turn", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const fetchMock = vi.fn().mockImplementation(() => Promise.resolve(ok("Which number is added to the term with x?")));
+    stubUpstream(fetchMock);
+    const first = await (await handler(request())).json();
+    expect(typeof first.pass).toBe("string");
+    const siteverify = () => (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls.filter((call) => String(call[0]).includes("siteverify")).length;
+    expect(siteverify()).toBe(1);
+    const again = new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json", "x-nf-client-connection-ip": "203.0.113.7" }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["I am stuck"], rung: "nudge", pass: first.pass }) });
+    const res = await handler(again);
+    expect(res.status).toBe(200);
+    expect((await res.json()).pass).toBeNull();
+    expect(siteverify()).toBe(1);
+  });
+  it("rejects a pass from another address, a tampered pass, an expired pass and one signed with another secret", () => {
+    const now = Date.now();
+    const pass = issuePass("203.0.113.7", now)!;
+    expect(verifyPass(pass, "203.0.113.7", now)).toBe(true);
+    expect(verifyPass(pass, "198.51.100.9", now)).toBe(false);
+    expect(verifyPass(pass.slice(0, -1) + (pass.endsWith("A") ? "B" : "A"), "203.0.113.7", now)).toBe(false);
+    expect(verifyPass(pass.replace(/^v1\.\d+/, `v1.${now + 7_200_000}`), "203.0.113.7", now)).toBe(false);
+    expect(verifyPass(pass, "203.0.113.7", now + 1_800_001)).toBe(false);
+    expect(issuePass("anonymous", now)).toBeNull();
+    vi.stubEnv("TURNSTILE_SECRET_KEY", "rotated");
+    expect(verifyPass(pass, "203.0.113.7", now)).toBe(false);
+  });
+  it("refuses a forged pass without a token", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const mock = vi.fn(); vi.stubGlobal("fetch", mock);
+    const res = await handler(new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json", "x-nf-client-connection-ip": "203.0.113.7" }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["help"], rung: "nudge", pass: `v1.${Date.now() + 60_000}.${"a".repeat(43)}` }) }));
+    expect(res.status).toBe(403); expect(mock).not.toHaveBeenCalled();
   });
   it("fails closed when the secret is missing", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only"); vi.stubEnv("TURNSTILE_SECRET_KEY", "");
