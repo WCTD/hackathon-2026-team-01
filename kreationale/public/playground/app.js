@@ -267,7 +267,7 @@ function vSquare(n){const k=Math.round(Math.sqrt(n));if(k*k!==n||k>12)return'';c
 function vBars(vals,lab){const mx=Math.max(...vals),W=Math.max(200,vals.length*56+20),H=170;return`<svg viewBox="0 0 ${W} ${H}" style="max-width:${Math.min(440,W*1.2)}px" class="va" role="img" aria-label="Bar chart">${vals.map((v,i)=>{const h=(H-50)*Math.abs(v)/mx,x=20+i*56;return`<rect class="gro" ${dl(i,120)} x="${x}" y="${H-28-h}" width="40" height="${h}" rx="6" fill="${['#3d8bea','#ff9a3d','#3fbf6a','#e0577a','#8a5bd6','#f7c45c'][i%6]}"/><text class="pa" ${dl(i,120,300)} x="${x+20}" y="${H-34-h}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--ink)">${lab?lab(v,i):v}</text>`}).join('')}<path d="M10 ${H-28}H${W-10}" stroke="var(--ink)" stroke-width="2"/></svg>`}
 function vStairs(n){const sz=Math.min(24,300/n);let s='',k=0;for(let c=1;c<=n;c++)for(let r=0;r<c;r++,k++)s+=`<rect class="pa" ${dl(k,18)} x="${10+(c-1)*sz}" y="${10+(n-1-r)*sz}" width="${sz-2}" height="${sz-2}" rx="3" fill="${['#3d8bea','#ff9a3d','#3fbf6a'][c%3]}"/>`;return`<svg viewBox="0 0 ${n*sz+20} ${n*sz+20}" style="max-width:${Math.min(300,n*sz*1.4+20)}px" class="va" role="img" aria-label="Staircase of blocks">${s}</svg>`}
 const NUMS=t=>(t.replace(/−/g,'-').replace(/(\d),(?=\d{3})/g,'$1').match(/-?\d+(\.\d+)?/g)||[]).map(Number);
-function autoArt(q){if(q.art)return q.art;const id=q.lid,t=((q.big?q.big+' ':'')+q.p).replace(/−/g,'-').replace(/(\d),(?=\d{3})/g,'$1');let m;
+function autoArt(q){if(q.art||q.art==='')return q.art;const id=q.lid,t=((q.big?q.big+' ':'')+q.p).replace(/−/g,'-').replace(/(\d),(?=\d{3})/g,'$1');let m;
  try{
   if(['add20','sub20','add100','money'].includes(id)){let a,b,op,miss=false;
     if((m=/(\d+)\s*\+\s*\?\s*=\s*(\d+)/.exec(t))){a=+m[1];b=+m[2]-a;op='+';miss=true}
@@ -286,7 +286,7 @@ function autoArt(q){if(q.art)return q.art;const id=q.lid,t=((q.big?q.big+' ':'')
   if(['fracadd','fracs'].includes(id)){const fs=[...t.matchAll(/(\d+)\/(\d+)/g)].map(x=>[+x[1],+x[2]]).filter(([n,d])=>d<=12&&n<=d);if(fs.length===2&&!/\?/.test(t.split('=')[1]||''))return vFrac(fs,/\+/.test(t)?'+':/-\s*\d+\//.test(t)?'−':'')}
   if(id==='dec'&&(m=/(\d+)\/100\b/.exec(t)))return vHundred(+m[1]);
   if(id==='round'&&(m=/Round (\d+) to the nearest (10|100|1000)\b/.exec(t)))return vRound(+m[1],+m[2]);
-  if(id==='pct'&&(m=/(\d+)%/.exec(t))&&+m[1]<=100)return vHundred(+m[1]);
+  if(id==='pct'&&(m=/(?:^|[^\d.])(\d+)%/.exec(t))&&+m[1]<=100)return vHundred(+m[1]);
   if(['eq','solve'].includes(id)&&(m=/Solve for x:\s*(.+?)\s*=\s*(.+)$/.exec(q.p)))return vBalance(m[1],m[2]);
   if(id==='prob'){const ms=[...t.matchAll(/(\d+) (red|blue|green|yellow|white|black|purple|orange)/g)].map(x=>[x[2],+x[1]]);if(ms.length&&ms.reduce((a,b)=>a+b[1],0)<=20)return vMarbles(ms);if(/coin/i.test(t)){const k=/three times|3 times/i.test(t)?3:/twice|two/i.test(t)?2:1;return vCoins(k)}}
   if(id==='geo2'&&(m=/(radius|diameter) (\d+(?:\.\d+)?) ?(\w+)/.exec(t)))return vCircle(+m[2],m[3],m[1]==='diameter');
@@ -1385,7 +1385,9 @@ const ICO={book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
  bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c1 1 1 2 1 3h6c0-1 0-2 1-3A6 6 0 0 0 12 3z"/></svg>'};
 const sentences=html=>{const d=document.createElement('div');d.innerHTML=html;return d.textContent.replace(/\s+/g,' ').trim().split(/(?<=[.!?])\s+(?=[A-Z0-9(−-])/).filter(s=>s.length>1)};
 let LP=null,VP=null;
-function lpNew(){const l=WORLDS[LP.w].lv[LP.i];LP.q=LP.demo?pnlPick(LP.w,LP.i):l.g(Math.random,false,S.facts);LP.peek=false}
+/* The last LP_HARD of the 10 practice questions use the level's hard variant (the same one the boss fights use). Levels without one ask the same kind of question. */
+const LP_HARD=4;
+function lpNew(){const l=WORLDS[LP.w].lv[LP.i];LP.q=LP.demo?pnlPick(LP.w,LP.i):l.g(Math.random,LP.k>=10-LP_HARD,S.facts,LP);LP.peek=false}
 function lpStart(){LP={w:L.w,i:L.i,k:0,res:[],missed:[],help:false,fin:null};lpNew()}
 function stopVid(){if(VP){clearTimeout(VP.timer);VP.playing=false}try{speechSynthesis.cancel()}catch(e){}}
 function vLearn(){

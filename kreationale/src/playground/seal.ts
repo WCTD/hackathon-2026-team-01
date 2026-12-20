@@ -79,17 +79,32 @@ export function answerValues(answer: number | string, statement: string): number
   return strong.length > 0 ? strong : fresh;
 }
 
+/** A short word answer matches as a whole word, so "AM" is not found inside "same" or "no" inside "enough". */
+function wordIn(text: string, word: string): boolean {
+  const escaped = plain(word).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(?<![a-z0-9])${escaped}(?:e?s)?(?![a-z0-9])`).test(plain(text).toLowerCase());
+}
+const SHORT_WORD = /^[a-z]{2,3}$/;
+/** Answers drawn from a tiny closed set. Naming one is giving the answer even when the question happens to use the word. */
+const CLOSED_SET = /^(?:true|false|yes|no)$/;
+
 function textGuard(answer: number | string, statement: string, options: (number | string)[]): (text: string) => boolean {
   const needle = squash(String(answer));
   const printed = squash(statement);
-  if (needle.length < 2) return () => false;
-  if (printed.includes(needle)) {
+  if (needle.length < 2 && !/^[<>=]$/.test(needle)) return () => false;
+  const word = plain(String(answer)).toLowerCase();
+  if (CLOSED_SET.test(word)) return (text) => wordIn(text, word);
+  const short = SHORT_WORD.test(word);
+  const has = (squashed: string, raw: string, form: string, formWord: string) => (SHORT_WORD.test(formWord) ? wordIn(raw, formWord) : squashed.includes(form));
+  if (short ? wordIn(statement, word) : printed.includes(needle)) {
     // The answer is one of the choices printed in the question. Naming it without its rivals picks it out.
-    const rivals = options.map((option) => squash(String(option))).filter((option) => option !== needle && printed.includes(option));
+    const rivals = options
+      .map((option) => ({ form: squash(String(option)), word: plain(String(option)).toLowerCase() }))
+      .filter((option) => option.form !== needle && (SHORT_WORD.test(option.word) ? wordIn(statement, option.word) : printed.includes(option.form)));
     if (rivals.length === 0) return () => false;
     return (text) => {
       const hay = squash(text);
-      return hay.includes(needle) && !rivals.every((rival) => hay.includes(rival));
+      return has(hay, text, needle, word) && !rivals.every((rival) => has(hay, text, rival.form, rival.word));
     };
   }
   if (typeof answer === "number" || /^-?\d+(?:\.\d+)?$/.test(needle)) return () => false;
@@ -98,7 +113,7 @@ function textGuard(answer: number | string, statement: string, options: (number 
   if (pair) forms.push(pair[2]! + pair[1]!);
   return (text) => {
     const hay = squash(text);
-    return forms.some((form) => hay.includes(form));
+    return forms.some((form) => (short ? wordIn(text, word) : hay.includes(form)));
   };
 }
 
