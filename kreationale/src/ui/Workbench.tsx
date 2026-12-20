@@ -9,6 +9,7 @@ import { openSession, takeTurn, type TurnResult } from "../core/tutor";
 import { RUNG_INFO, RUNGS, type Problem } from "../core/types";
 import { chainDrafter, cloudAvailable, cloudDrafter, leakyDrafter, type ProblemSpec } from "../engines";
 import type { Drafter } from "../core/tutor";
+import { useTurnstile } from "../turnstile";
 
 const engineLabel = (name: string) => (name === "openrouter" ? "OpenRouter" : "The on-device tutor");
 
@@ -44,6 +45,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
   const requestedMode = stressRequest > dismissedStress ? "demo" : mode;
   const selectedMode = !cloud && (requestedMode === "auto" || requestedMode === "cloud") ? "device" : requestedMode;
   const useCloud = cloud && (selectedMode === "cloud" || selectedMode === "auto");
+  const verification = useTurnstile(useCloud);
   const cloudFirst = selectedMode === "cloud" || (selectedMode === "auto" && (route.target === "cloud" || !device.loaded));
 
   const onDevice = selectedMode === "device" || selectedMode === "auto";
@@ -110,7 +112,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
       let quotaPaused = false;
       const skipped: string[] = [];
       const local = selectedMode === "device" || useCloud ? device.loaded?.drafter : undefined;
-      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; quotaPaused ||= meta.quotaPaused; }) : undefined;
+      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; quotaPaused ||= meta.quotaPaused; }, verification.getToken) : undefined;
       const engines = (cloudFirst ? [remoteCloud, local] : [local, remoteCloud]).filter((engine): engine is Drafter => Boolean(engine));
       const drafter = remote ? { name: remote.source, draft: async () => remote.reply }
         : selectedMode === "demo" ? active.demo
@@ -194,6 +196,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
             </div>
           </aside>
           <div className="tutor">
+            {useCloud && <div ref={verification.container} aria-label="Cloud tutor verification" />}
             <div className="problem">
               <h3 tabIndex={-1} ref={heading}>{active.session.pub.statement}</h3>
               <p className="status-line">

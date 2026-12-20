@@ -293,13 +293,27 @@ async function readBody(req: Request): Promise<unknown> {
   return JSON.parse(new TextDecoder().decode(bytes));
 }
 
+async function verifyTurnstile(token: unknown): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret || typeof token !== "string" || token.length === 0 || token.length > 2048) return false;
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ secret, response: token }), signal: AbortSignal.timeout(6_000),
+    });
+    if (!response.ok) return false;
+    const result = await response.json() as { success?: boolean; hostname?: string; action?: string };
+    return result.success === true && result.action === "tutor" && (result.hostname === "yellow-water-02ee2300f.4.azurestaticapps.net" || result.hostname === "kreationale-api--kreationale-wctd-team01.netlify.app");
+  } catch { return false; }
+}
+
 async function handle(req: Request, context?: { ip?: string }): Promise<Response> {
   const keys = configuredKeys();
   if (req.method !== "GET" && req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const client = clientKey(req.headers, context?.ip);
   const gate = admit(client, req.method);
   if (!gate.ok) return refuse(429, "rate_limited", gate.retryAfter);
-  if (req.method === "GET") return json({ cloud: keys.length > 0 && cloudHealthy() });
+  if (req.method === "GET") return json({ cloud: keys.length > 0 && Boolean(process.env.TURNSTILE_SECRET_KEY) && cloudHealthy() });
   if (!keys.length) return json({ error: "cloud_not_configured" }, 503);
   if (!isJson(req.headers.get("content-type"))) return json({ error: "unsupported_media_type" }, 415);
 
@@ -311,6 +325,9 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
   }
   const input = parseRequest(body);
   if (!input) return json({ error: "invalid_request" }, 400);
+  if (!process.env.TURNSTILE_SECRET_KEY) return json({ error: "verification_not_configured" }, 503);
+  const token = (body as Record<string, unknown>).turnstileToken;
+  if (!await verifyTurnstile(token)) return json({ error: "verification_failed" }, 403);
 
   const problem = "bank" in input.spec
     ? (BANK.find((entry) => entry.id === (input.spec as { bank: string }).bank)?.build() ?? null)

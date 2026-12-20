@@ -32,15 +32,17 @@ export interface CloudMeta {
 }
 
 /** Sends the turn to the cloud route. Returns null when the route is unreachable or fell back to its own authored hint. */
-export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung: () => Rung, effort: Effort | "auto", onMeta: (meta: CloudMeta) => void): Drafter {
+export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung: () => Rung, effort: Effort | "auto", onMeta: (meta: CloudMeta) => void, getToken: () => Promise<string | null>): Drafter {
   return {
     name: "openrouter",
     async draft() {
       try {
+        const turnstileToken = await getToken();
+        if (!turnstileToken) return null;
         const response = await fetch(CLOUD_URL, {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort }),
+          body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort, turnstileToken }),
           signal: AbortSignal.timeout(30_000),
         });
         if (!response.ok) return null;

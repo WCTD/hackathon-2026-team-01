@@ -1,11 +1,18 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import handler, { MODELS, cleanDraft, resetCloudState } from "../netlify/functions/openrouter";
 import { chainDrafter } from "../src/engines";
 
+beforeEach(() => { vi.stubEnv("TURNSTILE_SECRET_KEY", "turnstile-test-secret"); });
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); resetCloudState(); });
 const ORIGIN = "https://yellow-water-02ee2300f.4.azurestaticapps.net";
-const request = (origin = ORIGIN, ip = "203.0.113.7") => new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin, "content-type": "application/json", "x-nf-client-connection-ip": ip }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["I am stuck"], rung: "nudge" }) });
+const request = (origin = ORIGIN, ip = "203.0.113.7") => new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin, "content-type": "application/json", "x-nf-client-connection-ip": ip }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["I am stuck"], rung: "nudge", turnstileToken: "valid-test-token" }) });
 const ok = (content: string) => new Response(`: OPENROUTER PROCESSING\n\n${content.split(" ").map((w, i) => `data: ${JSON.stringify({ choices: [{ delta: { content: (i ? " " : "") + w } }] })}\n\n`).join("")}data: [DONE]\n\n`, { status: 200 });
+const stubUpstream = (mock: (url: string | URL, options?: RequestInit) => unknown) => {
+  vi.stubGlobal("fetch", vi.fn((url: string | URL, options?: RequestInit) => {
+    if (String(url) === "https://challenges.cloudflare.com/turnstile/v0/siteverify") return Promise.resolve(Response.json({ success: true, hostname: "yellow-water-02ee2300f.4.azurestaticapps.net", action: "tutor" }));
+    return mock(url, options);
+  }));
+};
 const modelOf = (call: unknown[]) => JSON.parse((call[1] as { body: string }).body).model as string;
 
 describe("OpenRouter cloud", () => {
@@ -13,6 +20,24 @@ describe("OpenRouter cloud", () => {
   it("rejects scripted posts with no origin", async () => {
     const res = await handler(new Request("https://example.test/api/openrouter", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" }));
     expect(res.status).toBe(403);
+  });
+
+  it("rejects missing tokens without calling a model", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const mock = vi.fn(); vi.stubGlobal("fetch", mock);
+    const res = await handler(new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin: ORIGIN, "content-type": "application/json" }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["help"], rung: "nudge" }) }));
+    expect(res.status).toBe(403); expect(mock).not.toHaveBeenCalled();
+  });
+  it("rejects invalid verification or the wrong hostname without calling a model", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const mock = vi.fn().mockResolvedValue(Response.json({ success: true, hostname: "wrong.example", action: "tutor" }));
+    vi.stubGlobal("fetch", mock);
+    expect((await handler(request())).status).toBe(403); expect(mock).toHaveBeenCalledTimes(1);
+    expect(String(mock.mock.calls[0]![0])).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
+  });
+  it("fails closed when the secret is missing", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only"); vi.stubEnv("TURNSTILE_SECRET_KEY", "");
+    expect((await handler(request())).status).toBe(503);
   });
 
   it("uses GLM 5.3 Free first, Recursive Flint next, and fast free models after", () => {
@@ -23,7 +48,7 @@ describe("OpenRouter cloud", () => {
   it("tries the primary then Flint, screening the result", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
     const fetchMock = vi.fn().mockResolvedValueOnce(new Response("", { status: 503 })).mockResolvedValueOnce(ok("Which number is added to the term with x?"));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     const res = await handler(request());
     expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
     expect(modelOf(fetchMock.mock.calls[0]!)).toBe("z-ai/glm-5.3:free");
@@ -36,7 +61,7 @@ describe("OpenRouter cloud", () => {
   it("never sends the key anywhere but OpenRouter and never returns it", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "sk-or-secret-value");
     const fetchMock = vi.fn().mockImplementation(async () => ok("What could you do to both sides first?"));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     const text = await (await handler(request())).text();
     expect(text).not.toContain("sk-or-secret-value");
     for (const call of fetchMock.mock.calls) expect(String(call[0])).toBe("https://openrouter.ai/api/v1/chat/completions");
@@ -46,7 +71,7 @@ describe("OpenRouter cloud", () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
     const limited = () => new Response(JSON.stringify({ error: { message: "Provider returned error", metadata: { retry_after_seconds: 30 } } }), { status: 429 });
     const fetchMock = vi.fn().mockResolvedValueOnce(limited()).mockImplementation(async () => ok("What could you do to both sides first?"));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     await handler(request());
     fetchMock.mockClear();
     await handler(request());
@@ -56,7 +81,7 @@ describe("OpenRouter cloud", () => {
   it("pauses cloud drafts when the key is out of credit and reports the cloud as unavailable", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
     const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: { message: "Insufficient credits" } }), { status: 402 }));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     expect((await (await handler(request())).json()).draft).toBeNull();
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const status = await handler(new Request("https://example.test/api/openrouter", { headers: { origin: ORIGIN } }));
@@ -68,7 +93,7 @@ describe("OpenRouter cloud", () => {
     vi.stubEnv("OPENROUTER_FALLBACK_API_KEY", "fallback-secret");
     const limited = new Response(JSON.stringify({ error: { message: "Free model daily limit reached" } }), { status: 429 });
     const fetchMock = vi.fn().mockResolvedValueOnce(limited).mockImplementation(async () => ok("What could you do to both sides first?"));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     const res = await handler(request());
     const result = await res.text();
     expect(fetchMock.mock.calls.map(modelOf)).toEqual(["z-ai/glm-5.3:free", "z-ai/glm-5.3:free"]);
@@ -81,20 +106,20 @@ describe("OpenRouter cloud", () => {
   it("pauses when both keys are exhausted", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "primary"); vi.stubEnv("OPENROUTER_FALLBACK_API_KEY", "fallback");
     const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: { message: "Free model daily limit" } }), { status: 429 }));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     const body = await (await handler(request())).json();
     expect(body.draft).toBeNull(); expect(body.quotaPaused).toBe(true); expect(fetchMock).toHaveBeenCalledTimes(2);
   });
   it("uses the fallback key when it is the only key configured", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", ""); vi.stubEnv("OPENROUTER_FALLBACK_API_KEY", "fallback");
-    const fetchMock = vi.fn().mockImplementation(async () => ok("What could you do to both sides first?")); vi.stubGlobal("fetch", fetchMock);
+    const fetchMock = vi.fn().mockImplementation(async () => ok("What could you do to both sides first?")); stubUpstream(fetchMock);
     expect((await (await handler(request())).json()).draft).toBeTruthy();
     expect((fetchMock.mock.calls[0]![1] as { headers: { authorization: string } }).headers.authorization).toBe("Bearer fallback");
   });
 
   it("does not release a leaking response", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
-    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => ok("x = 5")));
+    stubUpstream(vi.fn().mockImplementation(async () => ok("x = 5")));
     expect((await (await handler(request())).json()).draft).toBeNull();
   });
 
@@ -110,7 +135,7 @@ describe("chat stream", () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
     const broken = new Response(`data: ${JSON.stringify({ error: { message: "Provider disconnected" } })}\n\n`, { status: 200 });
     const fetchMock = vi.fn().mockResolvedValueOnce(broken).mockImplementation(async () => ok("What could you do to both sides first?"));
-    vi.stubGlobal("fetch", fetchMock);
+    stubUpstream(fetchMock);
     const body = await (await handler(request())).json();
     expect(body.model).toBe("recursive/flint-v1.1:free");
   });
