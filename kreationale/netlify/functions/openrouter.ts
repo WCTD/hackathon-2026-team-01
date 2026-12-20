@@ -9,13 +9,17 @@
  * Every request is charged against a per-client and per-instance budget before
  * any work is done, and bodies over 64 KB are refused unread.
  *
+ * Free models only. A 429 cools down that model's pool, an exhausted or
+ * revoked key pauses cloud drafts for the instance, and daily caps bound what
+ * one client and one instance can spend. The key never leaves this function.
+ *
  * Environment: OPENROUTER_API_KEY (required).
  */
 import type { Config } from "@netlify/functions";
 import { BANK, problemFromText } from "../../src/core/problems";
 import { openSession, systemPrompt, takeTurn, type Drafter } from "../../src/core/tutor";
 import { RUNGS, type Rung } from "../../src/core/types";
-import { MAX_BODY_BYTES, SECURITY_HEADERS, admit, clientKey, isJson, refuse } from "../../server/shield";
+import { MAX_BODY_BYTES, SECURITY_HEADERS, admit, clientKey, createLimiter, isJson, refuse } from "../../server/shield";
 
 const DEFAULT_URL = "https://openrouter.ai/api/v1/chat/completions";
 const EFFORTS = ["auto", "low", "medium", "max"] as const;
@@ -45,6 +49,25 @@ export function readEventStream(raw: string): { text: string; error: string | nu
   return { text, error: null };
 }
 
+/** Joins the content deltas of an OpenAI-style chat stream. Reasoning deltas are ignored. */
+export function readChatStream(raw: string): { text: string; error: string | null } {
+  let text = "";
+  for (const line of raw.split(/\r?\n/)) {
+    if (!line.startsWith("data:")) continue;
+    const payload = line.slice(5).trim();
+    if (payload === "[DONE]") break;
+    try {
+      const event = JSON.parse(payload) as { error?: { message?: unknown }; choices?: { delta?: { content?: unknown } }[] };
+      if (event.error) return { text, error: typeof event.error.message === "string" ? event.error.message.toLowerCase() : "error" };
+      const piece = event.choices?.[0]?.delta?.content;
+      if (typeof piece === "string") text += piece;
+    } catch {
+      continue;
+    }
+  }
+  return { text, error: null };
+}
+
 interface Request_ {
   spec: { bank: string } | { text: string };
   transcript: string[];
@@ -69,8 +92,110 @@ function parseRequest(body: unknown): Request_ | null {
   return { spec: cleanSpec, transcript: transcript as string[], rung: b.rung as Rung, effort };
 }
 
-function openrouterDrafter(apiKey: string, effort: Effort, meta: { effort: string | null }): Drafter {
-  const deadline = Date.now() + 25_000;
+/**
+ * GLM 5.3 first, then Recursive Flint, then Nemotron Lightning, which answers
+ * in a few seconds when the others are rate limited or slow. `maxMs` caps a
+ * model so a slow one cannot spend the time the next one needs. Models in the
+ * same pool share an upstream rate limit.
+ */
+const LOW_REASONING = { effort: "low", exclude: true };
+export const MODELS: readonly { id: string; pool: string; maxMs: number; reasoning: object }[] = [
+  { id: "z-ai/glm-5.3:free", pool: "glm", maxMs: 8_000, reasoning: LOW_REASONING },
+  { id: "recursive/flint-v1.1:free", pool: "flint", maxMs: 9_000, reasoning: LOW_REASONING },
+  // Nemotron otherwise spends the whole token budget reasoning and returns no text.
+  { id: "nvidia/nemotron-3.5-lightning:free", pool: "nemotron", maxMs: 20_000, reasoning: { enabled: false } },
+  { id: "~recursive/flint-latest:free", pool: "flint", maxMs: 20_000, reasoning: LOW_REASONING },
+];
+
+/**
+ * Whole-turn budget. Netlify ends the function at about 30 seconds and free
+ * Flint takes 9 to 45, so each model gets what is left and the route always
+ * answers in time. The client then falls back to the on-device tutor.
+ */
+const TURN_BUDGET_MS = 22_000;
+const MIN_ATTEMPT_MS = 3_000;
+const DAY = 86_400_000;
+/** Upstream calls one instance may make per day, so a single instance cannot burn the free key's whole allowance. */
+const DAILY_UPSTREAM_CALLS = 400;
+const DAILY_CLIENT_TURNS = 80;
+
+const poolCooldown = new Map<string, number>();
+let keyBlockedUntil = 0;
+let dayStart = Date.now();
+let dayCalls = 0;
+let clientDaily = createLimiter({ limit: DAILY_CLIENT_TURNS, windowMs: DAY });
+
+/** Test hook: clears cooldowns, the key breaker and the daily counters. */
+export function resetCloudState() {
+  poolCooldown.clear();
+  keyBlockedUntil = 0;
+  dayStart = Date.now();
+  dayCalls = 0;
+  clientDaily = createLimiter({ limit: DAILY_CLIENT_TURNS, windowMs: DAY });
+}
+
+/** Fetch and read the body under one hard deadline, since a slow body can outlive a fetch-level timeout. */
+async function fetchWithin(url: URL, init: RequestInit, ms: number): Promise<{ response: Response; body: string }> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const expired = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => { controller.abort(); reject(new DOMException("deadline", "TimeoutError")); }, ms);
+  });
+  try {
+    return await Promise.race([
+      (async () => {
+        const response = await fetch(url, { ...init, signal: controller.signal });
+        const body = (await response.text()).slice(0, 262_145);
+        return { response, body };
+      })(),
+      expired,
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export function cloudHealthy(now = Date.now()): boolean {
+  return now >= keyBlockedUntil;
+}
+
+function spendUpstreamCall(now: number): boolean {
+  if (now - dayStart >= DAY) { dayStart = now; dayCalls = 0; }
+  if (dayCalls >= DAILY_UPSTREAM_CALLS) return false;
+  dayCalls++;
+  return true;
+}
+
+/**
+ * Removes chain-of-thought the model may emit inside its answer. A dangling
+ * think tag means the reasoning was cut off part way, so nothing is released.
+ */
+export function cleanDraft(raw: string): string | null {
+  let text = raw.replace(/<think>[\s\S]*?<\/think>/gi, "").replace(/<\|[^|>]{1,40}\|>/g, "");
+  if (/<\/?think>/i.test(text)) return null;
+  text = text.trim().replace(/^(tutor|assistant|kreationale)\s*:\s*/i, "").replace(/^["\u201c]([\s\S]*)["\u201d]$/, "$1").trim();
+  if (!text || text.length > 800) return null;
+  return text;
+}
+
+function upstreamError(response: Response, body: string): { message: string; retryAfter: number } {
+  const header = Number(response.headers.get("retry-after"));
+  let message = "";
+  let retryAfter = Number.isFinite(header) && header > 0 ? header : 0;
+  try {
+    const raw = body.slice(0, 8_192);
+    const data = JSON.parse(raw) as { error?: { message?: unknown; metadata?: { raw?: unknown; retry_after_seconds?: unknown } } };
+    message = [data.error?.message, data.error?.metadata?.raw].filter((part) => typeof part === "string").join(" ").toLowerCase();
+    const hinted = Number(data.error?.metadata?.retry_after_seconds);
+    if (Number.isFinite(hinted) && hinted > 0) retryAfter = hinted;
+  } catch {
+    // The status code alone decides what happens next.
+  }
+  return { message, retryAfter };
+}
+
+function openrouterDrafter(apiKey: string, effort: Effort, meta: { effort: string | null; model: string | null }): Drafter {
+  const deadline = Date.now() + TURN_BUDGET_MS;
   return {
     name: "openrouter",
     async draft(input) {
@@ -78,29 +203,48 @@ function openrouterDrafter(apiKey: string, effort: Effort, meta: { effort: strin
         systemPrompt(input.pub, input.done, input.rung, input.label, input.attempt),
         input.feedback ? `Your previous draft was rejected: ${input.feedback} Write a reply that reveals less.` : "",
         `Student: ${input.message}`,
-        "Write the tutor's reply and nothing else. Keep it under sixty words.",
+        "Write the tutor's reply and nothing else. Do not show your reasoning. Keep it under sixty words.",
       ].filter(Boolean).join("\n\n");
       const endpoint = new URL(DEFAULT_URL);
       if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password) return null;
-      for (const model of ["z-ai/glm-5.3:free", "recursive/flint-v1.1:free", "~recursive/flint-latest:free", "~z-ai/glm-latest:free"]) {
-        const remaining = deadline - Date.now();
-        if (remaining < 1000) return null;
+      for (const { id: model, pool, maxMs, reasoning } of MODELS) {
+        const now = Date.now();
+        if (!cloudHealthy(now)) return null;
+        if ((poolCooldown.get(pool) ?? 0) > now) continue;
+        const remaining = deadline - now;
+        if (remaining < MIN_ATTEMPT_MS) return null;
+        if (!spendUpstreamCall(now)) { console.warn("OpenRouter daily call budget spent"); return null; }
         try {
-          const response = await fetch(endpoint, {
+          const { response, body } = await fetchWithin(endpoint, {
             method: "POST",
             redirect: "error",
-            headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json" },
-            body: JSON.stringify({ model, max_tokens: 512, ...(model === "z-ai/glm-5.3:free" ? { reasoning: { effort: "low" } } : {}), messages: [{ role: "user", content: prompt }] }),
-            signal: AbortSignal.timeout(Math.min(remaining, model === "z-ai/glm-5.3:free" ? 15_000 : 5_000)),
-          });
-          if (!response.ok) { console.warn("OpenRouter model request failed", model, response.status); continue; }
-          const raw = await response.text();
-          if (raw.length > 262_144) continue;
-          const data = JSON.parse(raw) as { choices?: { message?: { content?: unknown } }[] };
-          const content = data.choices?.[0]?.message?.content;
-          if (typeof content !== "string" || !content.trim()) { console.warn("OpenRouter returned no text", model); continue; }
+            headers: { authorization: `Bearer ${apiKey}`, "content-type": "application/json", "x-title": "Kreationale" },
+            body: JSON.stringify({ model, max_tokens: 600, stream: true, reasoning, messages: [{ role: "user", content: prompt }] }),
+          }, Math.min(remaining, maxMs));
+          if (!response.ok) {
+            const { message, retryAfter } = upstreamError(response, body);
+            const revoked = response.status === 401 || response.status === 403;
+            if (revoked || response.status === 402 || /free-models-per-day|insufficient credits|key limit/.test(message)) {
+              keyBlockedUntil = Date.now() + (revoked ? 3_600_000 : 900_000);
+              console.warn("OpenRouter key unavailable, pausing cloud drafts", response.status);
+              return null;
+            }
+            if (response.status === 429) poolCooldown.set(pool, Date.now() + Math.min(60, Math.max(5, retryAfter || 10)) * 1000);
+            console.warn("OpenRouter model request failed", model, response.status);
+            continue;
+          }
+          if (body.length > 262_144) continue;
+          const streamed = readChatStream(body);
+          if (streamed.error) {
+            if (/rate|429|limit/.test(streamed.error)) poolCooldown.set(pool, Date.now() + 10_000);
+            console.warn("OpenRouter stream ended with an error", model);
+            continue;
+          }
+          const cleaned = cleanDraft(streamed.text);
+          if (!cleaned) { console.warn("OpenRouter returned no usable text", model); continue; }
           meta.effort = effort;
-          return content;
+          meta.model = model;
+          return cleaned;
         } catch (error) { console.warn("OpenRouter request unavailable", model, error instanceof Error ? error.name : "unknown"); }
       }
       return null;
@@ -136,9 +280,10 @@ async function readBody(req: Request): Promise<unknown> {
 async function handle(req: Request, context?: { ip?: string }): Promise<Response> {
   const apiKey = process.env.OPENROUTER_API_KEY;
   if (req.method !== "GET" && req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  const gate = admit(clientKey(req.headers, context?.ip), req.method);
+  const client = clientKey(req.headers, context?.ip);
+  const gate = admit(client, req.method);
   if (!gate.ok) return refuse(429, "rate_limited", gate.retryAfter);
-  if (req.method === "GET") return json({ cloud: Boolean(apiKey) });
+  if (req.method === "GET") return json({ cloud: Boolean(apiKey) && cloudHealthy() });
   if (!apiKey) return json({ error: "cloud_not_configured" }, 503);
   if (!isJson(req.headers.get("content-type"))) return json({ error: "unsupported_media_type" }, 415);
 
@@ -157,19 +302,22 @@ async function handle(req: Request, context?: { ip?: string }): Promise<Response
   if (!problem) return json({ error: "unknown_problem" }, 400);
 
   if (inFlight >= MAX_IN_FLIGHT) return refuse(429, "tutor_busy", 2);
+  const daily = clientDaily(client);
+  if (!daily.ok) return refuse(429, "daily_limit", daily.retryAfter);
   inFlight++;
   try {
     const session = openSession(problem);
     const earlier = input.transcript.slice(0, -1);
     for (const message of earlier) await takeTurn(session, message, "nudge");
 
-    const meta = { effort: null as string | null };
+    const meta = { effort: null as string | null, model: null as string | null };
     const result = await takeTurn(session, input.transcript[input.transcript.length - 1]!, input.rung, openrouterDrafter(apiKey, input.effort, meta));
     const fromModel = result.trace.released.source === "openrouter";
     return json({
       draft: fromModel ? result.reply : null,
       blockedDrafts: result.trace.drafts.filter((d) => !d.verdict.ok && d.source === "openrouter").length,
       effort: meta.effort,
+      model: fromModel ? meta.model : null,
     });
   } finally {
     inFlight--;

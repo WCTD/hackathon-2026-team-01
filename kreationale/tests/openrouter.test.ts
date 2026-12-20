@@ -1,23 +1,104 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import handler from "../netlify/functions/openrouter";
+import handler, { MODELS, cleanDraft, resetCloudState } from "../netlify/functions/openrouter";
+import { chainDrafter } from "../src/engines";
 
-afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
-const request = (origin = "https://yellow-water-02ee2300f.4.azurestaticapps.net") => new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin, "content-type": "application/json" }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["I am stuck"], rung: "nudge" }) });
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); resetCloudState(); });
+const ORIGIN = "https://yellow-water-02ee2300f.4.azurestaticapps.net";
+const request = (origin = ORIGIN, ip = "203.0.113.7") => new Request("https://example.test/api/openrouter", { method: "POST", headers: { origin, "content-type": "application/json", "x-nf-client-connection-ip": ip }, body: JSON.stringify({ spec: { bank: "lin-1" }, transcript: ["I am stuck"], rung: "nudge" }) });
+const ok = (content: string) => new Response(`: OPENROUTER PROCESSING\n\n${content.split(" ").map((w, i) => `data: ${JSON.stringify({ choices: [{ delta: { content: (i ? " " : "") + w } }] })}\n\n`).join("")}data: [DONE]\n\n`, { status: 200 });
+const modelOf = (call: unknown[]) => JSON.parse((call[1] as { body: string }).body).model as string;
+
 describe("OpenRouter cloud", () => {
   it("rejects other browser origins", async () => { expect((await handler(request("https://evil.example"))).status).toBe(403); });
-  it("tries the selected primary then Flint, screening the result", async () => {
+
+  it("uses GLM 5.3 Free first, Recursive Flint next, and fast free models after", () => {
+    expect(MODELS.map((m) => m.id)).toEqual(["z-ai/glm-5.3:free", "recursive/flint-v1.1:free", "nvidia/nemotron-3.5-lightning:free", "~recursive/flint-latest:free"]);
+    expect(MODELS.every((m) => m.id.endsWith(":free"))).toBe(true);
+  });
+
+  it("tries the primary then Flint, screening the result", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
-    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("", { status: 503 })).mockResolvedValueOnce(new Response(JSON.stringify({ choices: [{ message: { content: "Which number is added to the term with x?" } }] }), { status: 200 }));
+    const fetchMock = vi.fn().mockResolvedValueOnce(new Response("", { status: 503 })).mockResolvedValueOnce(ok("Which number is added to the term with x?"));
     vi.stubGlobal("fetch", fetchMock);
     const res = await handler(request());
-    expect(res.headers.get("access-control-allow-origin")).toBe("https://yellow-water-02ee2300f.4.azurestaticapps.net");
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body).model).toBe("z-ai/glm-5.3:free");
-    expect(JSON.parse(fetchMock.mock.calls[1][1].body).model).toBe("recursive/flint-v1.1:free");
-    expect((await res.json()).draft).toBe("Which number is added to the term with x?");
+    expect(res.headers.get("access-control-allow-origin")).toBe(ORIGIN);
+    expect(modelOf(fetchMock.mock.calls[0]!)).toBe("z-ai/glm-5.3:free");
+    expect(modelOf(fetchMock.mock.calls[1]!)).toBe("recursive/flint-v1.1:free");
+    const body = await res.json();
+    expect(body.draft).toBe("Which number is added to the term with x?");
+    expect(body.model).toBe("recursive/flint-v1.1:free");
   });
+
+  it("never sends the key anywhere but OpenRouter and never returns it", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "sk-or-secret-value");
+    const fetchMock = vi.fn().mockImplementation(async () => ok("What could you do to both sides first?"));
+    vi.stubGlobal("fetch", fetchMock);
+    const text = await (await handler(request())).text();
+    expect(text).not.toContain("sk-or-secret-value");
+    for (const call of fetchMock.mock.calls) expect(String(call[0])).toBe("https://openrouter.ai/api/v1/chat/completions");
+  });
+
+  it("cools down a rate-limited GLM pool so the next turn goes straight to Flint", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const limited = () => new Response(JSON.stringify({ error: { message: "Provider returned error", metadata: { retry_after_seconds: 30 } } }), { status: 429 });
+    const fetchMock = vi.fn().mockResolvedValueOnce(limited()).mockImplementation(async () => ok("What could you do to both sides first?"));
+    vi.stubGlobal("fetch", fetchMock);
+    await handler(request());
+    fetchMock.mockClear();
+    await handler(request());
+    expect(fetchMock.mock.calls.map(modelOf)).toEqual(["recursive/flint-v1.1:free"]);
+  });
+
+  it("pauses cloud drafts when the key is out of credit and reports the cloud as unavailable", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify({ error: { message: "Insufficient credits" } }), { status: 402 }));
+    vi.stubGlobal("fetch", fetchMock);
+    expect((await (await handler(request())).json()).draft).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const status = await handler(new Request("https://example.test/api/openrouter", { headers: { origin: ORIGIN } }));
+    expect((await status.json()).cloud).toBe(false);
+  });
+
   it("does not release a leaking response", async () => {
     vi.stubEnv("OPENROUTER_API_KEY", "test-only");
-    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ choices: [{ message: { content: "x = 5" } }] }), { status: 200 })));
+    vi.stubGlobal("fetch", vi.fn().mockImplementation(async () => ok("x = 5")));
     expect((await (await handler(request())).json()).draft).toBeNull();
+  });
+
+  it("strips chain-of-thought and drops cut-off reasoning", () => {
+    expect(cleanDraft("<think>the answer is 5</think>What is being added to 2x?")).toBe("What is being added to 2x?");
+    expect(cleanDraft("<think>the answer is 5, so")).toBeNull();
+    expect(cleanDraft('Tutor: "Try undoing the +3 first."')).toBe("Try undoing the +3 first.");
+  });
+});
+
+describe("chat stream", () => {
+  it("skips a model whose stream ends in an error", async () => {
+    vi.stubEnv("OPENROUTER_API_KEY", "test-only");
+    const broken = new Response(`data: ${JSON.stringify({ error: { message: "Provider disconnected" } })}\n\n`, { status: 200 });
+    const fetchMock = vi.fn().mockResolvedValueOnce(broken).mockImplementation(async () => ok("What could you do to both sides first?"));
+    vi.stubGlobal("fetch", fetchMock);
+    const body = await (await handler(request())).json();
+    expect(body.model).toBe("recursive/flint-v1.1:free");
+  });
+});
+
+describe("fallback chain", () => {
+  const input = {} as Parameters<ReturnType<typeof chainDrafter>["draft"]>[0];
+  it("falls from a failing local model to the cloud", async () => {
+    const skipped: string[] = [];
+    const chain = chainDrafter([{ name: "local", draft: async () => { throw new Error("gone"); } }, { name: "openrouter", draft: async () => "cloud text" }], (n) => skipped.push(n));
+    expect(await chain.draft(input)).toBe("cloud text");
+    expect(chain.name).toBe("openrouter");
+    expect(skipped).toEqual(["local"]);
+  });
+  it("falls from an exhausted cloud to the local model", async () => {
+    const chain = chainDrafter([{ name: "openrouter", draft: async () => null }, { name: "local", draft: async () => "local text" }], () => {});
+    expect(await chain.draft(input)).toBe("local text");
+    expect(chain.name).toBe("local");
+  });
+  it("returns null when every engine fails so the authored hint is used", async () => {
+    const chain = chainDrafter([{ name: "openrouter", draft: async () => null }, { name: "local", draft: async () => null }], () => {});
+    expect(await chain.draft(input)).toBeNull();
   });
 });

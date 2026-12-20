@@ -29,27 +29,59 @@ export interface CloudMeta {
   blockedDrafts: number;
 }
 
-/** Sends the turn to the cloud route. Returns null when the server fell back to its own authored hint. */
+/** Sends the turn to the cloud route. Returns null when the route is unreachable or fell back to its own authored hint. */
 export function cloudDrafter(spec: ProblemSpec, transcript: () => string[], rung: () => Rung, effort: Effort | "auto", onMeta: (meta: CloudMeta) => void): Drafter {
   return {
     name: "openrouter",
     async draft() {
-      const response = await fetch(CLOUD_URL, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort }),
-      });
-      if (!response.ok) return null;
-      const data = (await response.json()) as { draft: string | null; effort: string | null; blockedDrafts: number };
-      onMeta({ effort: data.effort, blockedDrafts: data.blockedDrafts });
-      return data.draft;
+      try {
+        const response = await fetch(CLOUD_URL, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ spec, transcript: transcript(), rung: rung(), effort }),
+          signal: AbortSignal.timeout(30_000),
+        });
+        if (!response.ok) return null;
+        const data = (await response.json()) as { draft?: unknown; effort?: unknown; blockedDrafts?: unknown };
+        onMeta({ effort: typeof data.effort === "string" ? data.effort : null, blockedDrafts: typeof data.blockedDrafts === "number" ? data.blockedDrafts : 0 });
+        return typeof data.draft === "string" && data.draft.trim() ? data.draft : null;
+      } catch {
+        return null;
+      }
+    },
+  };
+}
+
+/**
+ * Tries each drafter in order until one returns text. A failure or empty draft
+ * moves on to the next, so the on-device model and the cloud cover for each
+ * other. A retry after a rejected draft goes back to the drafter that wrote it.
+ * `name` reports whichever drafter produced the latest text.
+ */
+export function chainDrafter(drafters: Drafter[], onSkip: (name: string) => void): Drafter {
+  let current = drafters[0]?.name ?? "none";
+  let winner: Drafter | null = null;
+  return {
+    get name() { return current; },
+    async draft(input) {
+      const order = winner ? [winner, ...drafters.filter((d) => d !== winner)] : drafters;
+      for (const drafter of order) {
+        const text = await drafter.draft(input).catch(() => null);
+        if (text && text.trim()) {
+          winner = drafter;
+          current = drafter.name;
+          return text;
+        }
+        onSkip(drafter.name);
+      }
+      return null;
     },
   };
 }
 
 export async function cloudAvailable(): Promise<boolean> {
   try {
-    const response = await fetch(CLOUD_URL, { headers: { accept: "application/json" } });
+    const response = await fetch(CLOUD_URL, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(8_000) });
     if (!response.ok) return false;
     const data = (await response.json()) as { cloud?: boolean };
     return data.cloud === true;

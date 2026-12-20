@@ -7,7 +7,10 @@ import { BANK, problemFromText } from "../core/problems";
 import { routeProblem } from "../core/router";
 import { openSession, takeTurn, type TurnResult } from "../core/tutor";
 import { RUNG_INFO, RUNGS, type Problem } from "../core/types";
-import { cloudAvailable, cloudDrafter, leakyDrafter, type ProblemSpec } from "../engines";
+import { chainDrafter, cloudAvailable, cloudDrafter, leakyDrafter, type ProblemSpec } from "../engines";
+import type { Drafter } from "../core/tutor";
+
+const engineLabel = (name: string) => (name === "openrouter" ? "OpenRouter" : "The on-device tutor");
 
 function start(problem: Problem, spec: ProblemSpec) {
   return { spec, session: openSession(problem), demo: leakyDrafter(problem) };
@@ -25,7 +28,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
   const locked = requested === "answer" && !active.session.solved;
   const rung = locked ? "nudge" : requested;
   const [turns, setTurns] = useState<Array<{ message: string; result: TurnResult; serverBlocked: number }>>([]);
-  const [mode, setMode] = useState<"device" | "hosted" | "cards" | "demo" | "auto" | "cloud">("device");
+  const [mode, setMode] = useState<"device" | "hosted" | "cards" | "demo" | "auto" | "cloud">("auto");
   const [dismissedStress, setDismissedStress] = useState(0);
   const device = useDeviceTutor();
   const { data: cloud = false } = useSWR("openrouter-ready", cloudAvailable, { revalidateOnFocus: false });
@@ -33,15 +36,18 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
   const [busy, setBusy] = useState(false);
   const [problemError, setProblemError] = useState("");
   const [turnError, setTurnError] = useState("");
+  const [notice, setNotice] = useState("");
   const log = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const getHint = useRef<HTMLButtonElement>(null);
   const route = routeProblem(active.session.pub);
-  const selectedMode = stressRequest > dismissedStress ? "demo" : mode;
-  const useCloud = cloud && (selectedMode === "cloud" || (selectedMode === "auto" && route.target === "cloud"));
+  const requestedMode = stressRequest > dismissedStress ? "demo" : mode;
+  const selectedMode = !cloud && (requestedMode === "auto" || requestedMode === "cloud") ? "device" : requestedMode;
+  const useCloud = cloud && (selectedMode === "cloud" || selectedMode === "auto");
+  const cloudFirst = selectedMode === "cloud" || (selectedMode === "auto" && (route.target === "cloud" || !device.loaded));
 
-  const onDevice = selectedMode === "device" || (selectedMode === "auto" && !useCloud);
-  const needsModel = onDevice && !device.loaded;
+  const onDevice = selectedMode === "device" || selectedMode === "auto";
+  const needsModel = selectedMode === "device" && !device.loaded;
   const canSend = !busy && !needsModel;
   const total = active.session.pub.steps.length;
 
@@ -67,6 +73,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
     if (requested === "answer") setLevel(RUNGS.indexOf("nudge"));
     setProblemError("");
     setTurnError("");
+    setNotice("");
   }
 
   function nextProblem() {
@@ -94,19 +101,28 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
     }
     setBusy(true);
     setTurnError("");
+    setNotice("");
     try {
       const transcript = [...turns.map((turn) => turn.message), input];
       if ((selectedMode === "hosted" || useCloud) && transcript.length > 60) throw new Error("Start a new problem to continue with a hosted tutor.");
       const remote = selectedMode === "hosted" ? await hostedTurn(active.spec, transcript, rung) : null;
-      const local = onDevice ? device.loaded?.drafter : undefined;
-      let failed = false;
       let serverBlocked = remote?.blocked ?? 0;
+      const skipped: string[] = [];
+      const local = selectedMode === "device" || useCloud ? device.loaded?.drafter : undefined;
+      const remoteCloud = useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; }) : undefined;
+      const engines = (cloudFirst ? [remoteCloud, local] : [local, remoteCloud]).filter((engine): engine is Drafter => Boolean(engine));
       const drafter = remote ? { name: remote.source, draft: async () => remote.reply }
-        : local ? { name: local.name, draft: async (...args: Parameters<typeof local.draft>) => { try { return await local.draft(...args); } catch { failed = true; return null; } } }
-        : selectedMode === "demo" ? active.demo : useCloud ? cloudDrafter(active.spec, () => transcript, () => rung, "auto", (meta) => { serverBlocked += meta.blockedDrafts; }) : undefined;
+        : selectedMode === "demo" ? active.demo
+        : selectedMode === "cards" || engines.length === 0 ? undefined
+        : chainDrafter(engines, (name) => skipped.push(name));
       const session = structuredClone(active.session);
       const result = await takeTurn(session, input, rung, drafter);
-      if (failed) throw new Error("Local generation failed. No substitute model was used. Unload the model to retry.");
+      if (skipped.length > 0) {
+        const source = result.trace.released.source;
+        const answered = engines.find((engine) => engine.name === source);
+        const missed = [...new Set(skipped.filter((name) => name !== source))].map(engineLabel).join(" and ");
+        setNotice(answered ? `${missed} didn't answer, so ${engineLabel(source).replace(/^The/, "the")} wrote this reply.` : `${missed} didn't answer in time, so this is an authored hint. Try again in a moment.`);
+      }
       setActive((previous) => ({ ...previous, session }));
       setTurns((previous) => [...previous, { message: input, result, serverBlocked }]);
       if (!hint) setMessage("");
@@ -161,13 +177,14 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
                 {hosted && <option value="hosted">Hosted trained tutor</option>}
                 <option value="cards">Hint cards (no model)</option>
                 <option value="demo">KreGuard stress test</option>
-                {cloud && <><option value="auto">Auto (may send to OpenRouter)</option><option value="cloud">OpenRouter cloud</option></>}
+                {cloud && <><option value="auto">Auto: on-device and OpenRouter</option><option value="cloud">OpenRouter cloud</option></>}
               </select>
               <p className="fine">
                 {selectedMode === "demo" ? "Watch KreGuard reject simulated answers without showing their text." :
                   selectedMode === "hosted" ? "Sending a turn shares this problem and its conversation with the hosted Kreationale adapter. No model download." :
-                  useCloud ? "This mode sends the problem and your messages to OpenRouter and its model providers. Don't include personal information." :
-                  selectedMode === "cards" ? "Authored hints run without a model or a download." : "Your work stays on this device. KreGuard checks each draft before it appears."}
+                  selectedMode === "auto" ? "Uses the on-device tutor when it's loaded and suits the problem, and OpenRouter's free models otherwise. Each covers for the other if one fails. Cloud turns send the problem and your messages to OpenRouter, so don't include personal information." :
+                  selectedMode === "cloud" ? "Sends the problem and your messages to OpenRouter's free models. If they don't answer, a loaded on-device tutor or an authored hint takes over. Don't include personal information." :
+                  selectedMode === "cards" ? "Authored hints run without a model or a download." : "Your work stays on this device. KreGuard checks each draft before it appears. If the model doesn't answer, you get an authored hint."}
               </p>
               {onDevice && <DeviceTutor model={device} busy={busy} hosted={hosted} />}
             </div>
@@ -243,6 +260,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
                   }} />
               </div>
               {turnError && <p role="alert">{turnError}</p>}
+              {notice && <p className="fine" role="status">{notice}</p>}
               <div className="actions">
                 <button className="button primary" disabled={!canSend || !message.trim()}>{busy ? "Checking\u2026" : "Send"}<Icon name="send" size={17} /></button>
                 <button ref={getHint} type="button" className="button" disabled={!canSend} onClick={() => void submitTurn("hint")}>Get a hint</button>
