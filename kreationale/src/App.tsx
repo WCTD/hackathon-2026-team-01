@@ -440,6 +440,7 @@ export function App() {
             <a href="https://github.com/WCTD/hackathon-2026-team-01" rel="noreferrer">Source code</a>
             <a href="https://sdgs.un.org/goals/goal4" rel="noreferrer">Goal 4</a>
             <a href="https://kreflux.com/docs" rel="noreferrer">Kreflux docs</a>
+            <a href="mailto:hello@kreflux.com">Contact Kreflux</a>
             <a href="https://huggingface.co/LiquidAI/LFM3-1.7B" rel="noreferrer">LFM3 1.7B</a>
             <a href="https://www.we-connect-the-dots.org/hack-a-thon-ages-13-18" rel="noreferrer">Hackathon</a>
           </nav>
