@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { Icon } from "./Icon";
 import poster from "../assets/film-poster.webp";
 
-const SOURCE = `${import.meta.env.BASE_URL}media/kreationale-judges.mp4`;
+const SOURCE = "https://kreationale-media--kreationale-wctd-team01.netlify.app/media/kreationale-judges.mp4";
 
 export function Film() {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -31,7 +31,7 @@ export function Film() {
   return (
     <>
       <button className="watch" type="button" aria-haspopup="dialog" onClick={play}>
-        <span><Icon name="play" size={15} /></span>Watch film <time dateTime="PT3M16S">3:16</time>
+        <span><Icon name="play" size={15} /></span>Watch film <time dateTime="PT8M34S">8:34</time>
       </button>
       <dialog className="cinema" aria-labelledby="film-title" ref={dialog} onClose={close} onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();
@@ -44,7 +44,7 @@ export function Film() {
           <video ref={video} poster={poster} width={1920} height={1080} controls playsInline preload="none" aria-label="Kreationale, narrated with on-screen captions. 8 minutes 34 seconds.">
             <source src={SOURCE} type="video/mp4" />
           </video>
-          <div className="film-foot"><p>3:16, synthetic narration with on-screen captions</p><a href={SOURCE} download>Download MP4</a></div>
+          <div className="film-foot"><p>8:34, synthetic narration with on-screen captions</p><a href={SOURCE} download>Download MP4</a></div>
         </div>
       </dialog>
     </>

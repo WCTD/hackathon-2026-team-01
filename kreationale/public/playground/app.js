@@ -137,7 +137,7 @@ function vHome(){
   const opts=WORLDS.map((Wd,i)=>`<button class="hm-opt ${HP.sel===i?'sel':''} ${wOpen(i)?'':'lk'}" data-hsel="${i}">${LVL[i][0]}<small>${wOpen(i)?esc(Wd.n):'🔒 '+esc(Wd.n)}</small>${i===w?`<span class="hm-badge">${S.placed?'★ YOUR LEVEL':'♥ SUGGESTED'}</span>`:''}</button>`).join('');
   const cont=nx&&!nx.boss?`<button class="link hm-cont" data-learn="${nx.w}.${nx.i}">or continue: ${esc(WORLDS[nx.w].lv[nx.i].t)} →</button>`:'';
   const tryL=nx&&!nx.boss?`${nx.w}.${nx.i}`:`${w}.0`;
-  const HOMETOP=`<section class="hm-vid"><video controls playsinline preload="metadata" poster="video/intro-poster.jpg" src="video/math-playground-intro.mp4"></video></section>
+  const HOMETOP=`<section class="hm-vid"><video controls playsinline preload="metadata" poster="video/intro-poster.jpg" src="https://kreationale-media--kreationale-wctd-team01.netlify.app/playground/video/math-playground-intro.mp4"></video></section>
   <section class="hm-band"><div class="hm-txt"><h1>Every step you solve is yours.</h1>
    <p><b>Most math sites just tell you if you're right.</b> Math Playground finds the exact step you got wrong and asks one small question at a time, <b>so you fix it yourself and really understand it.</b></p>
    <p>From counting to calculus, with stories, games and a tutor in every lesson.</p>
@@ -1576,7 +1576,7 @@ function lpFinish(l){const right=LP.res.filter(x=>x===1).length,pass=right>=8,fi
   const btns=pass&&nx?(nx.boss?`<button class="btn" data-boss="${nx.w}">Fight the ${esc(WORLDS[nx.w].boss.n)} →</button>`:`<button class="btn" data-learn="${nx.w}.${nx.i}">Next: ${esc(WORLDS[nx.w].lv[nx.i].t)} →</button>`):'';
   LP.fin={right,xp,btns:(justOpen?'<button class="btn" data-go="game">Play Ocean Quest →</button>':'')+btns,h:pass?(right===10?'Perfect score!':'Level complete!'):'Almost there!',line:pass?(justOpen?'You finished 2 lessons, so Ocean Quest is now unlocked!':first?'You unlocked the next stop. +50 XP bonus.':'Great practice.'):`You need 8 out of 10 to pass.${LP.res.includes(2)?' Questions you opened How to Solve on don\'t count.':''} Review the lesson, then try again.`};
   save();gain(xp,'the lesson');if(pass)setTimeout(rain,100)}
-const LVID=Object.fromEntries(['count','place','add20','sub20','add100','shapes','time','money','measure','chart','div','mult2','longdiv','fracs','fracadd','dec','area','round'].map(k=>[k,{src:`video/lessons/${k}.mp4`,poster:`video/lessons/${k}-poster.jpg`}]));
+const LVID=Object.fromEntries(['count','place','add20','sub20','add100','shapes','time','money','measure','chart','div','mult2','longdiv','fracs','fracadd','dec','area','round'].map(k=>[k,{src:`https://kreationale-media--kreationale-wctd-team01.netlify.app/playground/video/lessons/${k}.mp4`,poster:`video/lessons/${k}-poster.jpg`}]));
 // interactive videos: the video pauses at each ask and waits for the student's answer (hints only, never the answer)
 const LVASK={
  chart:[{at:16.36,q:'Find row 7 and column 8 on the chart. What number is where they meet?',a:['56'],h:['Slide your finger across the pink row 7 until you reach the blue column 8.','The box is in row 7, under the 8 at the top. Read the number in that box.']},
