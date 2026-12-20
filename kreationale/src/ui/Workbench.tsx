@@ -196,8 +196,8 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
             </div>
           </aside>
           <div className="tutor">
-            {useCloud && <div ref={verification.container} aria-label="Cloud tutor verification" />}
             <div className="problem">
+              {useCloud && <div className="tutor-verification" ref={verification.container} aria-label="Cloud tutor verification" />}
               <h3 tabIndex={-1} ref={heading}>{active.session.pub.statement}</h3>
               <p className="status-line">
                 <span className="step-count">
