@@ -1,0 +1,352 @@
+{
+ "h1": {
+  "seconds": 3.72,
+  "digest": "2c192550d20f5068",
+  "engine": "kokoro af_heart"
+ },
+ "h2": {
+  "seconds": 2.24,
+  "digest": "e1325188c27a804f",
+  "engine": "kokoro af_heart"
+ },
+ "p1": {
+  "seconds": 2.38,
+  "digest": "2dce9f26911cada0",
+  "engine": "kokoro af_heart"
+ },
+ "p2": {
+  "seconds": 9.82,
+  "digest": "666e7b4fe0c1eb84",
+  "engine": "kokoro af_heart"
+ },
+ "p3": {
+  "seconds": 6.18,
+  "digest": "14a93fe791dfe616",
+  "engine": "kokoro af_heart"
+ },
+ "p4": {
+  "seconds": 4.38,
+  "digest": "ce3bff7466672437",
+  "engine": "kokoro af_heart"
+ },
+ "v1": {
+  "seconds": 10.3,
+  "digest": "2cc504283261eaf1",
+  "engine": "kokoro af_heart"
+ },
+ "v2": {
+  "seconds": 8.02,
+  "digest": "22b970ec4b8193f5",
+  "engine": "kokoro af_heart"
+ },
+ "v3": {
+  "seconds": 6.62,
+  "digest": "0a57f4d5e9f5b8b8",
+  "engine": "kokoro af_heart"
+ },
+ "v4": {
+  "seconds": 6.44,
+  "digest": "b756ad74e838bc42",
+  "engine": "kokoro af_heart"
+ },
+ "t1": {
+  "seconds": 2.42,
+  "digest": "7abbf898e95f7a31",
+  "engine": "kokoro af_heart"
+ },
+ "t2": {
+  "seconds": 3.48,
+  "digest": "3cd8601d465926e8",
+  "engine": "kokoro af_heart"
+ },
+ "l1": {
+  "seconds": 4.64,
+  "digest": "feba199244901c1e",
+  "engine": "kokoro af_heart"
+ },
+ "l2": {
+  "seconds": 5.4,
+  "digest": "f606aeaddb31dda6",
+  "engine": "kokoro af_heart"
+ },
+ "l3": {
+  "seconds": 4.26,
+  "digest": "b86bb67a59c99486",
+  "engine": "kokoro af_heart"
+ },
+ "g1": {
+  "seconds": 5.94,
+  "digest": "2323218eafe414c3",
+  "engine": "kokoro af_heart"
+ },
+ "g2": {
+  "seconds": 7.04,
+  "digest": "fc1ae0a6d7260ada",
+  "engine": "kokoro af_heart"
+ },
+ "f1": {
+  "seconds": 2.58,
+  "digest": "c1eb325690065514",
+  "engine": "kokoro af_heart"
+ },
+ "f2": {
+  "seconds": 6.28,
+  "digest": "d5d6ee2e3ea2c5c8",
+  "engine": "kokoro af_heart"
+ },
+ "f3": {
+  "seconds": 5.24,
+  "digest": "d29f7e03d64ea4e5",
+  "engine": "kokoro af_heart"
+ },
+ "f4": {
+  "seconds": 6.78,
+  "digest": "1791d0a1e4fee3c2",
+  "engine": "kokoro af_heart"
+ },
+ "f5": {
+  "seconds": 5.58,
+  "digest": "754d95b6860c8c66",
+  "engine": "kokoro af_heart"
+ },
+ "d1": {
+  "seconds": 4.72,
+  "digest": "64673b6362dc35a3",
+  "engine": "kokoro af_heart"
+ },
+ "d2": {
+  "seconds": 2.96,
+  "digest": "0ef402b37a737a29",
+  "engine": "kokoro af_heart"
+ },
+ "d3": {
+  "seconds": 5.34,
+  "digest": "2d8587d3a88de9ef",
+  "engine": "kokoro af_heart"
+ },
+ "s1": {
+  "seconds": 7.74,
+  "digest": "916733fe97ff7fa1",
+  "engine": "kokoro af_heart"
+ },
+ "s2": {
+  "seconds": 6.62,
+  "digest": "f0f98e6bbb1dfb98",
+  "engine": "kokoro af_heart"
+ },
+ "s3": {
+  "seconds": 9.66,
+  "digest": "dc18496d679264da",
+  "engine": "kokoro af_heart"
+ },
+ "w1": {
+  "seconds": 5.9,
+  "digest": "635283655d12d368",
+  "engine": "kokoro af_heart"
+ },
+ "w2": {
+  "seconds": 5.76,
+  "digest": "4b7cfbd2c17ecba3",
+  "engine": "kokoro af_heart"
+ },
+ "w3": {
+  "seconds": 6.5,
+  "digest": "d08bb18fac657b56",
+  "engine": "kokoro af_heart"
+ },
+ "w4": {
+  "seconds": 5.46,
+  "digest": "532e1227abf19987",
+  "engine": "kokoro af_heart"
+ },
+ "w5": {
+  "seconds": 10.04,
+  "digest": "ed9ccc0021bc3553",
+  "engine": "kokoro af_heart"
+ },
+ "w6": {
+  "seconds": 5.4,
+  "digest": "cd6a0ef2a04c7a64",
+  "engine": "kokoro af_heart"
+ },
+ "m1": {
+  "seconds": 9.08,
+  "digest": "19c1a25b7649518d",
+  "engine": "kokoro af_heart"
+ },
+ "m2": {
+  "seconds": 8.9,
+  "digest": "b1a834ce9a8a13da",
+  "engine": "kokoro af_heart"
+ },
+ "m3": {
+  "seconds": 6.6,
+  "digest": "dfccdda375e59484",
+  "engine": "kokoro af_heart"
+ },
+ "e1": {
+  "seconds": 6.64,
+  "digest": "506a573ea3411d77",
+  "engine": "kokoro af_heart"
+ },
+ "e2": {
+  "seconds": 9.96,
+  "digest": "d23051dadbd736c7",
+  "engine": "kokoro af_heart"
+ },
+ "e3": {
+  "seconds": 4.32,
+  "digest": "662d238a545b7ff3",
+  "engine": "kokoro af_heart"
+ },
+ "x1": {
+  "seconds": 5.58,
+  "digest": "561e67e493d967e6",
+  "engine": "kokoro af_heart"
+ },
+ "x2": {
+  "seconds": 6.5,
+  "digest": "d381c329da7a47a0",
+  "engine": "kokoro af_heart"
+ },
+ "x3": {
+  "seconds": 10.14,
+  "digest": "a9a3b82d05a7e322",
+  "engine": "kokoro af_heart"
+ },
+ "x4": {
+  "seconds": 8.32,
+  "digest": "218714f8d6f04fdd",
+  "engine": "kokoro af_heart"
+ },
+ "x5": {
+  "seconds": 6.08,
+  "digest": "75ece0a30f29ccc0",
+  "engine": "kokoro af_heart"
+ },
+ "i1": {
+  "seconds": 4.54,
+  "digest": "a4114ad8efa75aa3",
+  "engine": "kokoro af_heart"
+ },
+ "i2": {
+  "seconds": 8.94,
+  "digest": "b2fad41b3dca80a6",
+  "engine": "kokoro af_heart"
+ },
+ "i3": {
+  "seconds": 5.86,
+  "digest": "f7d35482238677e4",
+  "engine": "kokoro af_heart"
+ },
+ "k1": {
+  "seconds": 8.76,
+  "digest": "037ab3a58a8bc843",
+  "engine": "kokoro af_heart"
+ },
+ "k2": {
+  "seconds": 6.82,
+  "digest": "6ece83dd544c548f",
+  "engine": "kokoro af_heart"
+ },
+ "k3": {
+  "seconds": 7.66,
+  "digest": "7d46e1e904870600",
+  "engine": "kokoro af_heart"
+ },
+ "k4": {
+  "seconds": 7.06,
+  "digest": "874b1da6bc6a813d",
+  "engine": "kokoro af_heart"
+ },
+ "k5": {
+  "seconds": 6.4,
+  "digest": "5ed127c1ea91ca67",
+  "engine": "kokoro af_heart"
+ },
+ "a1": {
+  "seconds": 8.52,
+  "digest": "97f30a3a1760d79e",
+  "engine": "kokoro af_heart"
+ },
+ "a2": {
+  "seconds": 6.32,
+  "digest": "c6e76216c0c14c38",
+  "engine": "kokoro af_heart"
+ },
+ "a3": {
+  "seconds": 4.26,
+  "digest": "88affb66d6cb5aeb",
+  "engine": "kokoro af_heart"
+ },
+ "y1": {
+  "seconds": 3.26,
+  "digest": "a89d3570b59c45ea",
+  "engine": "kokoro af_heart"
+ },
+ "y2": {
+  "seconds": 8.58,
+  "digest": "4079029fa7264882",
+  "engine": "kokoro af_heart"
+ },
+ "y3": {
+  "seconds": 15.64,
+  "digest": "a1631709a4f3f010",
+  "engine": "kokoro af_heart"
+ },
+ "y4": {
+  "seconds": 9.38,
+  "digest": "c97cc45afc7d0fe9",
+  "engine": "kokoro af_heart"
+ },
+ "y5": {
+  "seconds": 8.88,
+  "digest": "79d94e5be345894c",
+  "engine": "kokoro af_heart"
+ },
+ "o1": {
+  "seconds": 6.96,
+  "digest": "3afa92bca3a46952",
+  "engine": "kokoro af_heart"
+ },
+ "o2": {
+  "seconds": 10.38,
+  "digest": "4dc8958a29b7206c",
+  "engine": "kokoro af_heart"
+ },
+ "o3": {
+  "seconds": 8.48,
+  "digest": "392662df41151f23",
+  "engine": "kokoro af_heart"
+ },
+ "n1": {
+  "seconds": 1.98,
+  "digest": "49ebb736e7e06769",
+  "engine": "kokoro af_heart"
+ },
+ "n2": {
+  "seconds": 10.16,
+  "digest": "0c25406f721a458e",
+  "engine": "kokoro af_heart"
+ },
+ "n3": {
+  "seconds": 12.58,
+  "digest": "f86705d2d1f52909",
+  "engine": "kokoro af_heart"
+ },
+ "n4": {
+  "seconds": 12.04,
+  "digest": "7755a9b2b2e6ca3e",
+  "engine": "kokoro af_heart"
+ },
+ "z1": {
+  "seconds": 6.14,
+  "digest": "fbd4aa895ed50207",
+  "engine": "kokoro af_heart"
+ },
+ "c1": {
+  "seconds": 1.86,
+  "digest": "fc141151c7f5f7b1",
+  "engine": "kokoro af_heart"
+ }
+}

@@ -106,6 +106,52 @@ describe("playground database rules", () => {
     expect(await as(ADA, () => drop("pay", listing))).toBe(1);
   });
 
+  it("pays a seller only for a real sale, at the listed price, once", async () => {
+    const listing = `${ADA.slice(0, 24)}_1700000000001`;
+    await expect(as(CAT, () => put("pay", "forged", { to: ADA, amt: 99999 }))).rejects.toThrow(/row-level security/);
+    await as(ADA, () => put("ah", listing, { s: ADA, sn: "Ada", id: "stone", n: 2, p: 30 }));
+    await expect(as(BEN, () => put("pay", listing, { to: ADA, amt: 30 }))).rejects.toThrow(/row-level security/);
+    expect(await as(BEN, () => drop("ah", listing))).toBe(1);
+    await expect(as(CAT, () => put("pay", listing, { to: ADA, amt: 30 }))).rejects.toThrow(/row-level security/);
+    await expect(as(BEN, () => put("pay", listing, { to: ADA, amt: 99999 }))).rejects.toThrow(/row-level security/);
+    await expect(as(BEN, () => put("pay", listing, { to: BEN, amt: 30 }))).rejects.toThrow(/row-level security/);
+    await as(BEN, () => put("pay", listing, { to: ADA, amt: 30, bn: "Ben" }));
+    await expect(as(BEN, () => put("pay", listing, { to: ADA, amt: 30 }))).rejects.toThrow(/row-level security/);
+    expect(await as(ADA, () => drop("pay", listing))).toBe(1);
+    await expect(as(BEN, () => put("pay", listing, { to: ADA, amt: 30 }))).rejects.toThrow(/row-level security/);
+  });
+
+  it("caps open listings at five and rejects out-of-range prices and counts", async () => {
+    const lid = (n: number) => `${CAT.slice(0, 24)}_${n}`;
+    for (let i = 1; i <= 5; i++) await as(CAT, () => put("ah", lid(i), { s: CAT, id: "stone", n: 1, p: 5 }));
+    await expect(as(CAT, () => put("ah", lid(6), { s: CAT, id: "stone", n: 1, p: 5 }))).rejects.toThrow(/row-level security/);
+    for (let i = 1; i <= 5; i++) await as(CAT, () => drop("ah", lid(i)));
+    await expect(as(CAT, () => put("ah", lid(7), { s: CAT, id: "stone", n: 1, p: 100000 }))).rejects.toThrow(/row-level security/);
+    await expect(as(CAT, () => put("ah", lid(8), { s: CAT, id: "stone", n: 65, p: 5 }))).rejects.toThrow(/row-level security/);
+    await expect(as(CAT, () => put("blocks", "v2_1_2_3", { b: "<img>" }))).rejects.toThrow(/row-level security/);
+  });
+
+  it("stops a player who floods writes, without touching other players", async () => {
+    const EVE = "44444444-4444-4444-8444-444444444444";
+    await db.exec(`insert into auth.users (id) values ('${EVE}');`);
+    let accepted = 0;
+    let refused: unknown = null;
+    await as(EVE, async () => {
+      for (let i = 0; i < 1300 && !refused; i++) {
+        try {
+          await put("pos", EVE, { x: i });
+          accepted++;
+        } catch (error) {
+          refused = error;
+        }
+      }
+    });
+    expect(String(refused)).toMatch(/rate_limited/);
+    expect(accepted).toBeGreaterThanOrEqual(600);
+    expect(accepted).toBeLessThanOrEqual(1201);
+    await as(ADA, () => put("pos", ADA, { x: 1 }));
+  }, 60_000);
+
   it("stamps the owner from the session, whatever the client sends", async () => {
     await as(CAT, () =>
       db.query(`insert into public.docs (collection, id, data, owner) values ('chat', $1, '{}', $2)`, [CAT, ADA]),

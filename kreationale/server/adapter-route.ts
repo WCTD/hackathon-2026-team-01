@@ -2,9 +2,12 @@ import { BANK, problemFromText } from "../src/core/problems";
 import { openSession, takeTurn, type Drafter } from "../src/core/tutor";
 import { RUNGS, type Rung } from "../src/core/types";
 import { ADAPTER_FILE, MODEL_ID, DISPLAY_NAME, generationOptions, tutorMessages } from "../src/model/contract";
+import { SECURITY_HEADERS, admit, refuse } from "./shield";
+
+export { MAX_BODY_BYTES, clientKey, isJson } from "./shield";
 
 export const HOSTED_NAME = `${DISPLAY_NAME} / hosted`;
-const json = (status: number, value: unknown) => Response.json(value, { status, headers: { "cache-control": "no-store", "x-content-type-options": "nosniff" } });
+const json = (status: number, value: unknown) => Response.json(value, { status, headers: SECURITY_HEADERS });
 
 function runner() {
   const origin = process.env.KREATIONALE_RUNNER_URL;
@@ -31,10 +34,25 @@ export async function verifiedRunner() {
   } catch { return null; }
 }
 
+const READY_TTL_MS = 30_000;
+let readiness: { key: string; at: number; ready: Promise<boolean> } | null = null;
+
+/** Readiness probes are cached so a flood of GETs cannot fan out into runner calls. */
+function cachedReadiness(): Promise<boolean> {
+  const key = `${process.env.KREATIONALE_RUNNER_URL ?? ""}|${process.env.KREATIONALE_RUNNER_TOKEN ? 1 : 0}`;
+  const now = Date.now();
+  if (!readiness || readiness.key !== key || now - readiness.at >= READY_TTL_MS) {
+    readiness = { key, at: now, ready: verifiedRunner().then(Boolean) };
+  }
+  return readiness.ready;
+}
+
 let inFlight = 0;
-export async function handleAdapterRequest(method: string, body: unknown): Promise<Response> {
+export async function handleAdapterRequest(method: string, body: unknown, client = "anonymous"): Promise<Response> {
   if (method !== "GET" && method !== "POST") return json(405, { error: "method_not_allowed" });
-  if (method === "GET") return json(200, { adapterReady: !!await verifiedRunner(), model: MODEL_ID });
+  const gate = admit(client, method);
+  if (!gate.ok) return refuse(429, "rate_limited", gate.retryAfter);
+  if (method === "GET") return json(200, { adapterReady: await cachedReadiness(), model: MODEL_ID });
   if (!body || typeof body !== "object") return json(400, { error: "invalid_turn" });
   const { spec, transcript, rung } = body as { spec?: { bank?: unknown; text?: unknown }; transcript?: unknown; rung?: unknown };
   if (!spec || !Array.isArray(transcript) || transcript.length < 1 || transcript.length > 60 || !transcript.every((m) => typeof m === "string" && m.trim() && m.length <= 600) || !RUNGS.includes(rung as Rung)) return json(400, { error: "invalid_turn" });

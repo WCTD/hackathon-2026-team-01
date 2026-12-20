@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/">
     <img src="assets/exec-350812a0-8fe6-41b9-9542-c9302f5b8acc.png" width="100%" alt="Kreationale. Find the next step. Try the prototype.">
   </a>
 </p>
@@ -13,7 +13,9 @@
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/"><img src="https://img.shields.io/badge/Open_Math_Playground-f2b740?style=for-the-badge&logoColor=111113" alt="Open Math Playground"></a>
   &nbsp;
-  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film"><img src="https://img.shields.io/badge/Watch_the_3--min_film-111113?style=for-the-badge" alt="Watch the 3-min film"></a>
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film"><img src="https://img.shields.io/badge/Watch_the_8--min_film-111113?style=for-the-badge" alt="Watch the 8-min film"></a>
+  &nbsp;
+  <a href="kreationale/public/deck/kreationale-keynote.pdf"><img src="https://img.shields.io/badge/Open_the_keynote_deck-111113?style=for-the-badge" alt="Open the keynote deck"></a>
 </p>
 
 <p align="center">
@@ -32,12 +34,12 @@ This is UN Sustainable Development Goal 4, quality education for everyone, appli
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film">
-    <img src="assets/film-poster.jpg" width="100%" alt="The Kreationale film, 3 minutes 16 seconds. A frame from the KreGuard scene: a glass cube with a point of gold light inside, the heading The answer stays sealed, and the caption Kreationale takes the secret away. The AI never receives the answer. A play button sits over the frame.">
+    <img src="assets/film-poster.jpg" width="100%" alt="The Kreationale film, 8 minutes 34 seconds. A frame from the KreGuard scene: a glass cube with a point of gold light inside, the heading The answer stays sealed, and the caption Kreationale takes the secret away. The AI never receives the answer. A play button sits over the frame.">
   </a>
 </p>
 
 <p align="center">
-  <sub>The film. 3 min 16 s, narrated, captions on screen. It plays on the site.</sub>
+  <sub>The film. 8 min 34 s, narrated, captions on screen, one chapter per scoring category. It plays on the site. Code review video: <a href="kreationale/public/media/kreationale-code-review.mp4">6 min 27 s</a>. Presentation deck: <a href="kreationale/public/deck/kreationale-keynote.pdf">24 slides, PDF</a>. The interactive version in <a href="kreationale/public/deck/">kreationale/public/deck</a> is published to /deck/ with the site.</sub>
 </p>
 
 <p align="center">
@@ -68,7 +70,7 @@ A student begins with the smallest hint and asks for more help only when it is n
 
 ## Now inside Math Playground.
 
-Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem, every lesson warm-up and the daily challenge. It lists the steps for the question in the problem itself and shows them one at a time.
+Math Playground is where the practice happens: six worlds, 51 lessons, kindergarten to calculus. Kreationale is the tutor inside every practice problem, every lesson warm-up and the daily challenge. It lists the steps for the question in the problem itself and shows them one at a time. The latest playground build adds story comics and reading passages to the lessons, video lessons for 18 of them, worked guides, and graphs that draw the function and its slope in the calculus questions.
 
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/">
@@ -161,6 +163,10 @@ The default tutor runs the trained LoRA on the student's device. **Load the AI t
 
 The 40.9 seconds is a one-time download that includes network time; the weights stay cached on the device after that. The repeat-visit figure comes from the prototype with the GPU turned off, which is the slow path; a cached Q5_K_M load in Math Playground was not timed separately. A device without a capable GPU gets Q4_K_M at 1.13 GB. A device that cannot run the model still gets hint cards.
 
+### Shared through the classroom.
+
+Students find a tutor through teachers, classmates and family, so a solved problem ends with a share bar. **Google Classroom** posts to a class stream, so one teacher post reaches a whole class. **WhatsApp** is where families and study groups already talk, including on low-cost phones. **More** opens the device's own share sheet where the browser supports it. Public feeds are left out on purpose: most of the audience is under the minimum age those platforms set. The message names the lesson and links to Math Playground, and never carries the question or its answer ([`src/playground/share.ts`](kreationale/src/playground/share.ts)).
+
 ## Measured, misses included.
 
 <p align="center">
@@ -240,12 +246,14 @@ The prompts come from problems held out of training. Replies were decoded greedi
 
 ## What is built.
 
-- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 84 tests pass.
+- **Hint ladder, sealed keys, KreGuard, difficulty router.** Built. 105 tests pass.
 - **Math Playground with the tutor in every practice problem.** Built. Part of the site build at `/playground/`. Verified in Chromium with the trained LoRA. The step list, lesson warm-up, daily challenge panel and end-of-practice review are built and were checked in Chromium with hint cards.
 - **Web prototype, on-device route.** Live.
+- **Share bar.** Built. A correct answer in Math Playground ends with Google Classroom, WhatsApp and the device share sheet. The message names the lesson and links to the playground; it never includes the question or the answer, and a test checks that it carries no digits.
 - **Cloud route through `kreflux-preview`.** Built and tested against the Kreflux API contract. Off until a server key is configured.
 - **Training data.** 6,329 supervised turns, 2,864 preference pairs and 294 red-team prompts from 640 generated problems.
 - **Tutoring LoRA on LFM3 1.7B.** Trained for 107 supervised steps and measured. A 135-step DPO pass was also run and measured; it is not shipped.
+- **Request shield and hardening.** Built and tested. Both tutor routes charge every request against a per-client budget (20 turns and 60 status checks a minute) and a per-instance budget (300 turns a minute) before doing any work, answer 429 with `Retry-After` past it, refuse bodies over 64 KB and non-JSON posts, and cap concurrent model calls. The client key is the address the host vouches for, IPv6 grouped by /64, so rotating a spoofed `X-Forwarded-For` buys no new quota. Readiness probes are cached for 30 seconds so a flood of status checks cannot fan out to the model runner. The site ships HSTS, a strict Content Security Policy, `X-Frame-Options`, `Permissions-Policy` and `Cross-Origin-Resource-Policy`; `pnpm preview` serves the same header set so a policy break shows before deploy. The playground database caps each player at 1,200 row operations a minute, pays a seller only through a receipt the database writes when a listing is bought, at the listed price and once, and limits open listings to five. CI actions are pinned to commits and checkout drops its token.
 - **In-browser tutor.** Real replies verified with the trained LoRA on Q4_K_M and Q5_K_M in Chromium, including cached CPU inference. [Measured load and reply times](kreationale/training/README.md#browser-check-december-5-2026).
 
 ## Where this breaks.
@@ -263,6 +271,7 @@ The prompts come from problems held out of training. Replies were decoded greedi
 - **Playground escape hatches.** Math Playground keeps its own How to Solve button, which shows a worked solution and stops the problem from counting. A multiple-choice problem shows the answer after a wrong choice.
 - **Step lists.** A step list shows the method up to the last move. KreGuard screens each line against the sealed answer; it does not judge how small the remaining move is. 118 of the 612 sampled questions get a general first step, because KreGuard released no line of their worked solution and the working could not be named as plain operations.
 - **Progress storage.** Playground progress is kept in the browser's local storage. Its leaderboard needs a database this site does not provide, so it is off.
+- **Per-instance limits.** The request budgets live in each function instance. They bound what one instance spends; a flood spread across many instances is left to the host edge. The auction house still lets any signed-in player remove a listing, so a griefer can take one down without paying; the seller is not credited and the write budget limits how often.
 - **Guessing.** Guessing is paused after three bare guesses, not prevented. A patient student can still find a small whole number by trial.
 
 ## Run it.
@@ -277,7 +286,7 @@ pnpm dev
 
 | Command | Purpose |
 | :-- | :-- |
-| `pnpm test` | 84 tests across the engine, the encodings, the cloud route, the model report and Math Playground |
+| `pnpm test` | 105 tests across the engine, the encodings, the cloud route, the request shield, the database rules, the model report, the share bar and Math Playground |
 | `pnpm typecheck` | TypeScript check |
 | `pnpm lint` | ESLint |
 | `pnpm build` | Production build |
@@ -297,6 +306,7 @@ kreationale/             The app
   src/assets/            Rendered artwork
   playground/            Math Playground page
   public/playground/     Math Playground app and curriculum
+  public/deck/           Presentation deck, 24 slides, with a PDF export
   netlify/functions/     Cloud route
   scripts/               Dataset builder, guard evaluation, scoring CLI, hint quality report
   data/                  Generated training and evaluation sets, and the drafts every model wrote

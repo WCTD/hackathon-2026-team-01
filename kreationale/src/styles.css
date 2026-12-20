@@ -154,6 +154,7 @@ textarea { resize: vertical; min-height: 4.5rem; }
 [role="alert"] { padding: .6rem .9rem; border-radius: .75rem; color: var(--text); background: color-mix(in srgb, var(--gold) 18%, transparent); font-size: .94rem; }
 .tutor { grid-template-rows: auto minmax(clamp(10rem, 100svh - var(--nav) - 33.5rem, 25rem), 1fr) auto; gap: 1rem; padding: var(--pad); }
 .problem { display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1rem; }
+.tutor-verification { flex-basis: 100%; display: flex; flex-direction: column; gap: .4rem; }
 .problem h3 { font-size: clamp(1.55rem,2.8vw,2.7rem); line-height: 1.18; letter-spacing: -.04em; }
 .status-line { display: flex; flex-wrap: wrap; gap: .45rem 1rem; align-items: center; color: var(--muted); font-size: .94rem; }
 .step-count { display: inline-flex; align-items: center; gap: .6rem; }

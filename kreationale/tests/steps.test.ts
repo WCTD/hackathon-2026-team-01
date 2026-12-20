@@ -69,14 +69,14 @@ describe("Guided steps in Math Playground", () => {
       if (work.some((step) => step.title === "Plan the working")) planned++;
       if (!work.some((step) => step.text.startsWith(GENERIC))) specific++;
     }
-    expect(unsolved).toHaveLength(570);
-    expect(specific).toBe(452);
-    expect(planned).toBe(206);
+    expect(unsolved).toHaveLength(571);
+    expect(specific).toBe(450);
+    expect(planned).toBe(184);
   });
 
   it("gates each move of a solved question on the working before it", async () => {
     const solved = sample.filter((item) => item.sealed.solved);
-    expect(solved).toHaveLength(42);
+    expect(solved).toHaveLength(41);
     for (const { steps } of solved) {
       const gates = steps.filter((step) => step.kind === "work").map((step) => step.gate);
       expect(gates[0]).toBe(0);

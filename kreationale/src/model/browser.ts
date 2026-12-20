@@ -59,7 +59,7 @@ export async function loadBrowserTutor(profile: DeviceProfile, precision: Precis
         name: `${DISPLAY_NAME} / ${precision} / device`,
         async draft(input) {
           if (released || !llm.isModelLoaded()) throw new Error("The adapter is no longer loaded.");
-          const response = await llm.createChatCompletion({ ...generationOptions(), messages: tutorMessages(input), abortSignal: AbortSignal.timeout(90_000) });
+          const response = await llm.createChatCompletion({ ...generationOptions(), messages: tutorMessages(input), abortSignal: AbortSignal.timeout(45_000) });
           const content = response.choices[0]?.message.content?.trim();
           if (!content) throw new Error("The trained tutor did not return a draft.");
           return content;
