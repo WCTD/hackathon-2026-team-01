@@ -100,7 +100,8 @@ code { padding: .12em .38em; border-radius: .42em; background: var(--soft); }
 /* Math Playground is gold everywhere, so it is easy to spot beside the blue tutor actions. */
 .button.launch, .button.playground { background: #f2b740; color: #14161f; font-weight: 700; border: 0; }
 .button.launch { min-height: 3rem; padding-inline: 1.45rem; font-size: 1.05rem; }
-.button.launch:hover, .button.playground:hover { background: #ffc94f; color: #14161f; }
+.button.launch:is(:hover, :focus-visible), .button.playground:is(:hover, :focus-visible) { background: #e59f14; color: #14161f; }
+.button.launch:active, .button.playground:active { background: #c98408; color: #14161f; transform: translateY(1px); }
 .launch:hover svg { transform: translate(.12rem, -.1rem); }
 .text-action { display: inline-flex; gap: .45rem; align-items: center; color: var(--key); font-size: 1rem; text-decoration: none; font-weight: 580; text-align: left; }
 .text-action:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .24rem; }

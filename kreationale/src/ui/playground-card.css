@@ -1,8 +1,9 @@
 .playground-card { display: flex; align-items: stretch; gap: 1rem; width: min(100%, 31rem); margin: 1.6rem auto 0; padding: .55rem; text-align: left; text-decoration: none;
   background: var(--surface); border: 1px solid var(--line); border-radius: 1.4rem;
   box-shadow: 0 .9rem 2.2rem color-mix(in srgb, var(--cobalt) 13%, transparent);
-  transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .3s; }
-.playground-card:is(:hover, :focus-visible) { transform: translateY(-3px); border-color: color-mix(in srgb, #f2b740 75%, var(--line)); box-shadow: 0 1.3rem 2.8rem color-mix(in srgb, var(--cobalt) 22%, transparent); }
+  transition: transform .3s var(--ease), box-shadow .3s var(--ease), border-color .2s, background-color .2s; }
+.playground-card:is(:hover, :focus-visible) { transform: translateY(-3px); background: color-mix(in srgb, #f2b740 24%, var(--surface)); border-color: #e59f14; box-shadow: 0 1.3rem 2.8rem color-mix(in srgb, #e59f14 34%, transparent); }
+.playground-card:active { transform: translateY(0); background: color-mix(in srgb, #f2b740 42%, var(--surface)); border-color: #c98408; box-shadow: 0 .5rem 1.2rem color-mix(in srgb, #c98408 34%, transparent); }
 .playground-art { flex: 0 0 41%; overflow: hidden; border-radius: .95rem; background: #52b4e6; }
 .playground-art img { display: block; width: 100%; height: 100%; min-height: 7rem; object-fit: cover; transition: transform .6s var(--ease); }
 .playground-card:is(:hover, :focus-visible) .playground-art img { transform: scale(1.07); }
@@ -10,7 +11,10 @@
 .playground-copy strong { font-size: 1.22rem; font-weight: 700; letter-spacing: -.03em; line-height: 1.15; }
 .playground-copy > span:not(.playground-go) { color: var(--muted); font-size: .84rem; line-height: 1.4; text-wrap: balance; }
 .playground-go { position: relative; isolation: isolate; overflow: hidden; display: inline-flex; align-items: center; gap: .4rem; margin-top: .35rem; padding: .45rem .95rem; border-radius: 2rem; background: #f2b740; color: #14161f; font-size: .9rem; font-weight: 700; }
+.playground-go { transition: background-color .2s; }
 .playground-go svg { transition: transform .25s var(--ease); }
+.playground-card:is(:hover, :focus-visible) .playground-go { background: #e59f14; }
+.playground-card:active .playground-go { background: #c98408; }
 .playground-card:is(:hover, :focus-visible) .playground-go svg { transform: translateX(.2rem); }
 /* One soft glint crosses the gold pill every five seconds, behind the label. */
 .playground-go::after { content: ""; position: absolute; z-index: -1; inset: 0; transform: translateX(-100%); background: linear-gradient(110deg, transparent 30%, rgb(255 255 255 / .75) 50%, transparent 70%); animation: playground-glint 5s ease-in-out 1s infinite; }
