@@ -11,7 +11,6 @@
 <clipPath id="card"><rect width="1774" height="887" rx="40"/></clipPath>
 <clipPath id="items">
 <polygon points="1390,198 1592,170 1615,185 1545,360 1450,620 1385,815 1300,808 1295,770 1345,668 935,668 830,785 775,775 775,740 900,610 1130,390 1280,255"/>
-<rect x="115" y="300" width="880" height="150"/>
 </clipPath>
 <filter id="lift" x="0" y="0" width="1774" height="887" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
 <feColorMatrix type="saturate" values="0"/>
@@ -19,9 +18,10 @@
 </filter>
 <mask id="shape" maskUnits="userSpaceOnUse" x="0" y="0" width="1774" height="887">
 <g clip-path="url(#items)"><g filter="url(#lift)"><use href="#art"/></g></g>
+<polygon points="1132,444 1467,415 1454,461 1141,485" fill="#000"/>
 </mask>
-<linearGradient id="wide" gradientUnits="userSpaceOnUse" x1="0" x2="360" spreadMethod="repeat"><stop offset="0" stop-color="#7a2cff" stop-opacity="0.12"/><stop offset="0.1" stop-color="#8b3dff" stop-opacity="0.3"/><stop offset="0.18" stop-color="#c98bff" stop-opacity="0.8"/><stop offset="0.24" stop-color="#8b3dff" stop-opacity="0.3"/><stop offset="0.4" stop-color="#6a22e0" stop-opacity="0.1"/><stop offset="0.55" stop-color="#a455ff" stop-opacity="0.62"/><stop offset="0.6" stop-color="#8b3dff" stop-opacity="0.2"/><stop offset="0.74" stop-color="#d9a8ff" stop-opacity="0.72"/><stop offset="0.82" stop-color="#7a2cff" stop-opacity="0.22"/><stop offset="1" stop-color="#7a2cff" stop-opacity="0.12"/></linearGradient>
-<linearGradient id="thin" gradientUnits="userSpaceOnUse" x1="0" x2="270" spreadMethod="repeat"><stop offset="0" stop-color="#9a4dff" stop-opacity="0"/><stop offset="0.2" stop-color="#b56cff" stop-opacity="0.55"/><stop offset="0.3" stop-color="#9a4dff" stop-opacity="0"/><stop offset="0.52" stop-color="#9a4dff" stop-opacity="0"/><stop offset="0.6" stop-color="#e0b8ff" stop-opacity="0.6"/><stop offset="0.68" stop-color="#9a4dff" stop-opacity="0"/><stop offset="1" stop-color="#9a4dff" stop-opacity="0"/></linearGradient>
+<linearGradient id="wide" gradientUnits="userSpaceOnUse" x1="0" x2="360" spreadMethod="repeat"><stop offset="0" stop-color="#7a2cff" stop-opacity="0.06"/><stop offset="0.1" stop-color="#8b3dff" stop-opacity="0.15"/><stop offset="0.18" stop-color="#c98bff" stop-opacity="0.40"/><stop offset="0.24" stop-color="#8b3dff" stop-opacity="0.15"/><stop offset="0.4" stop-color="#6a22e0" stop-opacity="0.05"/><stop offset="0.55" stop-color="#a455ff" stop-opacity="0.31"/><stop offset="0.6" stop-color="#8b3dff" stop-opacity="0.10"/><stop offset="0.74" stop-color="#d9a8ff" stop-opacity="0.36"/><stop offset="0.82" stop-color="#7a2cff" stop-opacity="0.11"/><stop offset="1" stop-color="#7a2cff" stop-opacity="0.06"/></linearGradient>
+<linearGradient id="thin" gradientUnits="userSpaceOnUse" x1="0" x2="270" spreadMethod="repeat"><stop offset="0" stop-color="#9a4dff" stop-opacity="0.00"/><stop offset="0.2" stop-color="#b56cff" stop-opacity="0.28"/><stop offset="0.3" stop-color="#9a4dff" stop-opacity="0.00"/><stop offset="0.52" stop-color="#9a4dff" stop-opacity="0.00"/><stop offset="0.6" stop-color="#e0b8ff" stop-opacity="0.30"/><stop offset="0.68" stop-color="#9a4dff" stop-opacity="0.00"/><stop offset="1" stop-color="#9a4dff" stop-opacity="0.00"/></linearGradient>
 </defs>
 <g clip-path="url(#card)">
 <use href="#art"/>
