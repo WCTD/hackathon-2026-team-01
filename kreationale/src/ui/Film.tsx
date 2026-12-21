@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Icon } from "./Icon";
+import { useLang } from "../i18n";
 import poster from "../assets/film-poster.webp";
 
 const SOURCE = "https://kreationale-media--kreationale-wctd-team01.netlify.app/media/kreationale-judges.mp4";
@@ -7,6 +8,7 @@ const SOURCE = "https://kreationale-media--kreationale-wctd-team01.netlify.app/m
 export function Film() {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
+  const { t } = useLang();
 
   useEffect(() => {
     function openFromLink() {
@@ -31,7 +33,7 @@ export function Film() {
   return (
     <>
       <button className="watch" type="button" aria-haspopup="dialog" onClick={play}>
-        <span><Icon name="play" size={15} /></span>Watch film <time dateTime="PT8M34S">8:34</time>
+        <span><Icon name="play" size={15} /></span>{t("Watch film")} <time dateTime="PT8M34S">8:34</time>
       </button>
       <dialog className="cinema" aria-labelledby="film-title" ref={dialog} onClose={close} onClick={(event) => {
         if (event.target === event.currentTarget) dialog.current?.close();

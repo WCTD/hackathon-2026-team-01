@@ -381,3 +381,9 @@ tbody tr:last-child :is(th,td) { border-bottom: 0; }
   .scale button[aria-pressed="true"] span { background: Highlight; }
   .segment input:checked + span { outline: 2px solid Highlight; }
 }
+
+.language { display: inline-flex; align-items: center; gap: .4rem; height: 2.75rem; padding-inline: .8rem .5rem; border: 1px solid var(--line); border-radius: 2rem; }
+.language:is(:hover, :focus-within) { border-color: var(--key); color: var(--key); }
+.language select { width: auto; min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: .95rem; cursor: pointer; }
+@media (max-width: 30rem) { .language { padding-inline: .5rem .25rem; } .language svg { display: none; } .language select { max-width: 5.5rem; font-size: .85rem; } }
+@media (max-width: 30rem) { .brand { font-size: 1.22rem; gap: .45rem; margin-right: .4rem; } .top-actions { gap: .45rem; } }

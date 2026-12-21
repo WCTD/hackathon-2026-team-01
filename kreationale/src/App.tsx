@@ -11,6 +11,7 @@ import model from "./data/model-report.json";
 import { Hero } from "./ui/Hero";
 import { Icon } from "./ui/Icon";
 import { Navigation } from "./ui/Navigation";
+import { useLang } from "./i18n";
 import { Optic } from "./ui/Optic";
 import { Workbench } from "./ui/Workbench";
 
@@ -401,6 +402,7 @@ function Practice({ dark, stressRequest }: { dark: boolean; stressRequest: numbe
 export function App() {
   const [theme, setTheme] = useState<Theme>(systemTheme);
   const [stressRequest, setStressRequest] = useState(0);
+  const { t } = useLang();
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -423,7 +425,7 @@ export function App() {
 
   return (
     <>
-      <a className="skip" href="#tutor">Skip to the tutor</a>
+      <a className="skip" href="#tutor">{t("Skip to the tutor")}</a>
       <Navigation dark={theme === "dark"} toggle={() => setTheme(theme === "dark" ? "light" : "dark")} />
       <main id="top">
         <Practice dark={theme === "dark"} stressRequest={stressRequest} />

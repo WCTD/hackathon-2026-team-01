@@ -176,3 +176,9 @@ body:has(.cinema[open]) { overflow: hidden; }
   .level-description { animation: enter .25s var(--ease); }
   .cinema[open] { animation: enter .28s var(--ease); }
 }
+
+/* Spanish and French headlines run longer than English, so they are set smaller. */
+:is(:lang(es), :lang(fr)) .hero-copy h1 { font-size: min(10.4vw, 4.6rem); line-height: 1; }
+@media (min-width: 49rem) and (min-aspect-ratio: 9/10), (min-width: 40rem) and (max-height: 32rem) {
+  :is(:lang(es), :lang(fr)) .hero-copy h1 { font-size: min(5.2vw, 5.6rem); }
+}
