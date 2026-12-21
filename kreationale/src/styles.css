@@ -97,8 +97,10 @@ code { padding: .12em .38em; border-radius: .42em; background: var(--soft); }
 .button.primary:not(:disabled):hover { background: color-mix(in srgb, var(--cobalt) 84%, var(--ink)); }
 .button svg, .text-action svg { transition: transform .25s var(--ease); }
 .button.primary:hover:not(:disabled) svg { transform: translateX(.15em); }
-.button.launch { background: var(--text); color: var(--bg); min-height: 2.75rem; padding-inline: 1.2rem; font-size: .95rem; font-weight: 560; border: 0; }
-.button.launch:hover { background: var(--cobalt); color: var(--paper); }
+/* Math Playground is gold everywhere, so it is easy to spot beside the blue tutor actions. */
+.button.launch, .button.playground { background: #f2b740; color: #14161f; font-weight: 700; border: 0; }
+.button.launch { min-height: 3rem; padding-inline: 1.45rem; font-size: 1.05rem; }
+.button.launch:hover, .button.playground:hover { background: #ffc94f; color: #14161f; }
 .launch:hover svg { transform: translate(.12rem, -.1rem); }
 .text-action { display: inline-flex; gap: .45rem; align-items: center; color: var(--key); font-size: 1rem; text-decoration: none; font-weight: 580; text-align: left; }
 .text-action:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .24rem; }
@@ -387,3 +389,5 @@ tbody tr:last-child :is(th,td) { border-bottom: 0; }
 .language select { width: auto; min-height: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-size: .95rem; cursor: pointer; }
 @media (max-width: 30rem) { .language { padding-inline: .5rem .25rem; } .language svg { display: none; } .language select { max-width: 5.5rem; font-size: .85rem; } }
 @media (max-width: 30rem) { .brand { font-size: 1.22rem; gap: .45rem; margin-right: .4rem; } .top-actions { gap: .45rem; } }
+/* On the narrowest phones the logo mark stands alone, so the menu button stays on screen. */
+@media (max-width: 22rem) { .brand { font-size: 0; gap: 0; } }

@@ -2,6 +2,7 @@ import { RUNG_INFO, RUNGS, type Rung } from "../core/types";
 import { Film } from "./Film";
 import { Icon } from "./Icon";
 import { LadderScene } from "./LadderScene";
+import { PlaygroundCard } from "./PlaygroundCard";
 import { useLang } from "../i18n";
 import "./hero.css";
 
@@ -31,6 +32,7 @@ export function Hero({ dark, level, setLevel }: Props) {
               <a href="#tutor" className="button primary">{t("Try the tutor")} <Icon name="forward" /></a>
               <Film />
             </div>
+            <PlaygroundCard />
           </div>
           <LadderScene active={level} dark={dark} choose={setLevel} />
         </div>

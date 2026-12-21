@@ -151,7 +151,7 @@ export function Workbench({ stressRequest, level, setLevel }: Props) {
       <div className="wrap">
         <header className="workbench-head">
           <h2 id="tutor-title">{t("Try a problem.")}</h2>
-          <a className="text-action" href={`${import.meta.env.BASE_URL}playground/`}>{t("Practice in Math Playground")} <Icon name="diagonal" size={16} /></a>
+          <a className="button playground" href={`${import.meta.env.BASE_URL}playground/`}>{t("Practice in Math Playground")} <Icon name="diagonal" size={16} /></a>
         </header>
         <div className="workbench" data-reveal>
           <button className="settings-toggle" type="button" aria-controls="options" aria-expanded={settingsOpen} onClick={() => setSettingsOpen((open) => !open)}>

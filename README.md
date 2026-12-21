@@ -11,7 +11,7 @@
 </p>
 
 <p align="center">
-  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/"><img src="https://img.shields.io/badge/Open_Math_Playground-f2b740?style=for-the-badge&logoColor=111113" alt="Open Math Playground"></a>
+  <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/playground/"><img src="https://img.shields.io/badge/Open_Math_Playground-f2b740?style=for-the-badge&logoColor=111113" height="44" alt="Open Math Playground"></a>
   &nbsp;
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film"><img src="https://img.shields.io/badge/Watch_the_8--min_film-111113?style=for-the-badge" alt="Watch the 8-min film"></a>
   &nbsp;
