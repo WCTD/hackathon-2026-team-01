@@ -32,6 +32,14 @@ This is UN Sustainable Development Goal 4, quality education for everyone, appli
 
 ## See it work.
 
+<h3 align="center">The 80-second film.</h3>
+
+https://github.com/user-attachments/assets/5c03865d-6c99-4627-a032-670cbe01d8a4
+
+<p align="center">
+  <sub>An 80-second film alongside the full film and code review video below.</sub>
+</p>
+
 <p align="center">
   <a href="https://yellow-water-02ee2300f.4.azurestaticapps.net/#film">
     <img src="assets/film-poster.jpg" width="100%" alt="The Kreationale film, 8 minutes 34 seconds. A frame from the KreGuard scene: a glass cube with a point of gold light inside, the heading The answer stays sealed, and the caption Kreationale takes the secret away. The AI never receives the answer. A play button sits over the frame.">
