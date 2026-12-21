@@ -2,8 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { readPass } from "./cloudPass";
 
 const SITE_KEY = "0x4AAAAAAG4PsxWjBmJgrDs2";
-/** How long a turn waits for the student to finish an interactive check before falling back. */
-const WAIT_MS = 45_000;
+/** The longest a turn waits for a silent check before falling back. A check that needs a click is not waited for. */
+const WAIT_MS = 15_000;
 
 type TurnstileApi = {
   render: (container: HTMLElement, options: Record<string, unknown>) => string;
@@ -34,6 +34,9 @@ function load(): Promise<TurnstileApi> {
  * first verified turn earns a pass from the route, which covers later turns,
  * so a student ticks the box once per pass rather than once per turn.
  *
+ * A turn never waits on an unticked box: it falls back at once, and the box
+ * stays up for the next send.
+ *
  * Tokens are single use. A spent widget is left alone instead of being reset
  * straight away, because a reset can raise a fresh checkbox for a token
  * nobody needs. It is reset only when a turn actually asks for a new token.
@@ -44,6 +47,7 @@ export function useTurnstile(enabled: boolean) {
   const token = useRef<string | null>(null);
   const spent = useRef(false);
   const failed = useRef(false);
+  const needsClick = useRef(false);
   const mounting = useRef(false);
   const active = useRef(false);
   const waiters = useRef<((value: string | null) => void)[]>([]);
@@ -75,16 +79,17 @@ export function useTurnstile(enabled: boolean) {
           token.current = value;
           spent.current = false;
           failed.current = false;
+          needsClick.current = false;
           setState("ready");
           const next = waiters.current.shift();
           if (next) next(take());
         },
-        "before-interactive-callback": () => setState("interactive"),
-        "after-interactive-callback": () => setState("checking"),
+        "before-interactive-callback": () => { needsClick.current = true; setState("interactive"); settle(null); },
+        "after-interactive-callback": () => { needsClick.current = false; setState("checking"); },
         "expired-callback": () => { token.current = null; spent.current = true; },
-        "timeout-callback": () => { token.current = null; setState("interactive"); },
-        "unsupported-callback": () => { failed.current = true; setState("error"); settle(null); },
-        "error-callback": () => { token.current = null; failed.current = true; setState("error"); settle(null); },
+        "timeout-callback": () => { token.current = null; needsClick.current = true; setState("interactive"); settle(null); },
+        "unsupported-callback": () => { needsClick.current = false; failed.current = true; setState("error"); settle(null); },
+        "error-callback": () => { token.current = null; needsClick.current = false; failed.current = true; setState("error"); settle(null); },
       });
     }).catch(() => {
       mounting.current = false;
@@ -105,6 +110,7 @@ export function useTurnstile(enabled: boolean) {
       token.current = null;
       spent.current = false;
       failed.current = false;
+      needsClick.current = false;
       if (widget.current) { try { window.turnstile?.remove(widget.current); } catch { /* already gone */ } }
       widget.current = null;
     };
@@ -112,6 +118,8 @@ export function useTurnstile(enabled: boolean) {
 
   const getToken = useCallback((): Promise<string | null> => {
     if (token.current) return Promise.resolve(take());
+    // The box is up and unticked. Resetting or waiting here would only stall the turn.
+    if (needsClick.current) return Promise.resolve(null);
     if (!widget.current) {
       failed.current = false;
       setState("checking");
