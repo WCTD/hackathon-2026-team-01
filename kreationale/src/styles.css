@@ -392,3 +392,14 @@ tbody tr:last-child :is(th,td) { border-bottom: 0; }
 @media (max-width: 30rem) { .brand { font-size: 1.22rem; gap: .45rem; margin-right: .4rem; } .top-actions { gap: .45rem; } }
 /* On the narrowest phones the logo mark stands alone, so the menu button stays on screen. */
 @media (max-width: 22rem) { .brand { font-size: 0; gap: 0; } }
+/* Enchanted-item shimmer: violet bands slide across the Playground buttons and map while hovered, focused or pressed. */
+.button.launch, .button.playground, .playground-go, .playground-art { position: relative; isolation: isolate; overflow: hidden; }
+.button.launch::before, .button.playground::before, .playground-go::before, .playground-art::after { content: ""; position: absolute; inset: 0 0 0 -70px; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .2s;
+  background: repeating-linear-gradient(115deg, transparent 0, rgb(146 66 255 / .42) 20px, rgb(222 192 255 / .62) 30px, rgb(146 66 255 / .42) 40px, transparent 60px),
+    repeating-linear-gradient(50deg, transparent 0, rgb(116 60 255 / .34) 25.36px, transparent 50.72px);
+  animation: enchant 1.8s linear infinite paused; }
+.playground-art::after { z-index: 1; }
+.button.launch:is(:hover, :focus-visible, :active)::before, .button.playground:is(:hover, :focus-visible, :active)::before,
+.playground-card:is(:hover, :focus-visible, :active) .playground-go::before, .playground-card:is(:hover, :focus-visible, :active) .playground-art::after { opacity: 1; animation-play-state: running; }
+@keyframes enchant { to { transform: translateX(66.2px); } }
+@media (prefers-reduced-motion: reduce) { .button.launch::before, .button.playground::before, .playground-go::before, .playground-art::after { animation: none; } }
